@@ -10,7 +10,7 @@
     "dev": "vite --config apps/web/vite.config.ts",
     "build": "node apps/extension/scripts/package.mjs --web && vite build --config apps/web/vite.config.ts",
     "package:extension": "node apps/extension/scripts/package.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --project apps/web/tsconfig.json --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:extension": "node tests/extension/capture.mjs",
     "guardian": "tsx apps/guardian/cli.ts",
