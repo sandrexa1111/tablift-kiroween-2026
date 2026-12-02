@@ -1,0 +1,86 @@
+diff --git a/assets/js/components.js b/assets/js/components.js
+index 29021aa..c5d61c7 100644
+--- a/assets/js/components.js
++++ b/assets/js/components.js
+@@ -114,26 +114,73 @@ export const toast = new ToastManager();
+ /* ==========================================================================
+    MODAL CONTROLLER
+    ========================================================================== */
++const modalOpeners = new WeakMap();
++const modalFocusHandlers = new WeakMap();
++const MODAL_FOCUS_SELECTOR = 'a[href], button, input:not([type="hidden"]), select, textarea, [tabindex]';
++
++function modalTabStops(modal) {
++  return Array.from(modal.querySelectorAll(MODAL_FOCUS_SELECTOR)).filter(element =>
++    element.tabIndex >= 0 && !element.matches(':disabled') && !element.closest('[inert]') &&
++    element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible'
++  );
++}
++
+ export function openModal(modalId) {
+   const modal = document.getElementById(modalId);
+   if (!modal) return;
++  if (!modal.contains(document.activeElement)) {
++    modalOpeners.set(modal, document.activeElement);
++  }
+   modal.classList.remove('closing');
+   modal.classList.add('active');
+   modal.setAttribute('aria-hidden', 'false');
+   document.body.style.overflow = 'hidden';
+ 
+-  // Auto focus first interactive element
+-  const focusable = modal.querySelectorAll(
+-    'input:not([type="hidden"]), select, textarea, button:not(.modal-close-btn)'
+-  );
+-  if (focusable.length > 0) {
+-    setTimeout(() => focusable[0].focus(), 50);
+-  }
++  const previousHandler = modalFocusHandlers.get(modal);
++  if (previousHandler) modal.removeEventListener('keydown', previousHandler);
++  const onNavigation = e => {
++    if (e.key !== 'Tab' || e.defaultPrevented) return;
++    const stops = modalTabStops(modal);
++    if (!stops.length) {
++      e.preventDefault();
++      return;
++    }
++    const first = stops[0];
++    const last = stops[stops.length - 1];
++    if (e.shiftKey && document.activeElement === first) {
++      e.preventDefault();
++      last.focus();
++    } else if (!e.shiftKey && document.activeElement === last) {
++      e.preventDefault();
++      first.focus();
++    }
++  };
++  modalFocusHandlers.set(modal, onNavigation);
++  modal.addEventListener('keydown', onNavigation);
++  const stops = modalTabStops(modal);
++  const initial = stops.find(element => !element.classList.contains('modal-close-btn')) || stops[0];
++  setTimeout(() => {
++    if (modalFocusHandlers.get(modal) !== onNavigation) return;
++    if (initial?.isConnected) {
++      initial.focus();
++    } else {
++      modal.tabIndex = -1;
++      modal.focus();
++    }
++  }, 50);
+ }
+ 
+ export function closeModal(modalId) {
+   const modal = document.getElementById(modalId);
+-  if (!modal || !modal.classList.contains('active')) return;
++  if (!modal || !modal.classList.contains('active') || modal.classList.contains('closing')) return;
++  const handler = modalFocusHandlers.get(modal);
++  if (handler) modal.removeEventListener('keydown', handler);
++  modalFocusHandlers.delete(modal);
++  const opener = modalOpeners.get(modal);
++  modalOpeners.delete(modal);
++  if (opener?.isConnected && !opener.matches(':disabled') && typeof opener.focus === 'function') {
++    opener.focus();
++  }
+   modal.setAttribute('aria-hidden', 'true');
+   document.body.style.overflow = '';
+ 

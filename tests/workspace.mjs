@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import axeSource from 'axe-core';
+
+const origin = process.argv[2] ?? 'http://127.0.0.1:4174';
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', acceptDownloads: true });
+try {
+  const page = await context.newPage();
+  const external = [];
+  const errors = [];
+  page.on('request', request => { if (new URL(request.url()).origin !== new URL(origin).origin) external.push(request.url()); });
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(origin);
+  const head = page.getByRole('heading', { name: /Turn a blocked journey/ });
+  await head.waitFor();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Skip to workspace');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'solid');
+  await page.keyboard.press('Enter');
+  await page.locator('#btn-start').click();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Cancel');
+  await page.locator('#btn-stop').click();
+  assert.match(await page.locator('#report-summary').innerText(), /event/i);
+  await page.locator('#btn-scenario-repaired').click();
+  await page.locator('#btn-start').click();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-testid')), 'continue-btn');
+  await page.keyboard.press('Enter');
+  assert.match(await page.locator('[data-testid="continue-btn"]').innerText(), /Clicked/);
+  await page.locator('#btn-stop').click();
+
+  await page.locator('#btn-recorded-report').click();
+  assert.match(await page.locator('#report-display').innerText(), /Recorded local case/);
+  const zip = page.waitForEvent('download');
+  await page.getByRole('link', { name: /Download for Chrome/ }).click();
+  assert.equal((await zip).suggestedFilename(), 'tablift-capture.zip');
+
+  await page.addScriptTag({ content: axeSource.source });
+  const scan = await page.evaluate(async () => (await globalThis.axe.run({
+    exclude: [['#demo-form-mount']],
+  }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } })).violations.map(rule =>
+    ({ id: rule.id, nodes: rule.nodes.map(node => node.target) })));
+  const mobile = await context.newPage();
+  await mobile.setViewportSize({ width: 390, height: 844 });
+  await mobile.goto(origin);
+  assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(external, []);
+  console.log(JSON.stringify({ nativeKeyboard: 'Tab skipped original and activated repaired Continue after Enter', reportImport: 'Recorded report loaded',
+    extensionDownload: 'tablift-capture.zip', mobileWidth: 390, focusRing: 'visible', reducedMotion: true,
+    externalRequests: external.length, jsErrors: errors.length, axeWorkspaceViolations: scan }, null, 2));
+} finally { await browser.close(); }

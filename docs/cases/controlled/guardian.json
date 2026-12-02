@@ -1,0 +1,534 @@
+{
+  "schemaVersion": 1,
+  "contract": {
+    "schemaVersion": 1,
+    "id": "workshop-continue",
+    "title": "Reach and activate Continue at workshop signup",
+    "evidenceIds": [],
+    "review": {
+      "state": "approved",
+      "reviewedFields": [
+        "goal",
+        "target",
+        "route",
+        "bound",
+        "effects"
+      ],
+      "reviewedAt": "2026-12-02T12:50:00.000Z"
+    },
+    "route": "/",
+    "setup": {
+      "kind": "fresh-page"
+    },
+    "target": {
+      "kind": "testId",
+      "value": "continue"
+    },
+    "checks": [
+      {
+        "kind": "reachableByTab",
+        "maxSteps": 8
+      },
+      {
+        "kind": "activatesWithKeyboard",
+        "maxSteps": 8,
+        "key": "Enter",
+        "effect": {
+          "target": {
+            "kind": "testId",
+            "value": "status"
+          },
+          "text": "Confirmation ready"
+        }
+      },
+      {
+        "kind": "activatesWithKeyboard",
+        "maxSteps": 8,
+        "key": "Enter",
+        "target": {
+          "kind": "testId",
+          "value": "help"
+        },
+        "effect": {
+          "target": {
+            "kind": "testId",
+            "value": "help-status"
+          },
+          "text": "Schedule help opened"
+        }
+      }
+    ],
+    "limits": {
+      "timeoutMs": 15000
+    },
+    "expected": "Continue is reachable by Tab and Enter advances to local confirmation. Keyboard access to Schedule help is preserved.",
+    "limitations": [
+      "Controlled local sample. Enter changes a local status and never submits a form."
+    ]
+  },
+  "receipts": [
+    {
+      "variant": "before",
+      "schemaVersion": 1,
+      "provenance": "local-runner",
+      "contractHash": "e9d6159cf320030a51f51bf74bf33399836bf242382d352defc54de322354ac9",
+      "contractId": "workshop-continue",
+      "runnerVersion": "journey-1.0.0",
+      "appRevision": "fixture-64afb66b5a6ff4a053eea5076fa6b87dca44afaed340a47c2fe05dce2b9d8fdc",
+      "browserVersion": "159.0.8154.6",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "timestamp": "2026-12-02T13:08:40.952Z",
+      "durationMs": 215,
+      "targetScope": "/",
+      "status": "FAIL",
+      "detail": "At least one independently executed requirement failed.",
+      "assertions": [
+        {
+          "kind": "reachableByTab",
+          "status": "FAIL",
+          "reason": "Ordinary keyboard navigation exhausted the reviewed bound before reaching the target.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "body",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "body",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            }
+          ]
+        },
+        {
+          "kind": "activatesWithKeyboard",
+          "status": "FAIL",
+          "reason": "Ordinary keyboard navigation exhausted the reviewed bound before reaching the target.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "body",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "body",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            }
+          ]
+        },
+        {
+          "kind": "activatesWithKeyboard",
+          "status": "PASS",
+          "reason": "Keyboard activation produced the reviewed local effect.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "button",
+              "match": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "repaired",
+      "schemaVersion": 1,
+      "provenance": "local-runner",
+      "contractHash": "e9d6159cf320030a51f51bf74bf33399836bf242382d352defc54de322354ac9",
+      "contractId": "workshop-continue",
+      "runnerVersion": "journey-1.0.0",
+      "appRevision": "fixture-f23acb41de69a3f2e61703cfcfce2e9770adac2a93d308083c6e1be4bc67ca2b",
+      "browserVersion": "159.0.8154.6",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "timestamp": "2026-12-02T13:08:41.180Z",
+      "durationMs": 152,
+      "targetScope": "/",
+      "status": "PASS",
+      "detail": "Every reviewed requirement passed in this browser run.",
+      "assertions": [
+        {
+          "kind": "reachableByTab",
+          "status": "PASS",
+          "reason": "The target received focus through native keyboard navigation.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            }
+          ]
+        },
+        {
+          "kind": "activatesWithKeyboard",
+          "status": "PASS",
+          "reason": "Keyboard activation produced the reviewed local effect.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "button",
+              "match": true
+            }
+          ]
+        },
+        {
+          "kind": "activatesWithKeyboard",
+          "status": "PASS",
+          "reason": "Keyboard activation produced the reviewed local effect.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "button",
+              "match": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "reintroduced",
+      "schemaVersion": 1,
+      "provenance": "local-runner",
+      "contractHash": "e9d6159cf320030a51f51bf74bf33399836bf242382d352defc54de322354ac9",
+      "contractId": "workshop-continue",
+      "runnerVersion": "journey-1.0.0",
+      "appRevision": "fixture-56dbfc7cc19a16b228b2298795c3d1fc377ed38c1c91993a76110e3d8c4973dd",
+      "browserVersion": "159.0.8154.6",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "timestamp": "2026-12-02T13:08:41.347Z",
+      "durationMs": 169,
+      "targetScope": "/",
+      "status": "FAIL",
+      "detail": "At least one independently executed requirement failed.",
+      "assertions": [
+        {
+          "kind": "reachableByTab",
+          "status": "FAIL",
+          "reason": "Ordinary keyboard navigation exhausted the reviewed bound before reaching the target.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "body",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "body",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            }
+          ]
+        },
+        {
+          "kind": "activatesWithKeyboard",
+          "status": "FAIL",
+          "reason": "Ordinary keyboard navigation exhausted the reviewed bound before reaching the target.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "body",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "body",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            }
+          ]
+        },
+        {
+          "kind": "activatesWithKeyboard",
+          "status": "PASS",
+          "reason": "Keyboard activation produced the reviewed local effect.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "button",
+              "match": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "drift",
+      "schemaVersion": 1,
+      "provenance": "local-runner",
+      "contractHash": "e9d6159cf320030a51f51bf74bf33399836bf242382d352defc54de322354ac9",
+      "contractId": "workshop-continue",
+      "runnerVersion": "journey-1.0.0",
+      "appRevision": "fixture-b3b5242b5c7fb084a32e05ce595f1c0730ecd126eebbb747cc2e9ffe1ee35731",
+      "browserVersion": "159.0.8154.6",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "timestamp": "2026-12-02T13:08:41.531Z",
+      "durationMs": 152,
+      "targetScope": "/",
+      "status": "PASS",
+      "detail": "Every reviewed requirement passed in this browser run.",
+      "assertions": [
+        {
+          "kind": "reachableByTab",
+          "status": "PASS",
+          "reason": "The target received focus through native keyboard navigation.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            }
+          ]
+        },
+        {
+          "kind": "activatesWithKeyboard",
+          "status": "PASS",
+          "reason": "Keyboard activation produced the reviewed local effect.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "button",
+              "match": true
+            }
+          ]
+        },
+        {
+          "kind": "activatesWithKeyboard",
+          "status": "PASS",
+          "reason": "Keyboard activation produced the reviewed local effect.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "button",
+              "match": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

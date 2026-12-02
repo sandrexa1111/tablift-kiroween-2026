@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Field Notes workshop signup</title>
+  <style>
+    body { font: 1.15rem system-ui; margin: 3rem auto; max-width: 35rem; padding: 1rem; color: #172332; background: #f7f4ed; }
+    label { display: block; margin-block: 1rem; }
+    button, .continue { color: #fff; background: #2548c9; border: 0; padding: .55rem .85rem; border-radius: .25rem; font: inherit; cursor: pointer; display: inline-block; }
+    :focus-visible { outline: 3px solid #2444cf; outline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Field Notes workshop</h1>
+    <p>Review and continue to the confirmation step.</p>
+    <label for="workshop">Workshop</label>
+    <select id="workshop"><option>Introduction to field notes</option></select>
+    <div><button type="button" tabindex="-1" class="continue" data-testid="continue">Continue</button></div>
+    <button type="button" data-testid="help">Schedule help</button>
+    <p data-testid="status" role="status">Ready</p>
+    <p data-testid="help-status" role="status">Help closed</p>
+  </main>
+  <script>
+    document.querySelector('[data-testid="continue"]').addEventListener('click', () => {
+      document.querySelector('[data-testid="status"]').textContent = 'Confirmation ready';
+    });
+    document.querySelector('[data-testid="help"]').addEventListener('click', () => {
+      document.querySelector('[data-testid="help-status"]').textContent = 'Schedule help opened';
+    });
+  </script>
+</body>
+</html>

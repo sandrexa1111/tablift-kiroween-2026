@@ -1,0 +1,14 @@
+{
+  "name": "@tablift/extension",
+  "version": "0.1.0",
+  "description": "TABLIFT Capture — MV3 Chrome extension for keyboard focus journey recording",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "package": "npm run package:extension",
+    "package:extension": "node scripts/package.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

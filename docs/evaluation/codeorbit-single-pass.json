@@ -1,0 +1,18 @@
+{
+  "method": "single-pass",
+  "provider": "ollama",
+  "model": "qwen3.5:4b",
+  "createdAt": "2026-12-02T12:41:09.443591Z",
+  "inputTokens": 722,
+  "outputTokens": 885,
+  "latencyMs": 31379.482042,
+  "finish": "stop",
+  "status": "PROPOSED",
+  "hypothesis": "The current implementation fails to trap focus within the modal content when it is open. Specifically, `openModal` only auto-focuses the first element but does not attach a listener to prevent tabbing out of the modal. Additionally, `closeModal` does not explicitly restore focus to the trigger button after closing.",
+  "candidateSha256": "579c3052efb37d562939fb08f4e677596450933d902ee256599fe23c60bde8f3",
+  "verification": {
+    "browser": "158.0.8127.89",
+    "containment": false,
+    "restoration": false
+  }
+}

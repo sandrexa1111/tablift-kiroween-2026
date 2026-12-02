@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "mission-7a77e196-0e82-4da2-b4ae-5368c5ebde9d",
+  "title": "CodeOrbit Add a skill dialog accessibility requirements",
+  "evidenceIds": [
+    "independent-escape",
+    "independent-open"
+  ],
+  "review": {
+    "state": "approved",
+    "reviewedFields": [
+      "goal",
+      "target",
+      "route",
+      "bound",
+      "effects"
+    ],
+    "reviewedAt": "2026-12-02T12:54:44.007Z"
+  },
+  "route": "/",
+  "setup": {
+    "kind": "fresh-page"
+  },
+  "target": {
+    "kind": "domId",
+    "value": "home-add-first-skill"
+  },
+  "checks": [
+    {
+      "kind": "modalContainsFocus",
+      "dialog": {
+        "kind": "domId",
+        "value": "skill-modal"
+      },
+      "maxSteps": 32,
+      "steps": 8
+    },
+    {
+      "kind": "focusRestoredOnClose",
+      "dialog": {
+        "kind": "domId",
+        "value": "skill-modal"
+      },
+      "maxSteps": 32,
+      "closeKey": "Escape"
+    },
+    {
+      "kind": "reachableByTab",
+      "maxSteps": 32,
+      "target": {
+        "kind": "domId",
+        "value": "home-load-sample"
+      }
+    }
+  ],
+  "limits": {
+    "timeoutMs": 18000
+  },
+  "expected": "The 'Add a skill' dialog must trap keyboard focus internally, preventing navigation to external elements like the sample-data button via Shift+Tab. Upon closing with Escape, focus must return to the opener element that triggered the dialog.",
+  "limitations": [
+    "The provided evidence does not confirm whether the 'sample-data' button is actually inside the dialog's DOM tree or if the focus leak occurs due to a missing handler rather than incorrect event propagation."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tablift-guardian-evidence",
+  "version": "0.1.0",
+  "description": "Read browser-verified workshop results when reviewing TABLIFT release claims.",
+  "author": {"name": "TABLIFT contributors"},
+  "keywords": ["Guardian", "Journey Contract", "TABLIFT release evidence"],
+  "license": "MIT"
+}

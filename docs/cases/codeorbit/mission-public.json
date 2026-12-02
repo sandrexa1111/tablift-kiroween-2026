@@ -1,0 +1,699 @@
+{
+  "schemaVersion": 1,
+  "missionId": "7a77e196-0e82-4da2-b4ae-5368c5ebde9d",
+  "phase": "REPAIR_FAILED",
+  "sourceRevision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+  "scopeHash": "ca13360c41d0f0137434828a71e0af9e89378dd2261da504343216c55f7272ff",
+  "contractHash": "e7a17295bd499d1a54d99175a24af7ba77c13a20ded578d541f97d63024eaa34",
+  "provider": "ollama",
+  "budget": {
+    "modelCalls": 7,
+    "toolCalls": 3,
+    "attempts": 2,
+    "inputTokens": 4087,
+    "outputTokens": 811,
+    "activeMs": 35016
+  },
+  "limits": {
+    "modelCalls": 10,
+    "toolCalls": 12,
+    "attempts": 2,
+    "activeMs": 330000,
+    "inputTokens": 24000,
+    "outputTokens": 6600
+  },
+  "models": [
+    {
+      "model": "qwen3.5:4b",
+      "inputTokens": 323,
+      "outputTokens": 29,
+      "durationMs": 3833
+    },
+    {
+      "model": "qwen3.5:4b",
+      "inputTokens": 325,
+      "outputTokens": 137,
+      "durationMs": 5549
+    },
+    {
+      "model": "qwen3.5:4b",
+      "inputTokens": 567,
+      "outputTokens": 169,
+      "durationMs": 6110
+    },
+    {
+      "model": "qwen3.5:4b",
+      "inputTokens": 335,
+      "outputTokens": 43,
+      "durationMs": 1523
+    },
+    {
+      "model": "qwen3.5:4b",
+      "inputTokens": 1015,
+      "outputTokens": 214,
+      "durationMs": 7637
+    },
+    {
+      "model": "qwen3.5:4b",
+      "inputTokens": 434,
+      "outputTokens": 44,
+      "durationMs": 2006
+    },
+    {
+      "model": "qwen3.5:4b",
+      "inputTokens": 1088,
+      "outputTokens": 175,
+      "durationMs": 7303
+    }
+  ],
+  "approvals": [
+    {
+      "subject": "scope",
+      "displayedHash": "ca13360c41d0f0137434828a71e0af9e89378dd2261da504343216c55f7272ff",
+      "approvedHash": "ca13360c41d0f0137434828a71e0af9e89378dd2261da504343216c55f7272ff",
+      "at": "2026-12-02T12:54:11.472Z",
+      "revision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9"
+    },
+    {
+      "subject": "contract",
+      "displayedHash": "453de9fe16960aae865787a3be60aab9ec0d995464dd5d68ac4b5fe642f03055",
+      "approvedHash": "e7a17295bd499d1a54d99175a24af7ba77c13a20ded578d541f97d63024eaa34",
+      "at": "2026-12-02T12:54:44.008Z",
+      "revision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "timestamp": "2026-12-02T12:54:11.472Z",
+      "role": "Operator",
+      "kind": "APPROVAL",
+      "detail": {
+        "subject": "scope",
+        "displayedHash": "ca13360c41d0f0137434828a71e0af9e89378dd2261da504343216c55f7272ff",
+        "approvedHash": "ca13360c41d0f0137434828a71e0af9e89378dd2261da504343216c55f7272ff"
+      }
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-02T12:54:11.869Z",
+      "role": "Supervisor",
+      "kind": "INVESTIGATING",
+      "detail": {}
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-02T12:54:12.251Z",
+      "role": "Explorer",
+      "kind": "BROWSER_OBSERVATION",
+      "detail": {
+        "id": "browser-structure",
+        "observation": "Observed semantic elements {\"buttons\":68,\"links\":12,\"fields\":55,\"dialogs\":7}"
+      }
+    },
+    {
+      "seq": 4,
+      "timestamp": "2026-12-02T12:54:12.252Z",
+      "role": "Explorer",
+      "kind": "MODEL_REQUEST",
+      "detail": {
+        "provider": "ollama",
+        "inputBytes": 839,
+        "outputLimit": 220
+      }
+    },
+    {
+      "seq": 5,
+      "timestamp": "2026-12-02T12:54:16.086Z",
+      "role": "Explorer",
+      "kind": "MODEL_RESPONSE",
+      "detail": {
+        "model": "qwen3.5:4b",
+        "inputTokens": 323,
+        "outputTokens": 29,
+        "durationMs": 3833,
+        "valid": true
+      }
+    },
+    {
+      "seq": 6,
+      "timestamp": "2026-12-02T12:54:16.087Z",
+      "role": "Explorer",
+      "kind": "TOOL_REQUEST",
+      "detail": {
+        "tool": "press_navigation",
+        "key": "Shift+Tab",
+        "steps": 3
+      }
+    },
+    {
+      "seq": 7,
+      "timestamp": "2026-12-02T12:54:16.227Z",
+      "role": "Explorer",
+      "kind": "TOOL_RESULT",
+      "detail": {
+        "tool": "press_navigation",
+        "durationMs": 139,
+        "observationHash": "c8bff0f4a58a20b544b0cfae30931f52664da7f18974111129afda4954919fda"
+      }
+    },
+    {
+      "seq": 8,
+      "timestamp": "2026-12-02T12:54:16.227Z",
+      "role": "Explorer",
+      "kind": "BROWSER_OBSERVATION",
+      "detail": {
+        "id": "browser-focus",
+        "observation": "Shift+Tab → button, Shift+Tab → button, Shift+Tab → a"
+      }
+    },
+    {
+      "seq": 9,
+      "timestamp": "2026-12-02T12:54:16.279Z",
+      "role": "Investigator",
+      "kind": "MODEL_REQUEST",
+      "detail": {
+        "provider": "ollama",
+        "inputBytes": 938,
+        "outputLimit": 330
+      }
+    },
+    {
+      "seq": 10,
+      "timestamp": "2026-12-02T12:54:21.829Z",
+      "role": "Investigator",
+      "kind": "MODEL_RESPONSE",
+      "detail": {
+        "model": "qwen3.5:4b",
+        "inputTokens": 325,
+        "outputTokens": 137,
+        "durationMs": 5549,
+        "valid": true
+      }
+    },
+    {
+      "seq": 11,
+      "timestamp": "2026-12-02T12:54:21.830Z",
+      "role": "Investigator",
+      "kind": "FINDING",
+      "detail": {
+        "hypothesis": "The dialog currently lacks a 'return focus' handler for the Escape key, causing focus to leak to the BODY instead of returning to the opener; additionally, the dialog's internal navigation logic may be missing a trap that prevents Shift+Tab from exiting via the sample-data button.",
+        "evidenceIds": [
+          "independent-escape",
+          "independent-open"
+        ],
+        "limitation": "The provided evidence does not confirm whether the 'sample-data' button is actually inside the dialog's DOM tree or if the focus leak occurs due to a missing handler rather than incorrect event propagation."
+      }
+    },
+    {
+      "seq": 12,
+      "timestamp": "2026-12-02T12:54:21.830Z",
+      "role": "Contract",
+      "kind": "MODEL_REQUEST",
+      "detail": {
+        "provider": "ollama",
+        "inputBytes": 1935,
+        "outputLimit": 460
+      }
+    },
+    {
+      "seq": 13,
+      "timestamp": "2026-12-02T12:54:27.941Z",
+      "role": "Contract",
+      "kind": "MODEL_RESPONSE",
+      "detail": {
+        "model": "qwen3.5:4b",
+        "inputTokens": 567,
+        "outputTokens": 169,
+        "durationMs": 6110,
+        "valid": true
+      }
+    },
+    {
+      "seq": 14,
+      "timestamp": "2026-12-02T12:54:27.943Z",
+      "role": "Supervisor",
+      "kind": "CONTRACT_DRAFT",
+      "detail": {
+        "hash": "453de9fe16960aae865787a3be60aab9ec0d995464dd5d68ac4b5fe642f03055"
+      }
+    },
+    {
+      "seq": 15,
+      "timestamp": "2026-12-02T12:54:44.008Z",
+      "role": "Operator",
+      "kind": "APPROVAL",
+      "detail": {
+        "subject": "contract",
+        "displayedHash": "453de9fe16960aae865787a3be60aab9ec0d995464dd5d68ac4b5fe642f03055",
+        "approvedHash": "e7a17295bd499d1a54d99175a24af7ba77c13a20ded578d541f97d63024eaa34"
+      }
+    },
+    {
+      "seq": 16,
+      "timestamp": "2026-12-02T12:54:44.008Z",
+      "role": "Supervisor",
+      "kind": "BASELINE_RUNNING",
+      "detail": {}
+    },
+    {
+      "seq": 17,
+      "timestamp": "2026-12-02T12:54:44.924Z",
+      "role": "Verifier",
+      "kind": "BROWSER_TEST",
+      "detail": {
+        "revision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+        "status": "FAIL",
+        "contractHash": "e7a17295bd499d1a54d99175a24af7ba77c13a20ded578d541f97d63024eaa34",
+        "durationMs": 896
+      }
+    },
+    {
+      "seq": 18,
+      "timestamp": "2026-12-02T12:54:44.925Z",
+      "role": "Supervisor",
+      "kind": "BASELINE_FAILED",
+      "detail": {
+        "baselineStatus": "FAIL"
+      }
+    },
+    {
+      "seq": 19,
+      "timestamp": "2026-12-02T12:54:45.316Z",
+      "role": "Supervisor",
+      "kind": "REPAIR_RUNNING",
+      "detail": {
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 20,
+      "timestamp": "2026-12-02T12:54:45.318Z",
+      "role": "Repair",
+      "kind": "MODEL_REQUEST",
+      "detail": {
+        "provider": "ollama",
+        "inputBytes": 454,
+        "outputLimit": 260
+      }
+    },
+    {
+      "seq": 21,
+      "timestamp": "2026-12-02T12:54:46.842Z",
+      "role": "Repair",
+      "kind": "MODEL_RESPONSE",
+      "detail": {
+        "model": "qwen3.5:4b",
+        "inputTokens": 335,
+        "outputTokens": 43,
+        "durationMs": 1523,
+        "valid": true
+      }
+    },
+    {
+      "seq": 22,
+      "timestamp": "2026-12-02T12:54:46.843Z",
+      "role": "Repair",
+      "kind": "TOOL_REQUEST",
+      "detail": {
+        "tool": "read_source",
+        "path": "assets/js/components.js",
+        "startLine": 79,
+        "endLine": 148
+      }
+    },
+    {
+      "seq": 23,
+      "timestamp": "2026-12-02T12:54:46.844Z",
+      "role": "Repair",
+      "kind": "TOOL_RESULT",
+      "detail": {
+        "tool": "read_source",
+        "durationMs": 0,
+        "observationHash": "0fcd6f1a2474211bf59f163134b208cd501c9e359760accbd6ff628e1d9c3c90"
+      }
+    },
+    {
+      "seq": 24,
+      "timestamp": "2026-12-02T12:54:46.845Z",
+      "role": "Repair",
+      "kind": "MODEL_REQUEST",
+      "detail": {
+        "provider": "ollama",
+        "inputBytes": 3502,
+        "outputLimit": 1600
+      }
+    },
+    {
+      "seq": 25,
+      "timestamp": "2026-12-02T12:54:54.483Z",
+      "role": "Repair",
+      "kind": "MODEL_RESPONSE",
+      "detail": {
+        "model": "qwen3.5:4b",
+        "inputTokens": 1015,
+        "outputTokens": 214,
+        "durationMs": 7637,
+        "valid": true
+      }
+    },
+    {
+      "seq": 26,
+      "timestamp": "2026-12-02T12:54:54.484Z",
+      "role": "Supervisor",
+      "kind": "REVIEW_REQUIRED",
+      "detail": {
+        "reason": "The proposal cites invalid or repeated evidence IDs."
+      }
+    },
+    {
+      "seq": 27,
+      "timestamp": "2026-12-02T12:56:32.862Z",
+      "role": "Supervisor",
+      "kind": "REPAIR_RUNNING",
+      "detail": {
+        "attempt": 2
+      }
+    },
+    {
+      "seq": 28,
+      "timestamp": "2026-12-02T12:56:32.864Z",
+      "role": "Repair",
+      "kind": "MODEL_REQUEST",
+      "detail": {
+        "provider": "ollama",
+        "inputBytes": 747,
+        "outputLimit": 260
+      }
+    },
+    {
+      "seq": 29,
+      "timestamp": "2026-12-02T12:56:34.871Z",
+      "role": "Repair",
+      "kind": "MODEL_RESPONSE",
+      "detail": {
+        "model": "qwen3.5:4b",
+        "inputTokens": 434,
+        "outputTokens": 44,
+        "durationMs": 2006,
+        "valid": true
+      }
+    },
+    {
+      "seq": 30,
+      "timestamp": "2026-12-02T12:56:34.871Z",
+      "role": "Repair",
+      "kind": "TOOL_REQUEST",
+      "detail": {
+        "tool": "read_source",
+        "path": "assets/js/components.js",
+        "startLine": 115,
+        "endLine": 180
+      }
+    },
+    {
+      "seq": 31,
+      "timestamp": "2026-12-02T12:56:34.872Z",
+      "role": "Repair",
+      "kind": "TOOL_RESULT",
+      "detail": {
+        "tool": "read_source",
+        "durationMs": 0,
+        "observationHash": "5feef45215ece8908702a22a9c1c9b4ecd8bae817d2a5098f2d93446fe6f527f"
+      }
+    },
+    {
+      "seq": 32,
+      "timestamp": "2026-12-02T12:56:34.872Z",
+      "role": "Repair",
+      "kind": "MODEL_REQUEST",
+      "detail": {
+        "provider": "ollama",
+        "inputBytes": 3695,
+        "outputLimit": 1600
+      }
+    },
+    {
+      "seq": 33,
+      "timestamp": "2026-12-02T12:56:42.178Z",
+      "role": "Repair",
+      "kind": "MODEL_RESPONSE",
+      "detail": {
+        "model": "qwen3.5:4b",
+        "inputTokens": 1088,
+        "outputTokens": 175,
+        "durationMs": 7303,
+        "valid": true
+      }
+    },
+    {
+      "seq": 34,
+      "timestamp": "2026-12-02T12:56:42.249Z",
+      "role": "Supervisor",
+      "kind": "REPAIR_FAILED",
+      "detail": {
+        "reason": "The patch requires a unique approved preimage and a changed replacement."
+      }
+    }
+  ],
+  "baseline": {
+    "schemaVersion": 1,
+    "provenance": "local-runner",
+    "contractHash": "e7a17295bd499d1a54d99175a24af7ba77c13a20ded578d541f97d63024eaa34",
+    "contractId": "mission-7a77e196-0e82-4da2-b4ae-5368c5ebde9d",
+    "runnerVersion": "journey-1.0.0",
+    "appRevision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+    "browserVersion": "159.0.8154.6",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "timestamp": "2026-12-02T12:54:44.012Z",
+    "durationMs": 896,
+    "targetScope": "/",
+    "status": "FAIL",
+    "detail": "At least one independently executed requirement failed.",
+    "assertions": [
+      {
+        "kind": "modalContainsFocus",
+        "status": "FAIL",
+        "reason": "Keyboard focus left the still-open dialog.",
+        "steps": [
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Enter",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Shift+Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Shift+Tab",
+            "tag": "button",
+            "match": false
+          }
+        ]
+      },
+      {
+        "kind": "focusRestoredOnClose",
+        "status": "FAIL",
+        "reason": "Escape closed the dialog without restoring focus to the opener.",
+        "steps": [
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Enter",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Escape",
+            "tag": "body",
+            "match": false
+          }
+        ]
+      },
+      {
+        "kind": "reachableByTab",
+        "status": "PASS",
+        "reason": "The target received focus through native keyboard navigation.",
+        "steps": [
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": true
+          }
+        ]
+      }
+    ]
+  },
+  "attemptResults": [],
+  "limitations": [
+    "Recorded local run. Approval identity is operator-supplied. Scope is limited to the reviewed static application."
+  ]
+}

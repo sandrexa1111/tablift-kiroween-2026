@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TABLIFT Capture</title>
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'" />
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --clr-bg: #ffffff;
+      --clr-surface: #f8f9fa;
+      --clr-border: #dee2e6;
+      --clr-text: #212529;
+      --clr-muted: #6c757d;
+      --clr-primary: #1a73e8;
+      --clr-primary-hover: #1558b0;
+      --clr-danger: #dc3545;
+      --clr-danger-hover: #b02a37;
+      --clr-success: #198754;
+      --clr-recording: #c00000;
+      --radius: 6px;
+      --space: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --clr-bg: #1e1e1e;
+        --clr-surface: #2a2a2a;
+        --clr-border: #444;
+        --clr-text: #e8eaed;
+        --clr-muted: #9aa0a6;
+        --clr-primary: #8ab4f8;
+        --clr-primary-hover: #aecbfa;
+        --clr-danger: #f28b82;
+        --clr-danger-hover: #ee675c;
+        --clr-success: #81c995;
+        --clr-recording: #ff6b6b;
+      }
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--clr-text);
+      background: var(--clr-bg);
+      width: 320px;
+      min-height: 100px;
+      padding: calc(var(--space) * 1.5);
+    }
+
+    h1 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      margin-bottom: calc(var(--space) * 1.5);
+    }
+
+    h1 span { color: var(--clr-primary); }
+
+    /* ── Status bar ── */
+    #status-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space);
+      padding: var(--space);
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      margin-bottom: var(--space);
+      font-size: 12px;
+    }
+
+    #status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--clr-muted);
+      flex-shrink: 0;
+    }
+
+    #status-dot.recording { background: var(--clr-recording); animation: pulse 1.2s infinite; }
+    #status-dot.idle      { background: var(--clr-muted); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    #status-text { flex: 1; color: var(--clr-muted); }
+    #event-count { font-weight: 600; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      user-select: none;
+    }
+    .btn:focus-visible {
+      outline: 2px solid var(--clr-primary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--clr-primary);
+      color: #fff;
+      border-color: var(--clr-primary);
+    }
+    .btn-primary:hover { background: var(--clr-primary-hover); }
+
+    .btn-danger {
+      background: var(--clr-danger);
+      color: #fff;
+      border-color: var(--clr-danger);
+    }
+    .btn-danger:hover { background: var(--clr-danger-hover); }
+
+    .btn-secondary {
+      background: var(--clr-surface);
+      color: var(--clr-text);
+      border-color: var(--clr-border);
+    }
+    .btn-secondary:hover { background: var(--clr-border); }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── Button row ── */
+    .btn-row {
+      display: flex;
+      gap: var(--space);
+      margin-bottom: var(--space);
+      flex-wrap: wrap;
+    }
+
+    /* ── Barrier section ── */
+    #barrier-section {
+      margin-bottom: var(--space);
+    }
+
+    #barrier-section label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    #barrier-section textarea {
+      width: 100%;
+      min-height: 52px;
+      resize: vertical;
+      padding: 6px 8px;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      background: var(--clr-surface);
+      color: var(--clr-text);
+      font-size: 12px;
+      font-family: inherit;
+    }
+    #barrier-section textarea:focus {
+      outline: 2px solid var(--clr-primary);
+      border-color: var(--clr-primary);
+    }
+
+    /* ── Reports list ── */
+    #reports-section h2 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: calc(var(--space) * 0.75);
+    }
+
+    #reports-list {
+      list-style: none;
+      max-height: 160px;
+      overflow-y: auto;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      background: var(--clr-surface);
+    }
+
+    #reports-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--clr-border);
+      gap: 4px;
+    }
+
+    #reports-list li:last-child { border-bottom: none; }
+
+    #reports-list .report-id {
+      font-family: monospace;
+      font-size: 10px;
+      color: var(--clr-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 120px;
+    }
+
+    #reports-list .report-meta {
+      font-size: 11px;
+      color: var(--clr-muted);
+      white-space: nowrap;
+    }
+
+    #reports-list .report-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    #reports-list .btn-xs {
+      font-size: 10px;
+      padding: 2px 6px;
+    }
+
+    /* ── Preview pane ── */
+    #preview-section {
+      margin-top: var(--space);
+      display: none;
+    }
+
+    #preview-section.visible { display: block; }
+
+    #preview-section h2 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: calc(var(--space) * 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #preview-timeline {
+      max-height: 160px;
+      overflow-y: auto;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      background: var(--clr-surface);
+      font-size: 11px;
+    }
+
+    #preview-timeline table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    #preview-timeline th, #preview-timeline td {
+      padding: 3px 6px;
+      text-align: left;
+      border-bottom: 1px solid var(--clr-border);
+    }
+
+    #preview-timeline th {
+      font-weight: 600;
+      background: var(--clr-bg);
+      position: sticky;
+      top: 0;
+    }
+
+    #preview-timeline tr:last-child td { border-bottom: none; }
+
+    .kind-focus   { color: var(--clr-primary); }
+    .kind-tab     { color: var(--clr-success); }
+    .kind-gap     { color: var(--clr-danger);  }
+
+    /* ── Export row ── */
+    #export-row {
+      display: flex;
+      gap: var(--space);
+      margin-top: var(--space);
+      flex-wrap: wrap;
+    }
+
+    /* ── Error message ── */
+    #error-msg {
+      display: none;
+      color: var(--clr-danger);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    #error-msg.visible { display: block; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      color: var(--clr-muted);
+      padding: 12px;
+      font-size: 12px;
+    }
+
+    /* ── Barrier badge ── */
+    .barrier-badge {
+      display: inline-block;
+      background: var(--clr-danger);
+      color: #fff;
+      border-radius: 3px;
+      padding: 0 4px;
+      font-size: 9px;
+      font-weight: 700;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <h1><span>TAB</span>LIFT Capture</h1>
+
+  <div id="status-bar" role="status" aria-live="polite">
+    <div id="status-dot" class="idle" aria-hidden="true"></div>
+    <span id="status-text">Idle</span>
+    <span id="event-count" aria-label="events recorded"></span>
+  </div>
+
+  <p id="error-msg" role="alert"></p>
+
+  <div class="btn-row">
+    <button id="btn-start" class="btn btn-primary" type="button">▶ Start</button>
+    <button id="btn-stop"  class="btn btn-danger"  type="button" disabled>■ Stop</button>
+  </div>
+
+  <div id="barrier-section" aria-hidden="true">
+    <label for="barrier-input">Mark barrier — what were you trying to do?</label>
+    <textarea id="barrier-input"
+              placeholder="e.g. Activate the Continue button"
+              maxlength="500"
+              rows="2"
+              aria-describedby="barrier-hint"></textarea>
+    <div id="barrier-hint" style="font-size:11px; color:var(--clr-muted); margin-top:2px;">
+      Linked to the last observed focus event.
+    </div>
+    <div class="btn-row" style="margin-top:4px; margin-bottom:0;">
+      <button id="btn-mark-barrier" class="btn btn-secondary" type="button" disabled>⚑ Mark barrier</button>
+    </div>
+  </div>
+
+  <div id="reports-section" style="margin-top: 10px;">
+    <h2>Saved reports</h2>
+    <ul id="reports-list" aria-label="Saved reports">
+      <li class="empty-state">No reports yet. Start a capture.</li>
+    </ul>
+    <div class="btn-row" style="margin-top: 6px;">
+      <button id="btn-clear-all" class="btn btn-secondary" type="button" style="font-size:11px; padding:4px 8px;" disabled>
+        🗑 Clear all
+      </button>
+    </div>
+  </div>
+
+  <div id="preview-section" aria-label="Report preview">
+    <h2>
+      Preview
+      <button id="btn-close-preview" class="btn btn-secondary" type="button"
+              style="font-size:11px; padding:2px 8px;">✕ Close</button>
+    </h2>
+    <div id="preview-barrier" style="font-size:11px; color:var(--clr-danger); margin-bottom:4px; display:none;"></div>
+    <div id="preview-timeline" role="region" aria-label="Focus timeline"></div>
+    <div id="export-row">
+      <button id="btn-export-json" class="btn btn-secondary" type="button" style="font-size:11px;">⬇ JSON</button>
+      <button id="btn-export-md"   class="btn btn-secondary" type="button" style="font-size:11px;">⬇ Markdown</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

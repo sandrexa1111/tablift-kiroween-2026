@@ -1,0 +1,7 @@
+# Third-party notices
+
+CodeOrbit is maintained by LET’S COOK — THE FOUNDRY and distributed under the MIT license. TABLIFT includes its license and a minimal local patch for the verified case. The upstream application remains a separate checkout. [Case and license](docs/cases/codeorbit)
+
+Development and verification use Playwright, Chromium, Vite, TypeScript, tsx, fast-check, Zod and axe-core. Versions are locked in `package-lock.json`. Their upstream license notices ship with their packages. axe-core is MPL-2.0 and is used in evaluation and workspace QA.
+
+The recorded local mission used Ollama with the Qwen3.5 4B model. Model weights and the Ollama executable are separate installations and are absent from this repository. [Ollama model details](https://ollama.com/library/qwen3.5:4b)

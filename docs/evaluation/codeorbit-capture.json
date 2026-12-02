@@ -1,0 +1,276 @@
+{
+  "events": [
+    {
+      "atMs": 4,
+      "direction": "forward",
+      "id": "fc2c5db1-4c9a-4f4c-8156-8b4bc6440ca1",
+      "kind": "tab"
+    },
+    {
+      "atMs": 5,
+      "direction": "forward",
+      "id": "3203469d-91bb-4895-800c-2eccb375bd00",
+      "kind": "focus",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 34,
+      "direction": "forward",
+      "id": "611a4c49-2d76-4be7-9403-5dd0b8eca9f3",
+      "kind": "tab",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 34,
+      "id": "c8ab2960-351b-4faa-8ee9-85c43c8dbd11",
+      "kind": "gap"
+    },
+    {
+      "atMs": 34,
+      "id": "175911de-531c-4c2e-b928-f9f63d95ecde",
+      "kind": "focus",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 38,
+      "direction": "forward",
+      "id": "f05ab63b-c3e5-4a96-b8a1-a558a6fc313b",
+      "kind": "tab",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 38,
+      "id": "172c6371-22f5-4ffe-9182-82db1f231f48",
+      "kind": "gap"
+    },
+    {
+      "atMs": 38,
+      "id": "ee0e9e57-1be0-4ad0-a720-b853f29ab53a",
+      "kind": "focus",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 42,
+      "direction": "forward",
+      "id": "25f4ee3a-ddd2-4c8f-906e-6ca5a24727fc",
+      "kind": "tab",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 42,
+      "id": "106297de-1013-46fe-8963-a6b118cb30b4",
+      "kind": "gap"
+    },
+    {
+      "atMs": 42,
+      "id": "55a8ec57-c977-499d-8ce6-66217de9049c",
+      "kind": "focus",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 46,
+      "direction": "forward",
+      "id": "ce15dd26-ce99-4626-a574-d67498dfe7b6",
+      "kind": "tab",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 46,
+      "id": "643a350a-0e7d-4c25-b11d-150f91eb42ab",
+      "kind": "gap"
+    },
+    {
+      "atMs": 46,
+      "id": "7742bf21-8a45-4e5a-8e69-8cff6d5d64d8",
+      "kind": "focus",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 50,
+      "direction": "forward",
+      "id": "84e02317-c0ad-4469-9f07-59de3080b918",
+      "kind": "tab",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 50,
+      "id": "08609202-ad3d-472d-aea8-abaa9eeb5a2a",
+      "kind": "gap"
+    },
+    {
+      "atMs": 50,
+      "id": "da527b3e-d413-4168-9e39-cb4421b40d8d",
+      "kind": "focus",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 54,
+      "direction": "forward",
+      "id": "287a7a81-94a8-4b92-ad96-b18d660b92e4",
+      "kind": "tab",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 54,
+      "id": "23bdb02d-8c2f-441f-9251-06d4814f0c2a",
+      "kind": "gap"
+    },
+    {
+      "atMs": 54,
+      "id": "757e8447-545b-488b-b08c-81053eff4fb5",
+      "kind": "focus",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 57,
+      "direction": "forward",
+      "id": "9b1f310b-2213-422b-b987-2a179530c555",
+      "kind": "tab",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 57,
+      "id": "54541f3a-708e-403a-8459-62c2fdfa9d47",
+      "kind": "gap"
+    },
+    {
+      "atMs": 58,
+      "id": "21860ba8-b2ae-4710-a30d-12c2acd7fa73",
+      "kind": "focus",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 61,
+      "direction": "forward",
+      "id": "39aa8029-8556-4577-80e5-c0e8de0e7dbe",
+      "kind": "tab",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 61,
+      "id": "6d3fde77-f155-40d3-9225-879854ae6e49",
+      "kind": "gap"
+    },
+    {
+      "atMs": 61,
+      "id": "7a39d3d8-1b71-46c7-bd6b-8fc24c9c2fd4",
+      "kind": "focus",
+      "role": "button",
+      "tag": "button"
+    },
+    {
+      "atMs": 65,
+      "direction": "forward",
+      "id": "213c1343-55f0-45ec-a3bc-83956413de51",
+      "kind": "tab",
+      "role": "button",
+      "tag": "button"
+    },
+    {
+      "atMs": 65,
+      "id": "dcba8850-d8b2-4f41-ab9f-ddaeaabd377c",
+      "kind": "gap"
+    },
+    {
+      "atMs": 65,
+      "id": "1385ff86-c431-44b9-8b83-33467f45b4fb",
+      "kind": "focus",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 70,
+      "direction": "forward",
+      "id": "37f91b2e-0c92-4f7e-956a-31bbfa64c778",
+      "kind": "tab",
+      "role": "link",
+      "tag": "a"
+    },
+    {
+      "atMs": 70,
+      "id": "46488231-dfdb-4bfe-8226-4ad1eb4f5466",
+      "kind": "gap"
+    },
+    {
+      "atMs": 70,
+      "id": "18674ad8-87eb-4ee8-a1e1-0543c3a3430b",
+      "kind": "focus",
+      "role": "button",
+      "tag": "button"
+    },
+    {
+      "atMs": 126,
+      "id": "6a2ed796-5a23-4991-a8df-e5209a90f902",
+      "kind": "gap"
+    },
+    {
+      "atMs": 127,
+      "id": "0881647c-f498-49e3-ad68-b8e5b0be4647",
+      "kind": "focus",
+      "role": "textbox",
+      "tag": "input"
+    },
+    {
+      "atMs": 137,
+      "direction": "backward",
+      "id": "c807d5f9-ab8c-489a-81a7-e2897c8100ad",
+      "kind": "tab",
+      "role": "textbox",
+      "tag": "input"
+    },
+    {
+      "atMs": 138,
+      "id": "a05c9836-7702-4925-b9f1-8e8fb261d473",
+      "kind": "gap"
+    },
+    {
+      "atMs": 138,
+      "id": "f7b8f11c-a089-42d5-a414-97203b950a1a",
+      "kind": "focus",
+      "role": "button",
+      "tag": "button"
+    },
+    {
+      "atMs": 140,
+      "direction": "backward",
+      "id": "c37989d7-17cf-40d4-9ae5-0c1a32678b00",
+      "kind": "tab",
+      "role": "button",
+      "tag": "button"
+    },
+    {
+      "atMs": 140,
+      "id": "f66bd566-e889-476a-ba87-be58ccfcfc4a",
+      "kind": "gap"
+    },
+    {
+      "atMs": 140,
+      "id": "7fe566d4-d6a7-425c-b853-b11e2140b856",
+      "kind": "focus",
+      "role": "button",
+      "tag": "button"
+    }
+  ],
+  "id": "5f82b84a-0785-4a8c-b93f-b866aad7a53e",
+  "schemaVersion": 1,
+  "source": "extension",
+  "barrier": {
+    "goal": "Keep keyboard focus inside Add a skill and return it to the opener after Escape."
+  }
+}

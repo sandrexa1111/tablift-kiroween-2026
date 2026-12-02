@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "guardian-evidence": {
+      "type": "stdio",
+      "command": "node",
+      "args": [".kiro/powers/guardian-evidence/server.mjs"]
+    }
+  }
+}

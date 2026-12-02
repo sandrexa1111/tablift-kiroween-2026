@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "workshop-continue",
+  "title": "Reach and activate Continue at workshop signup",
+  "expected": "Continue is reachable by Tab and Enter advances to local confirmation. Keyboard access to Schedule help is preserved.",
+  "route": "/",
+  "setup": {"kind":"fresh-page"},
+  "review": {"state":"approved","reviewedFields":["goal","target","route","bound","effects"],"reviewedAt":"2026-12-02T12:50:00.000Z"},
+  "target": {"kind":"testId","value":"continue"},
+  "checks": [
+    {"kind":"reachableByTab","maxSteps":8},
+    {"kind":"activatesWithKeyboard","maxSteps":8,"key":"Enter","effect":{"target":{"kind":"testId","value":"status"},"text":"Confirmation ready"}},
+    {"kind":"activatesWithKeyboard","maxSteps":8,"key":"Enter","target":{"kind":"testId","value":"help"},"effect":{"target":{"kind":"testId","value":"help-status"},"text":"Schedule help opened"}}
+  ],
+  "limits": {"timeoutMs":15000},
+  "limitations": ["Controlled local sample. Enter changes a local status and never submits a form."]
+}

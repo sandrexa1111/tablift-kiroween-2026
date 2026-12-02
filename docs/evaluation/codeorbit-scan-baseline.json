@@ -1,0 +1,34 @@
+{
+  "case": "CodeOrbit issue #14",
+  "revision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+  "browser": "158.0.8127.89",
+  "scan": {
+    "version": "4.14.1",
+    "durationInfo": "2026-12-02T12:37:20.083Z",
+    "violations": [
+      {
+        "id": "heading-order",
+        "nodes": 1
+      }
+    ],
+    "incomplete": [
+      "color-contrast",
+      "label-content-name-mismatch"
+    ]
+  },
+  "keyboard": {
+    "containment": false,
+    "restoration": false,
+    "firstEscaped": {
+      "key": "Shift+Tab",
+      "id": "home-load-sample",
+      "tag": "BUTTON",
+      "inDialog": false
+    },
+    "onClose": {
+      "id": null,
+      "tag": "BODY",
+      "inDialog": false
+    }
+  }
+}

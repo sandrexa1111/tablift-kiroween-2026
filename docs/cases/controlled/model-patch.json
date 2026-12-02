@@ -1,0 +1,31 @@
+{
+  "hash": "90546ccf416e96e8828006f8d12d5f763e18f9a037355fa3edb0575a91819413",
+  "baseRevision": "8e91c5befcd1470160c2f75c79d4b05844723be4",
+  "contractHash": "484d0942889a084b99d0c084bc5e4bd16f8ae22bd4188c489275999709f823bb",
+  "changes": [
+    {
+      "path": "index.html",
+      "fromLine": 19,
+      "removed": [
+        "    <div><div class=\"continue\" data-testid=\"continue\">Continue</div></div>"
+      ],
+      "added": [
+        "<div><button class='continue' data-testid='continue'>Continue</button></div>"
+      ]
+    }
+  ],
+  "proposal": {
+    "rationale": "The 'Continue' control is currently a div with inline styling but lacks the `button` element type required for keyboard operability. Changing it to `<button>` makes it reachable via Tab and activatable with Enter while preserving the existing click handler.",
+    "evidenceIds": [
+      "workshop-reach",
+      "browser-focus"
+    ]
+  },
+  "critic": {
+    "verdict": "ready",
+    "concerns": [
+      "The proposal changes a `div` to a `<button>`. While this improves keyboard operability, it may alter the existing DOM structure in ways not explicitly verified against the current source code.",
+      "The evidence IDs provided ('workshop-reach', 'browser-focus') are generic and do not confirm specific API call validity or screen-reader semantics for the target element."
+    ]
+  }
+}

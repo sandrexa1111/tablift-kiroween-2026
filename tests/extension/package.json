@@ -1,0 +1,16 @@
+{
+  "name": "@tablift/tests-extension",
+  "version": "0.1.0",
+  "description": "TABLIFT Capture — Playwright browser end-to-end tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node capture.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.44.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
