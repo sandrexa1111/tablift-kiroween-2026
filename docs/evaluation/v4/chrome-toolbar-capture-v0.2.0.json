@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "b746c01c-edbf-4e73-9220-61155f6cd619",
+  "source": "extension",
+  "events": [
+    {
+      "id": "789df1b7-7114-4274-8904-e7d276474bca",
+      "atMs": 14955,
+      "kind": "focus",
+      "tag": "button",
+      "role": "button"
+    },
+    {
+      "id": "c0ff224c-9eb9-4876-a98c-3f84e60f30af",
+      "atMs": 15018,
+      "kind": "tab",
+      "tag": "button",
+      "role": "button",
+      "direction": "forward"
+    },
+    {
+      "id": "f0e8ac1f-51b8-4fdc-9436-580e00c5ae12",
+      "atMs": 15020,
+      "kind": "gap"
+    },
+    {
+      "id": "e63cd9ae-27c3-4f6d-b727-5170dbee6bdf",
+      "atMs": 15024,
+      "kind": "focus",
+      "tag": "input",
+      "role": "textbox"
+    },
+    {
+      "id": "ed9dec40-36c9-47e8-ab1f-36a8b14e090c",
+      "atMs": 15097,
+      "kind": "tab",
+      "tag": "input",
+      "role": "textbox",
+      "direction": "forward"
+    },
+    {
+      "id": "faf0cce9-3098-4432-8c42-b39f242b1065",
+      "atMs": 15098,
+      "kind": "gap"
+    },
+    {
+      "id": "2e43acc1-fb1a-46e5-8b76-abb3d9facff1",
+      "atMs": 15098,
+      "kind": "focus",
+      "tag": "input",
+      "role": "textbox"
+    },
+    {
+      "id": "1abe9846-af7a-48eb-a306-e0d75be9ac4e",
+      "atMs": 15183,
+      "kind": "tab",
+      "tag": "input",
+      "role": "textbox",
+      "direction": "backward"
+    },
+    {
+      "id": "ac36797b-4e86-4f22-82ba-e67dac46d5de",
+      "atMs": 15184,
+      "kind": "gap"
+    },
+    {
+      "id": "ba394616-30d4-463f-a94e-2eafca73dd9c",
+      "atMs": 15185,
+      "kind": "focus",
+      "tag": "input",
+      "role": "textbox"
+    }
+  ]
+}

@@ -9,3 +9,6 @@ Checked December 2, 2026. Model access for TABLIFT is configured separately from
 | Local inference | Ollama runs on loopback with local model weights. Experiments use public or controlled data and require no cloud credentials. |
 
 For a public Gemini API client in the EEA, UK or Switzerland, Google requires Paid Services. Quotas and prices depend on the provider and account. Cloud tests require separate provider and cost authorization. [Google models](https://aistudio.google.com/docs/models#gemini-4) · [Google pricing](https://aistudio.google.com/docs/pricing#gemini-4-neon) · [Rate limits](https://aistudio.google.com/docs/rate-limits) · [Google API terms](https://aistudio.google.com/docs/terms) · [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+
+
+The V4 experiment uses actual local `qwen3.5:4b` and `qwen3.5:9b` models. An approved Ollama scope can opt into `provider.ollamaReasoning` for larger repair requests. The controller displays the configured mode, records actual model calls and token totals, and uses the structured final response. The reasoning trace is not retained. [Ollama reasoning controls](https://docs.ollama.com/capabilities/thinking) · [Qwen 3.5 9B listing](https://ollama.com/library/qwen3.5:9b)

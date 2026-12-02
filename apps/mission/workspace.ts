@@ -79,7 +79,7 @@ export async function createWorkspace(options: {
       throw new Error('A cloud provider requires explicit consent for disclosure and billable inference.');
     }
     const { repo: _repo, publicRoot: _publicRoot, provider, ...reviewed } = fullScope;
-    const scope = { ...reviewed, provider: { kind: provider.kind, model: provider.model } };
+    const scope = { ...reviewed, provider: { kind: provider.kind, model: provider.model, ollamaReasoning: provider.ollamaReasoning } };
     const directory = resolve(stateRoot, id);
     if (existsSync(directory) && (lstatSync(directory).isSymbolicLink() || !lstatSync(directory).isDirectory())) {
       throw new Error('The saved project directory must be a regular local directory.');

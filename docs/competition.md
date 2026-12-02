@@ -19,10 +19,12 @@ The credit request window closed December 1 at noon Pacific. Previously issued c
 
 Microsoft Accessibility Insights FastPass already combines axe-core checks, assisted keyboard tab stops and human review. Playwright supports accessibility testing with axe and custom browser tests. Evaluate TABLIFT on whether the observed journey produces a reviewable behavior requirement that survives source changes and fits a maintainer’s CI. [FastPass](https://accessibilityinsights.io/docs/web/getstarted/fastpass/) · [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing/)
 
-The Devpost gallery includes adjacent accessibility projects. Nine Lives addresses accessible input, Tokk maps sound to actions, and The Haunted Clause presents contract analysis. These examples inform positioning and carry no comparative performance claim. [Nine Lives](https://devpost.com/software/nine-lives-0xh73g) · [Tokk](https://devpost.com/software/tokk) · [The Haunted Clause](https://devpost.com/software/the-haunted-clause)
+Several 2026 entrants already have individual pages, although the official competition gallery remains unpublished. Nine Lives addresses accessible input, Tokk maps sound to actions, and The Haunted Clause presents contract analysis. These examples inform positioning and carry no comparative performance claim. [Nine Lives](https://devpost.com/software/nine-lives-0xh73g) · [Tokk](https://devpost.com/software/tokk) · [The Haunted Clause](https://devpost.com/software/the-haunted-clause)
 
 ## V4 submission readiness
 
 The entry is prepared for the Frankenstein category. The finished entry text lives in [Devpost copy](devpost.md). The competition requires a public YouTube demo shorter than three minutes, a public MIT-licensed repository with tracked root `.kiro` artifacts, and the Kiro usage write-up. The official deadline is December 4 at 22:00 UTC, which is December 5 at 00:00 in Vilnius. The internal deadline is December 4 at 20:00 Vilnius time. [Official rules](https://kiroween.devpost.com/rules)
 
 Public YouTube upload and Devpost delivery are separate publication actions. The final project owner must confirm eligibility and control any account declarations.
+
+The prepared local demonstration is approximately 2 minutes 12 seconds. It contains actual browser footage, narrated with a local synthetic voice, and a caption track. [V4 release report](v4-release-report.md)

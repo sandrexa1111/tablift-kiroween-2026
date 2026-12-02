@@ -6,7 +6,7 @@ Microsoft Accessibility Insights for Web already combines axe-core checks, guide
 
 Deque's agent toolkit already describes an analyze, remediate and verify loop, with guided keyboard and modal checks. That overlap makes an accessibility repair agent alone a weak novelty claim. TABLIFT's specific evidence is a portable keyboard contract, a failure on the pinned original, hash-bound operator approval of the patch, independent playback, and a later regression checkpoint. That is a product distinction supported by the demonstrated workflow. [Deque agent toolkit](https://github.com/dequelabs/axe-accessibility)
 
-Devpost had not published the 2026 project gallery when checked. Competition placement and direct comparison with unreleased entrants remain unknown. [Official project gallery](https://kiroween.devpost.com/project-gallery)
+Devpost had not published the full 2026 gallery. Individual entries give useful signals. Nine Lives demonstrates a switch-accessible keyboard and traces Kiro claims to named runs. Tokk reports repeated real-microphone trials and makes its no-login demo immediately understandable. The Haunted Clause has a tightly themed product and a rules-backed workflow with independent engineering gates. TABLIFT has to match that clarity and traceability. The public pages do not establish comparative quality or placement. [Official project gallery](https://kiroween.devpost.com/project-gallery) · [Nine Lives](https://devpost.com/software/nine-lives-0xh73g) · [Tokk](https://devpost.com/software/tokk) · [The Haunted Clause](https://devpost.com/software/the-haunted-clause)
 
 ## Five official judging dimensions
 

@@ -30,7 +30,8 @@ export const scopeSchema = z.strictObject({
   source,
   evidence: z.array(evidenceNote).max(8),
   provider: z.strictObject({ kind: z.enum(['ollama', 'gemini', 'anthropic', 'compatible-local']), model: z.string().min(1).max(180),
-    localOrigin: z.string().optional() }),
+    localOrigin: z.string().optional(), ollamaReasoning: z.boolean().optional() })
+    .refine(provider => provider.kind === 'ollama' || provider.ollamaReasoning === undefined, 'Reasoning mode requires an Ollama provider.'),
   budgets: z.strictObject({
     modelCalls: z.number().int().min(1).max(12),
     toolCalls: z.number().int().min(1).max(24),
@@ -98,7 +99,9 @@ function atomicJson(filename: string, value: unknown) {
 function syntaxIssue(source: string) {
   const result = spawnSync(process.execPath, ['--check', '--input-type=module'], { input: source, timeout: 3000, encoding: 'utf8' });
   if (result.status === 0) return undefined;
-  return /^SyntaxError: (.{1,140})$/m.exec(result.stderr ?? '')?.[1] ?? 'JavaScript source did not parse.';
+  const error = /^SyntaxError: (.{1,140})$/m.exec(result.stderr ?? '')?.[1] ?? 'JavaScript source did not parse.';
+  const line = /\]:(\d+)\r?\n([^\r\n]*)/.exec(result.stderr ?? '');
+  return line ? error + ' on line ' + line[1] + ' near ' + line[2].trim().slice(0, 100) : error;
 }
 
 export function readMission(directory: string): MissionState {
@@ -180,11 +183,13 @@ export class MissionController {
     }
     const start = Date.now();
     budget.modelCalls++;
-    this.event(role, 'MODEL_REQUEST', { provider: provider.kind, inputBytes: Buffer.byteLength(payload), outputLimit: outputTokens });
+    const reasoning = scope.provider.ollamaReasoning === true && role === 'Repair' && outputTokens >= 1400;
+    this.event(role, 'MODEL_REQUEST', { provider: provider.kind, inputBytes: Buffer.byteLength(payload), outputLimit: outputTokens,
+      ...(reasoning ? { reasoning: true } : {}) });
     let generation: Generation;
     try {
       generation = await provider.generate({
-        instructions: commonPolicy + '\n' + instruction, data: payload, schema: outputSchema, outputTokens,
+        instructions: commonPolicy + '\n' + instruction, data: payload, schema: outputSchema, outputTokens, reasoning,
         signal: AbortSignal.any([this.signal, AbortSignal.timeout(Math.max(1000, scope.budgets.activeMs - budget.activeMs))]),
       });
     } catch (error) {
@@ -383,38 +388,36 @@ export class MissionController {
         ({ kind: item.kind, reason: item.reason, steps: item.steps.slice(-8) })) } : {}) };
     const lifecycle = modal ? blocks.filter(block => /modal|dialog/i.test(block.name)).slice(0, 3) : [];
     const proposal = lifecycle.length >= 2 && /\.m?js$/.test(path) ? await (async () => {
-      const decision = await this.model('Repair',
-        'Plan a minimal modal focus lifecycle fix using the approved original source. Describe how to remember and restore the actual opener and contain both directions of Tab. Keep the existing dismissal paths and visible interaction. Use only standard browser APIs. Choose one supporting evidence ID.',
-        { ...problem, originalSource: excerpt, symbols: lifecycle.map(block => block.name) },
-        z.strictObject({ rationale: label, evidenceId: z.enum(evidenceIds) }), 350);
-      const edits = [];
-      let related = excerpt;
-      for (const block of lifecycle) {
-        const old = excerpts.slice(block.startLine - startLine, block.endLine - startLine + 1).join('\n');
-        const output = z.strictObject({ replacement: z.string().min(1).max(3900) });
-        const declaration = old.split('\n')[0];
-        const evidence = { ...problem, plan: decision.rationale, symbol: block.name, declaration, originalFunction: old, relatedSource: related };
-        const instruction = 'Write only the named JavaScript function, as a complete multiline string. Copy the exact supplied declaration as its first line and preserve the original closing brace. Keep the current behavior outside the focus fix. Use the same state and names as earlier edited functions in relatedSource. If the function is already correct in context, copy its original source. Supply no Markdown.';
-        const next = await this.model('Repair', instruction, evidence, output, 1050);
-        const normalize = (code: string) => code.trim().replace(/^\x60{3}(?:javascript|js)?\s*\n([\s\S]*?)\n\x60{3}$/i, '$1');
-        const validate = (code: string) => code.split('\n')[0].trim() !== declaration.trim()
-          ? 'The first line must reproduce the existing declaration: ' + declaration : syntaxIssue(code);
-        let replacement = normalize(next.replacement);
-        let issue = validate(replacement);
-        if (issue && budget.modelCalls < scope.budgets.modelCalls - 1) {
-          this.event('Repair', 'SOURCE_VALIDATION_FAILED', { symbol: block.name, reason: issue });
-          const correction = await this.model('Repair', instruction + ' Correct the specific validation failure from your previous attempt.',
-            { ...evidence, priorCandidate: replacement, validationFailure: issue }, output, 1050);
-          replacement = normalize(correction.replacement);
-          issue = validate(replacement);
-        }
-        if (issue) throw new Error('JavaScript validation rejected ' + block.name + ': ' + issue);
-        if (replacement !== old) {
-          edits.push({ startLine: block.startLine, endLine: block.endLine, replacement });
-          related = related.replace(old, replacement);
-        }
+      const bodySchema = z.array(z.string().max(750)).min(1).max(65);
+      const properties = Object.fromEntries(lifecycle.map(block => [block.name, bodySchema]));
+      const replacementSchema = z.strictObject({
+        rationale: label, evidenceId: z.enum(evidenceIds), bodies: z.strictObject(properties),
+      });
+      const instruction = 'Repair the modal focus lifecycle together. Return JavaScript body lines for each named function, with one source line per array entry. The controller supplies the unchanged declaration and final closing brace. Do not include declarations or outer braces. Keep the existing dismissal paths, timing, and visible interaction. Use standard DOM APIs to remember the actual opener, wrap keyboard focus for both Tab directions within the open dialog, and restore the opener on close. Use one consistent, narrowly scoped way to store the opener across these functions. Copy the original body of any function that needs no change.';
+      const context = { ...problem, originalSource: excerpt, symbols: lifecycle.map(block => block.name),
+        requirements: scope.checks.map(check => check.kind) };
+      const prepare = (bodies: Record<string, string[]>) => lifecycle.map(block => {
+        const original = excerpts.slice(block.startLine - startLine, block.endLine - startLine + 1);
+        const replacement = [original[0], ...bodies[block.name], original.at(-1)!].join('\n');
+        return { symbol: block.name, issue: syntaxIssue(replacement), changed: replacement !== original.join('\n'),
+          edit: { startLine: block.startLine, endLine: block.endLine, replacement } };
+      });
+      let decision = await this.model('Repair', instruction, context, replacementSchema, scope.provider.ollamaReasoning ? 3400 : 2400);
+      let prepared = prepare(decision.bodies);
+      const failures = prepared.flatMap(({ symbol, issue }) => issue ? [{ symbol, reason: issue }] : []);
+      if (failures.length) {
+        this.event('Repair', 'SOURCE_VALIDATION_FAILED', { failures });
+        decision = await this.model('Repair', instruction + ' Correct each recorded syntax failure in your draft. Return all three complete bodies.',
+          { ...context, validationFailures: failures, previousDraft: decision.bodies }, replacementSchema, 2400);
+        prepared = prepare(decision.bodies);
       }
-      return { ...decision, edits };
+      const invalid = prepared.find(item => item.issue);
+      if (invalid) {
+        this.event('Repair', 'SOURCE_VALIDATION_FAILED', { symbol: invalid.symbol, reason: invalid.issue });
+        throw new Error('JavaScript body validation rejected ' + invalid.symbol + ': ' + invalid.issue);
+      }
+      const edits = prepared.filter(item => item.changed).map(item => item.edit);
+      return { rationale: decision.rationale, evidenceId: decision.evidenceId, edits };
     })() : await this.model('Repair',
       'Propose a minimal accessibility source repair. Each edit replaces an inclusive line range. Copy no unrelated functions. For native activation, keep the current event outcome. Use valid standard browser APIs. Do not edit tests, network, or verification code.',
       { ...problem, sourceLines: excerpts.map((code, index) => (startLine + index) + ' | ' + code).join('\n') },
@@ -434,7 +437,7 @@ export class MissionController {
     this.state.proposal = { rationale: proposal.rationale, evidenceIds: [proposal.evidenceId] };
     this.event('Repair', 'PATCH_PROPOSED', { hash: preview.hash, ...this.state.proposal });
     this.state.critic = await this.model('Critic',
-      'Review the proposed source edits independently. Check valid API calls, both keyboard directions, screen-reader semantics, and unrelated behavior. Flag uncertainty. You cannot approve the patch.',
+      'Review the proposed source edits independently. Check valid API calls, both keyboard directions, screen-reader semantics, and unrelated behavior. Report caution if any concern could block execution or verification. Use ready only when your concerns are nonblocking. You cannot approve the patch.',
       { objective: scope.objective, changes: preview.changes, proposal: this.state.proposal, contract: this.state.frozen?.expected },
       criticOutput, 440);
     this.event('Critic', 'PATCH_REVIEW', this.state.critic);

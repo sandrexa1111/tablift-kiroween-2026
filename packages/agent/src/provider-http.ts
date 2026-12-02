@@ -11,6 +11,7 @@ export type GenerationRequest = {
   data: string;
   schema: Record<string, unknown>;
   outputTokens: number;
+  reasoning?: boolean;
   signal: AbortSignal;
 };
 
@@ -77,7 +78,7 @@ export function createHttpProvider(config: ProviderConfig) {
       switch (kind) {
         case 'ollama':
           endpoint = base + '/api/chat';
-          body = { model, messages: standard, stream: false, think: false, format: request.schema,
+          body = { model, messages: standard, stream: false, think: request.reasoning ?? false, format: request.schema,
             options: { num_ctx: 8192, num_predict: request.outputTokens, temperature: 0 } };
           break;
         case 'compatible-local':

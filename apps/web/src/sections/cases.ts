@@ -1,6 +1,7 @@
 import orbit from '../../../../docs/cases/codeorbit/browser-receipts.json';
 import contract from '../../../../docs/cases/codeorbit/journey.json';
 import orbitMission from '../../../../docs/cases/codeorbit/mission-public.json';
+import runtimeV4 from '../../../../docs/cases/codeorbit/runtime-v4.json';
 import capture from '../../../../docs/evaluation/codeorbit-capture.json';
 import patch from '../../../../docs/cases/codeorbit/focus-repair.patch?raw';
 import workshop from '../../../../docs/cases/controlled/guardian.json';
@@ -38,13 +39,23 @@ export function caseLibrary() {
   actions.append(button('Export case dossier', () => download('codeorbit-dossier.json', JSON.stringify({
     schemaVersion: 1, project: 'CodeOrbit', revision: pinned, upstream: upstream + '/issues/14',
     attribution: 'Separately authored local patch based on Kiro bugfix design',
-    contract, receipts: orbit.receipts, earlierModelMission: orbitMission, capture, patch,
+    contract, receipts: orbit.receipts, earlierModelMission: orbitMission, runtimeEvaluation: runtimeV4, capture, patch,
     reproduction: casesPath + '#reproduce',
     limits: ['One dialog and pinned revision in Chromium', 'Local correction only'],
   }, null, 2)), 'primary'), link('Upstream issue', upstream + '/issues/14'), link('Reproduce the case', casesPath + '#reproduce'));
   const correction = node('details', undefined, 'patch-expander');
   correction.append(node('summary','Inspect the verified source correction'), node('pre', patch, 'code-diff'));
-  root.append(top, specs, actions, correction, focusJourneyMap(recordedOrbitRuns,'Add your first skill','modalContainsFocus'));
+  const trials = node('details',undefined,'patch-expander');
+  trials.append(node('summary','Inspect the runtime repair experiments'));
+  for (const run of runtimeV4.runs) {
+    const row = node('div',undefined,'proof-line');
+    const summary = node('div');
+    summary.append(node('strong',run.model + ' · ' + run.method),
+      node('p',run.repairAttempts + ' source attempts · ' + run.modelCalls + ' model calls · ' + run.toolCalls + ' tool calls','work-meta'));
+    row.append(summary,outcome(run.phase));
+    trials.append(row);
+  }
+  root.append(top, specs, actions, correction, trials, focusJourneyMap(recordedOrbitRuns,'Add your first skill','modalContainsFocus'));
   return root;
 }
 

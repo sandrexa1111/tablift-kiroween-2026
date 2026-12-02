@@ -3,7 +3,7 @@ import { button, checkName, download, focusJourneyMap, node, outcome, type Brows
 
 type ScopeView = {
   objective: string; revision: string; route: string; source: string[];
-  provider: { kind: string; model: string }; localActivation: boolean;
+  provider: { kind: string; model: string; ollamaReasoning?: boolean }; localActivation: boolean;
   budgets: Record<string, number>; target: { kind: string; value: string };
   checks: { kind: string }[]; evidence: { id: string; observation: string }[];
 };
@@ -120,7 +120,8 @@ export function localMission(token: string, panels: Map<string, HTMLElement>) {
       (scope.localActivation ? 'Approved local keyboard activation is permitted.' : 'Activation is disabled.');
     for (const [k,v] of [['Objective',scope.objective], ['Revision',scope.revision], ['Static route',scope.route],
       ['Browser operations',operations], ['Target',scope.target.kind + ' · ' + scope.target.value],
-      ['Source allowlist',scope.source.join(', ')], ['Model',scope.provider.kind + ' · ' + scope.provider.model],
+      ['Source allowlist',scope.source.join(', ')], ['Model',scope.provider.kind + ' · ' + scope.provider.model +
+        (scope.provider.ollamaReasoning ? ' · reasoning enabled for repair' : '')],
       ['Checks',scope.checks.map(check=>checkName(check.kind)).join(', ')],
       ['Model and tool budget',scope.budgets.modelCalls + ' model calls · ' + scope.budgets.toolCalls + ' tool calls · ' + scope.budgets.attempts + ' repair attempts'],
       ['Time and tokens',Math.round(scope.budgets.activeMs/1000) + ' active seconds · ' + scope.budgets.inputTokens + ' input · ' + scope.budgets.outputTokens + ' output'],

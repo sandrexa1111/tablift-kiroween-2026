@@ -30,7 +30,7 @@ Kiro’s native requirements-first workflow specified Journey Contracts. Its nat
 
 In a controlled Workshop project, an operator used the actual local UI to run Qwen 3.5 4B, review its Journey Contract and exact runtime proposal, and approve a native-button repair. The recorded run used six model calls, two requested tools and one repair attempt. Guardian observed a failure before repair, passed the identical approved contract after repair, and detected a deliberately reintroduced defect in the controlled suite. A benign added focus stop still passed and the independent Schedule help check held.
 
-In separate MIT-licensed CodeOrbit source, we reproduced focus leaving the open Add a skill dialog and failing to return after Escape. The live model repair proposals were rejected before application. The Kiro-designed local correction passed the unchanged browser test. The upstream issue remains separate from our local result.
+In separate MIT-licensed CodeOrbit source, we reproduced focus leaving the open Add a skill dialog and failing to return after Escape. We ran five V4 local missions with Qwen 3.5 4B and 9B against the pinned source. No runtime proposal cleared validation and review. A separately authored Kiro-guided local correction passed the unchanged browser test. The upstream issue remains separate from our local result.
 
 ## Try it
 

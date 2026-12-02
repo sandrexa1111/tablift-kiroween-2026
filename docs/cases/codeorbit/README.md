@@ -22,8 +22,31 @@ The local verifier serves the app without its external chart or icon scripts, us
 
 ## TABLIFT 4.0 runtime experiment
 
-Both Qwen 3.5 4B missions used the original pinned revision. The model received opening, closing and dismissal source from that revision and reviewed evidence; the separately authored correction was withheld. Each independently run original contract failed containment and opener restoration while leaving the sample-data check passing.
+Five local Qwen missions returned to the original pinned revision. The runtime received scoped source, reviewed keyboard evidence and, in later runs, exact inspection or parser feedback. The separately authored correction was withheld. Each independently run original contract failed containment and opener restoration while leaving the sample-data check passing.
 
-The first workspace architecture reached a critic and operator review. The operator declined the exact patch because it unbalanced the Escape handler, removed dialog closure, and contained no Tab logic. The second proposal failed JavaScript parsing. With per-function generation, the next run failed declaration or syntax validation, then ended during a later model request. No runtime patch from those missions reached browser verification. [V4 runtime receipts](runtime-v4.json)
+The Qwen 3.5 4B reports show a syntactically broken Escape candidate, a later parser rejection and a provider failure during staged synthesis. Qwen 3.5 9B reached review with a parseable patch that depended on an undefined event variable and omitted Tab wrapping. The independent critic called out the event defect and the operator declined the exact patch. The follow-up variants hit JavaScript parser errors or failed to return a usable structured response. The five missions recorded 40 model calls, 14 tool calls and 9 bounded repair attempts. No V4 runtime candidate was approved for application on CodeOrbit, so there is no runtime-generated passing receipt for this case. [V4 runtime receipts](runtime-v4.json)
 
-The independently verified source correction shown above retains the original attribution. The local verification and reproduction materials are available for maintainers.
+The separately authored Kiro-guided correction passed the frozen contract again in the V4 reproduction, including access to the sample-data control. The local verification and source patch are available for maintainers. [Fresh Chromium receipts](../../evaluation/v4/codeorbit-maintainer-rerun.json)
+
+## Reproduce the live runtime experiment
+
+Use the untouched `codeorbit-base` checkout from the reproduction above. Make the model available to an approved loopback Ollama instance. This scope uses the documented route, target, and independent assertions from the pinned contract. The scope authorizes only the modal implementation for source inspection.
+
+```sh
+mkdir -p .tablift-runs
+jq --arg source "$(cd codeorbit-base && pwd)" '
+  {objective: .expected, repo: $source,
+   revision: "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9", publicRoot: ".",
+   route, target, checks, localActivation: true, source: ["assets/js/components.js"],
+   evidence: [
+     {id: "focus-escape", observation: "Shift+Tab reached a background button. Escape left focus on the document body."},
+     {id: "focus-opener", observation: "The opener was reached by native Tab and opened with Enter."}
+   ],
+   provider: {kind: "ollama", model: "qwen3.5:9b", ollamaReasoning: true},
+   budgets: {modelCalls: 12, toolCalls: 18, attempts: 2, activeMs: 420000,
+     inputTokens: 24000, outputTokens: 7000}}
+' docs/cases/codeorbit/journey.json > .tablift-runs/codeorbit-scope.json
+npm run workspace -- --scope .tablift-runs/codeorbit-scope.json --state-root .tablift-runs/codeorbit-live
+```
+
+Open the private address from the terminal. Review scope, intended behavior and the exact proposed changes. Record the original failure before authorizing a candidate. The same browser contract runs against any approved detached candidate. The local model and source-controller decisions can vary, so report the observed outcomes with the exact receipt.
