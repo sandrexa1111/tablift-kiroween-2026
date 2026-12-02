@@ -20,6 +20,7 @@ const btnExportMd     = document.getElementById('btn-export-md');
 const statusDot       = document.getElementById('status-dot');
 const statusText      = document.getElementById('status-text');
 const eventCount      = document.getElementById('event-count');
+const recordingGuide  = document.getElementById('recording-guide');
 const errorMsg        = document.getElementById('error-msg');
 const barrierSection  = document.getElementById('barrier-section');
 const barrierInput    = document.getElementById('barrier-input');
@@ -80,7 +81,8 @@ function setRecordingState(eventCountVal) {
   btnStart.disabled = true;
   btnStop.disabled = false;
   btnMarkBarrier.disabled = false;
-  barrierSection.removeAttribute('aria-hidden');
+  barrierSection.hidden = false;
+  recordingGuide.textContent = 'Close this popup, use Tab or Shift+Tab on the page, then reopen Capture to stop.';
   startPolling();
 }
 
@@ -91,7 +93,8 @@ function setIdleState() {
   btnStart.disabled = false;
   btnStop.disabled = true;
   btnMarkBarrier.disabled = true;
-  barrierSection.setAttribute('aria-hidden', 'true');
+  barrierSection.hidden = true;
+  recordingGuide.textContent = 'Start on the page you want to test. Changing pages or tabs ends the recording.';
   stopPolling();
 }
 

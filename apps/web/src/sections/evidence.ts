@@ -4,6 +4,7 @@ import externalCapture from '../../../../docs/evaluation/codeorbit-capture.json'
 import { type Report, reportToMarkdown, validateReport } from '../schema.ts';
 
 import recordedMission from '../../../../docs/cases/controlled/mission-public.json';
+import workspaceMission from '../../../../docs/cases/controlled/live-workspace.json';
 
 type RecordedMission = {
   phase: string;
@@ -15,7 +16,7 @@ type RecordedMission = {
   latest?: { status: string };
   critic?: { verdict: string; concerns: string[] };
 };
-const mission = recordedMission as RecordedMission;
+const mission = workspaceMission.receipt as RecordedMission;
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, value?: string, className?: string) {
   const node = document.createElement(tag);
@@ -146,7 +147,7 @@ export function contractStudio() {
 
 export function observatory() {
   const body = section('observatory', 'Agent observatory');
-  body.append(element('p', 'The local CLI runs investigations with an operator-approved provider. The public workspace runs its capture and review tools in your browser.', 'section-intro'));
+  body.append(element('p', 'Recorded runtime evidence from a local model mission. Open the private local workspace to run a new investigation with an approved provider.', 'section-intro'));
   if (!mission) {
     body.append(element('p', 'No recorded model mission is bundled. Run the developer CLI with a configured provider.', 'field-hint'));
     return body;
@@ -173,7 +174,9 @@ export function observatory() {
       element('span', event.kind.toLowerCase().replaceAll('_', ' ') + (event.detail.status ? ' · ' + event.detail.status : '')));
     eventList.append(entry);
   }
-  body.append(eventList, button('Download mission receipt', () => download('workshop-model-mission.json', JSON.stringify(mission, null, 2))));
+  body.append(eventList, button('Download live-workspace dossier', () =>
+    download('workshop-live-workspace.json', JSON.stringify(workspaceMission, null, 2))),
+    button('Download earlier CLI receipt', () => download('workshop-model-mission.json', JSON.stringify(recordedMission, null, 2)), 'ghost'));
   if (mission.critic?.concerns.length) {
     const critic = element('details', undefined, 'proof-row');
     const findings = element('ul', undefined, 'proof-details');

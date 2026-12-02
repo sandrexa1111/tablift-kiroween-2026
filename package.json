@@ -1,6 +1,6 @@
 {
   "name": "tablift",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,7 +16,8 @@
     "guardian": "tsx apps/guardian/cli.ts",
     "mission": "tsx apps/mission/cli.ts",
     "predev": "node apps/extension/scripts/package.mjs --web",
-    "test:workspace": "node tests/workspace.mjs"
+    "test:workspace": "node tests/workspace.mjs",
+    "workspace": "tsx apps/mission/serve.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

@@ -12,17 +12,19 @@ try {
   page.on('request', request => { if (new URL(request.url()).origin !== new URL(origin).origin) external.push(request.url()); });
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(origin);
-  const head = page.getByRole('heading', { name: /Turn a blocked journey/ });
+  const head = page.getByRole('heading', { name: 'Mission Control', exact: true });
   await head.waitFor();
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Skip to workspace');
   assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'solid');
   await page.keyboard.press('Enter');
+  await page.getByRole('link', {name:'Browser Capture',exact:true}).click();
+  await page.getByRole('heading', {name:'Browser Capture',exact:true}).waitFor();
   await page.locator('#btn-start').click();
   for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Cancel');
   await page.locator('#btn-stop').click();
-  assert.match(await page.locator('#report-summary').innerText(), /event/i);
+  assert.match(await page.locator('#capture').innerText(), /event/i);
   await page.locator('#btn-scenario-repaired').click();
   await page.locator('#btn-start').click();
   for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
@@ -31,11 +33,26 @@ try {
   assert.match(await page.locator('[data-testid="continue-btn"]').innerText(), /Clicked/);
   await page.locator('#btn-stop').click();
 
+  await page.getByRole('link', {name:'Capture Reports',exact:true}).click();
   await page.locator('#btn-recorded-report').click();
   assert.match(await page.locator('#report-display').innerText(), /Recorded local case/);
   const zip = page.waitForEvent('download');
-  await page.getByRole('link', { name: /Download for Chrome/ }).click();
+  await page.getByRole('link', { name: /Get Capture/ }).click();
   assert.equal((await zip).suggestedFilename(), 'tablift-capture.zip');
+
+  await page.getByRole('link',{name:'Focus Journey Map',exact:true}).click();
+  const map = page.locator('.v4-panel:not([hidden]) .journey-map');
+  await map.waitFor();
+
+  assert.equal(await map.getByRole('heading',{name:'Original source'}).count(),1);
+  assert.equal(await map.getByRole('heading',{name:'Repaired source'}).count(),1);
+  const step = map.getByRole('button',{name:/Step/}).first();
+  await step.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await step.getAttribute('aria-current'),'step');
+  assert.match(await map.getByRole('status').first().innerText(),/Step/);
+  await map.getByText(/^Full textual trace/).first().click();
+  assert.ok(await map.locator('details[open] ol li').count() > 0);
 
   await page.addScriptTag({ content: axeSource.source });
   const scan = await page.evaluate(async () => (await globalThis.axe.run({
@@ -48,6 +65,7 @@ try {
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
+  assert.deepEqual(scan,[]);
   console.log(JSON.stringify({ nativeKeyboard: 'Tab skipped original and activated repaired Continue after Enter', reportImport: 'Recorded report loaded',
     extensionDownload: 'tablift-capture.zip', mobileWidth: 390, focusRing: 'visible', reducedMotion: true,
     externalRequests: external.length, jsErrors: errors.length, axeWorkspaceViolations: scan }, null, 2));

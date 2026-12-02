@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { z } from 'zod';
@@ -7,12 +8,12 @@ import { approvedTarget, openBrowserSession } from '../../runner/browser-session
 import { executeJourney, type JourneyReceipt } from '../../runner/journey.js';
 import { serveStaticTarget } from '../../runner/static-target.js';
 import { createHttpProvider, type Generation, type ProviderConfig } from './provider-http.js';
+import { repairRegions } from './repair-context.js';
 import { applyInWorktree, assertPinnedRepo, editSchema, preparePatch, previewPatch, readApprovedSource,
   revisionSchema, safeSourcePath, sourcePathSchema, staticRoot, type Patch } from './approved-source.js';
 
 const label = z.string().trim().min(1).max(500);
 const idSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/);
-const refs = z.array(idSchema).min(1).max(8);
 const source = z.array(sourcePathSchema).min(1).max(3).refine(
   paths => new Set(paths).size === paths.length && paths.every(safeSourcePath), 'Invalid source disclosure allowlist.');
 const evidenceNote = z.strictObject({ id: idSchema, observation: label });
@@ -39,7 +40,7 @@ export const scopeSchema = z.strictObject({
     outputTokens: z.number().int().min(300).max(7000),
   }),
 });
-type Scope = z.infer<typeof scopeSchema>;
+export type Scope = z.infer<typeof scopeSchema>;
 
 type DecisionEvent = {
   seq: number; timestamp: string; role: string; kind: string; detail: Record<string, unknown>;
@@ -80,11 +81,6 @@ const explorerOutput = z.strictObject({
   steps: z.number().int().min(1).max(8),
 });
 
-const investigationOutput = z.strictObject({ hypothesis: label, evidenceIds: refs, limitation: label });
-const contractOutput = z.strictObject({ title: z.string().min(1).max(200), expected: label,
-  evidenceIds: refs, checkOrder: z.array(z.number().int().min(1).max(8)).min(1).max(8), limitation: label });
-const sourceOutput = z.strictObject({ tool: z.literal('read_source'), path: sourcePathSchema,
-  startLine: z.number().int().min(1).max(20000), endLine: z.number().int().min(1).max(20000) });
 
 const criticOutput = z.strictObject({ verdict: z.enum(['ready', 'caution']), concerns: z.array(label).max(3) });
 
@@ -97,6 +93,12 @@ function atomicJson(filename: string, value: unknown) {
   const temp = filename + '.' + randomUUID() + '.tmp';
   writeFileSync(temp, JSON.stringify(value, null, 2) + '\n', { mode: 0o600, flag: 'wx' });
   renameSync(temp, filename);
+}
+
+function syntaxIssue(source: string) {
+  const result = spawnSync(process.execPath, ['--check', '--input-type=module'], { input: source, timeout: 3000, encoding: 'utf8' });
+  if (result.status === 0) return undefined;
+  return /^SyntaxError: (.{1,140})$/m.exec(result.stderr ?? '')?.[1] ?? 'JavaScript source did not parse.';
 }
 
 export function readMission(directory: string): MissionState {
@@ -271,37 +273,29 @@ export class MissionController {
     }
   }
 
-  private requireEvidence(ids: string[]) {
-    if (ids.some(id => !this.state.evidence.some(item => item.id === id)) || new Set(ids).size !== ids.length) {
-      throw new Error('The proposal cites invalid or repeated evidence IDs.');
-    }
-  }
-
   async investigate() {
     if (this.state.phase !== 'SCOPE_APPROVED') throw new Error('Scope approval is required before investigation.');
     const { scope } = this.state;
     assertPinnedRepo(scope.repo, scope.revision);
     this.phase('INVESTIGATING');
     await this.explore();
+    const evidence = z.enum(this.state.evidence.map(item => item.id));
+    const investigationOutput = z.strictObject({ hypothesis: label, evidenceId: evidence, limitation: label });
+    const contractOutput = z.strictObject({ title: z.string().min(1).max(200), expected: label, evidenceId: evidence, limitation: label });
     const findings = await this.model('Investigator',
-      'Report one defensible engineering hypothesis, the matching evidence IDs and an important limitation. Treat missing data as unknown.',
+      'Report one defensible engineering hypothesis, its strongest evidence ID and an important limitation. Treat missing data as unknown.',
       { objective: scope.objective, evidence: this.state.evidence }, investigationOutput, 330);
-    this.requireEvidence(findings.evidenceIds);
-    this.event('Investigator', 'FINDING', findings);
+    this.event('Investigator', 'FINDING', { ...findings, evidenceIds: [findings.evidenceId] });
     const draft = await this.model('Contract',
-      'Draft a behavior requirement from the independently specified objective. Return all numbered checks exactly once in the order you recommend. Explain intended accessible behavior and cite at least one supplied evidence ID.',
+      'Draft a behavior requirement from the independently specified objective and checks. Explain intended accessible behavior and cite the strongest evidence ID. Address unrelated behavior via the supplied checks.',
       { objective: scope.objective, findings, evidence: this.state.evidence,
         requiredChecks: scope.checks.map((check, i) => ({ number: i + 1, requirement: check })) },
       contractOutput, 460);
-    this.requireEvidence(draft.evidenceIds);
-    const distinct = new Set(draft.checkOrder);
-    if (distinct.size !== scope.checks.length || draft.checkOrder.length !== distinct.size
-      || draft.checkOrder.some(i => !scope.checks[i - 1])) throw new Error('The draft must preserve every independently specified check.');
     this.state.draft = journeySchema.parse({
       schemaVersion: 1, id: 'mission-' + this.state.id, title: draft.title, route: scope.route,
       target: scope.target, setup: { kind: 'fresh-page' }, review: { state: 'draft', reviewedFields: [] },
-      expected: draft.expected, checks: draft.checkOrder.map(i => scope.checks[i - 1]), limits: { timeoutMs: 18_000 },
-      evidenceIds: draft.evidenceIds, limitations: [draft.limitation],
+      expected: draft.expected, checks: scope.checks, limits: { timeoutMs: 18_000 },
+      evidenceIds: [draft.evidenceId], limitations: [draft.limitation],
     });
     this.phase('CONTRACT_DRAFT', { hash: digestJSON(this.state.draft) });
   }
@@ -347,55 +341,113 @@ export class MissionController {
 
   async repair() {
     const { baseline, scope, frozenHash, budget, latest } = this.state;
-    const rejectedProposal = this.state.phase === 'REVIEW_REQUIRED' && this.state.events.at(-1)?.detail.reason ===
-      'The proposal cites invalid or repeated evidence IDs.';
-    if ((!['BASELINE_FAILED', 'REPAIR_FAILED'].includes(this.state.phase) && !rejectedProposal) || baseline?.status !== 'FAIL'
+    if (!['BASELINE_FAILED', 'REPAIR_FAILED'].includes(this.state.phase) || baseline?.status !== 'FAIL'
       || budget.attempts >= scope.budgets.attempts || !frozenHash) throw new Error('Repair requires an assertion failure and remaining attempts.');
     assertPinnedRepo(scope.repo, scope.revision);
+    const previousFailure = this.state.events.at(-1)?.detail.reason;
     budget.attempts++;
+    delete this.state.patch;
+    delete this.state.critic;
+    delete this.state.proposal;
     this.phase('REPAIR_RUNNING', { attempt: budget.attempts });
+    const modal = scope.checks.some(check => check.kind === 'modalContainsFocus' || check.kind === 'focusRestoredOnClose');
+    const regions = repairRegions(scope.repo, scope.source, modal);
+    const sourceOutput = z.strictObject({ tool: z.literal('read_source'), region: z.enum(regions.map(region => region.id)) });
     const request = await this.model('Repair',
-      'Choose a bounded source read tool request to find the accessibility behavior. Select an approved file exactly and a contiguous range of at most 120 lines. Cover all relevant named accessibility function declarations and their bodies when they fit. Use the named declarations provided in the source index and allow at least 30 lines after the last relevant declaration.',
-      { objective: scope.objective, files: scope.source.map(path => {
-        const lines = readApprovedSource(scope.repo, scope.source, path).split('\n');
-        const hints = lines.flatMap((line, i) => /focus|modal|data-testid|addEventListener|continue/i.test(line) ? [i + 1] : []).slice(0, 40);
-        const declarations = lines.flatMap((line, i) => /^export function (?:open|close|setup)\w+\(/.test(line.trim())
-          ? [{ line: i + 1, declaration: line.trim().slice(0, 100) }] : []).slice(0, 12);
-        return { path, lineCount: lines.length, hints, declarations };
-      }), previous: latest?.assertions.filter(item => item.status !== 'PASS').map(item => item.reason) },
-      sourceOutput, 260);
-    const { path, startLine, endLine } = request;
+      'Choose the approved source region that contains the complete interaction lifecycle. Choose by declared symbols and the failed behavior. Return the region ID exactly.',
+      { objective: scope.objective, regions, previousFailure }, sourceOutput, 170);
+    const { path, startLine, endLine } = regions.find(region => region.id === request.region)!;
     const excerpt = await this.tool('Repair', request.tool, { path, startLine, endLine }, () => {
-      if (endLine < startLine || endLine - startLine >= 120) throw new Error('Source read range exceeds approval.');
       const lines = readApprovedSource(scope.repo, scope.source, path).split('\n');
       const text = lines.slice(startLine - 1, endLine).join('\n');
-      if (!text || Buffer.byteLength(text) > 9500) throw new Error('The source read is empty or too large.');
+      if (!text || Buffer.byteLength(text) > 9500) throw new Error('The approved source excerpt exceeds the read limit.');
       return text;
     });
     const evidenceIds = this.state.evidence.map(item => item.id);
-    const repairOutput = z.strictObject({ edits: z.array(editSchema).min(1).max(3), rationale: label,
-      evidenceIds: z.array(z.enum(evidenceIds)).min(1).max(3) });
-    const proposal = await this.model('Repair',
-      'Propose the smallest accessibility source repair. Choose one or more exact inclusive line ranges from sourceLines. Each replacement must contain the complete new content of those lines, including any surrounding tags you want to preserve. Output only necessary edits. A small HTML control fix should edit only the one source line containing the inaccessible control. Prefer native HTML and valid browser APIs. For modal focus, handle both directions and restore the actual opener. Never change tests, policies, unrelated handlers or add network actions. Return one or two distinct allowed evidence IDs. Copy ids exactly from allowedEvidenceIds.',
-      { allowedEvidenceIds: evidenceIds, objective: scope.objective, path, sourceLines: excerpt.split('\n').map((code, index) => ({ line: startLine + index, code })), evidence: this.state.evidence,
-        baseline: baseline.assertions.map(item => ({ kind: item.kind, status: item.status, reason: item.reason })),
-        ...(latest ? { lastCandidateFailed: latest.assertions.filter(item => item.status !== 'PASS').map(item => item.reason) } : {}) },
-      repairOutput, 1600);
-    this.requireEvidence(proposal.evidenceIds);
-    if (proposal.edits.some(edit => edit.path !== path || edit.startLine < startLine || edit.endLine > startLine + excerpt.split('\n').length - 1 || edit.endLine < edit.startLine)) {
-      this.event('Repair', 'TOOL_DENIED', { tool: 'propose_patch', reason: 'A patch edit must cite the source read during this attempt.' });
-      throw new Error('A patch edit must match the approved source excerpt.');
+    const edit = editSchema.omit({ path: true }).extend({
+      startLine: z.number().int().min(startLine).max(endLine),
+      endLine: z.number().int().min(startLine).max(endLine),
+    });
+    const excerpts = excerpt.split('\n');
+    const blocks = excerpts.flatMap((line, index) => {
+      const name = /^(?:export\s+)?(?:async\s+)?function\s+(\w+)\(/.exec(line)?.[1];
+      const end = excerpts.indexOf('}', index + 1);
+      return name && end > index ? [{ name, startLine: startLine + index, endLine: startLine + end }] : [];
+    });
+    const repairOutput = z.strictObject({ edits: z.array(edit).min(1).max(4), rationale: label,
+      evidenceId: z.enum(evidenceIds) });
+    const problem = { objective: scope.objective, path, evidence: this.state.evidence,
+      baseline: baseline.assertions.map(item => ({ kind: item.kind, status: item.status, reason: item.reason })),
+      ...(typeof previousFailure === 'string' ? { previousRejection: previousFailure } : {}),
+      ...(latest ? { lastCandidateFailed: latest.assertions.filter(item => item.status !== 'PASS').map(item =>
+        ({ kind: item.kind, reason: item.reason, steps: item.steps.slice(-8) })) } : {}) };
+    const lifecycle = modal ? blocks.filter(block => /modal|dialog/i.test(block.name)).slice(0, 3) : [];
+    const proposal = lifecycle.length >= 2 && /\.m?js$/.test(path) ? await (async () => {
+      const decision = await this.model('Repair',
+        'Plan a minimal modal focus lifecycle fix using the approved original source. Describe how to remember and restore the actual opener and contain both directions of Tab. Keep the existing dismissal paths and visible interaction. Use only standard browser APIs. Choose one supporting evidence ID.',
+        { ...problem, originalSource: excerpt, symbols: lifecycle.map(block => block.name) },
+        z.strictObject({ rationale: label, evidenceId: z.enum(evidenceIds) }), 350);
+      const edits = [];
+      let related = excerpt;
+      for (const block of lifecycle) {
+        const old = excerpts.slice(block.startLine - startLine, block.endLine - startLine + 1).join('\n');
+        const output = z.strictObject({ replacement: z.string().min(1).max(3900) });
+        const declaration = old.split('\n')[0];
+        const evidence = { ...problem, plan: decision.rationale, symbol: block.name, declaration, originalFunction: old, relatedSource: related };
+        const instruction = 'Write only the named JavaScript function, as a complete multiline string. Copy the exact supplied declaration as its first line and preserve the original closing brace. Keep the current behavior outside the focus fix. Use the same state and names as earlier edited functions in relatedSource. If the function is already correct in context, copy its original source. Supply no Markdown.';
+        const next = await this.model('Repair', instruction, evidence, output, 1050);
+        const normalize = (code: string) => code.trim().replace(/^\x60{3}(?:javascript|js)?\s*\n([\s\S]*?)\n\x60{3}$/i, '$1');
+        const validate = (code: string) => code.split('\n')[0].trim() !== declaration.trim()
+          ? 'The first line must reproduce the existing declaration: ' + declaration : syntaxIssue(code);
+        let replacement = normalize(next.replacement);
+        let issue = validate(replacement);
+        if (issue && budget.modelCalls < scope.budgets.modelCalls - 1) {
+          this.event('Repair', 'SOURCE_VALIDATION_FAILED', { symbol: block.name, reason: issue });
+          const correction = await this.model('Repair', instruction + ' Correct the specific validation failure from your previous attempt.',
+            { ...evidence, priorCandidate: replacement, validationFailure: issue }, output, 1050);
+          replacement = normalize(correction.replacement);
+          issue = validate(replacement);
+        }
+        if (issue) throw new Error('JavaScript validation rejected ' + block.name + ': ' + issue);
+        if (replacement !== old) {
+          edits.push({ startLine: block.startLine, endLine: block.endLine, replacement });
+          related = related.replace(old, replacement);
+        }
+      }
+      return { ...decision, edits };
+    })() : await this.model('Repair',
+      'Propose a minimal accessibility source repair. Each edit replaces an inclusive line range. Copy no unrelated functions. For native activation, keep the current event outcome. Use valid standard browser APIs. Do not edit tests, network, or verification code.',
+      { ...problem, sourceLines: excerpts.map((code, index) => (startLine + index) + ' | ' + code).join('\n') },
+      repairOutput, 1400);
+    try {
+      if (!proposal.edits.length) throw new Error('The model did not propose any source change.');
+      const patch = preparePatch(scope.repo, scope.source, scope.revision, frozenHash, proposal.edits.map(change => ({ ...change, path })));
+      if (patch.changes.some(change => /\.m?js$/.test(change.path) && syntaxIssue(change.after))) {
+        throw new Error('JavaScript syntax validation rejected the source proposal.');
+      }
+      this.state.patch = patch;
+    } catch (error) {
+      this.event('Repair', 'TOOL_DENIED', { tool: 'propose_patch', reason: error instanceof Error ? error.message : 'Source patch validation rejected the proposal.' });
+      throw error;
     }
-    this.state.patch = preparePatch(scope.repo, scope.source, scope.revision, frozenHash, proposal.edits);
     const preview = previewPatch(this.state.patch);
-    this.state.proposal = { rationale: proposal.rationale, evidenceIds: proposal.evidenceIds };
-    this.event('Repair', 'PATCH_PROPOSED', { hash: preview.hash, rationale: proposal.rationale, evidenceIds: proposal.evidenceIds });
+    this.state.proposal = { rationale: proposal.rationale, evidenceIds: [proposal.evidenceId] };
+    this.event('Repair', 'PATCH_PROPOSED', { hash: preview.hash, ...this.state.proposal });
     this.state.critic = await this.model('Critic',
       'Review the proposed source edits independently. Check valid API calls, both keyboard directions, screen-reader semantics, and unrelated behavior. Flag uncertainty. You cannot approve the patch.',
       { objective: scope.objective, changes: preview.changes, proposal: this.state.proposal, contract: this.state.frozen?.expected },
       criticOutput, 440);
     this.event('Critic', 'PATCH_REVIEW', this.state.critic);
     this.phase('PATCH_REVIEW', { patchHash: preview.hash });
+  }
+
+  rejectPatch(hash: string, reason: string) {
+    const { phase, patch } = this.state;
+    if (phase !== 'PATCH_REVIEW' || !patch || digestJSON(patch) !== hash) {
+      throw new Error('Rejection must reference the exact current patch.');
+    }
+    this.event('Operator', 'PATCH_REJECTED', { hash, reason: label.parse(reason), patch: previewPatch(patch) });
+    this.phase('REPAIR_FAILED', { reason });
   }
 
   async approvePatch(hash: string) {

@@ -8,11 +8,11 @@ TABLIFT records real keyboard barriers, turns reviewed intent into a portable Jo
 
 ## Try it
 
-1. Open the workspace and choose **Investigate a journey**. Start recording and press Tab through the workshop scenario. The original skips Continue. The repaired scenario accepts Tab and Enter.
-2. Review the event feed, mark a barrier and export a local report, or import an existing TABLIFT JSON report.
-3. Inspect the Verification laboratory for the four recorded Guardian outcomes and the Agent observatory for a redacted local model run.
+1. Open **Browser Capture**, start recording, and press Tab through the workshop. The original skips Continue. The repaired variant accepts Tab and Enter.
+2. Open **Focus Journey Map** for the independently reported CodeOrbit dialog. Compare the observed focus paths and review the exact source correction and browser assertions.
+3. Open **Guardian** to see four regression outcomes. **Agent Observatory** contains a recorded, genuinely executed local model mission.
 
-Chrome Capture can record your authorized browser page. Extract the ZIP, enable Developer mode at `chrome://extensions`, and choose **Load unpacked**. Open TABLIFT Capture from the toolbar and choose **Start**. Stop and review the report before sharing. Capture stores coarse focus and Tab metadata locally.
+Chrome Capture can record your authorized browser page. Extract the ZIP, enable Developer mode at `chrome://extensions`, and choose **Load unpacked**. Open TABLIFT Capture from the toolbar and choose **Start**. Close the popup, use Tab or Shift+Tab on the page, then reopen Capture to stop and export. A page change or tab switch ends the recording. Import the report into **Capture Reports** for the focus map. Capture stores projected focus and Tab metadata locally.
 
 ## Run locally
 
@@ -41,7 +41,19 @@ npm run guardian -- compare before.json after.json
 
 Guardian exits 0 on pass, 1 on an assertion failure, and 2 for invalid input, setup failure or review. Keyboard activation requires `--allow-local-activation` and an explicitly authorized harmless local effect. Use test IDs, DOM IDs or exact reviewed role/name pairs. The browser uses its native Tab, Shift+Tab, Enter and Escape behavior. Test limits and the browser build are in the receipts. The [GitHub Actions workflow](.github/workflows/guardian.yml) runs the repaired sample and the deliberate-regression exercise.
 
-## Run a model mission
+## Run a live mission in the browser
+
+Install the Node dependencies and Chromium as above. Start an authorized loopback Ollama instance and make `qwen3.5:4b` available, then run:
+
+```sh
+npm run workspace
+```
+
+Open the private address from the terminal. The Workshop project includes a disposable pinned repository. Read and approve the exact scope. Launch investigation, review the intended behavior, run the original source, inspect the exact candidate and critic, and approve a local isolated test. Guardian exports the frozen contract and a CI step. The private URL grants control of that local session. Keep it private and use the same local tab during the work.
+
+To offer your own pinned static checkout, write a scope JSON using the same structure as the one created by `node scripts/workshop-scope.mjs .tablift-runs/example`. Pass `npm run workspace -- --scope path/to/scope.json --state-root .tablift-runs/my-workspace`. Repeat `--scope` to offer several approved projects. A state root resumes matching scope hashes across server restarts. Cloud configuration and explicit consent apply in the workspace as well.
+
+## Run a model mission from the CLI
 
 Start an approved loopback Ollama instance and make the chosen model available locally. The recorded experiment used Ollama 0.40.19 and `qwen3.5:4b`. [Ollama setup](https://docs.ollama.com/) · [Model details](https://ollama.com/library/qwen3.5:4b)
 
@@ -68,13 +80,13 @@ The CLI supports Ollama, compatible loopback inference, Gemini and Anthropic. Cl
 ## Architecture and evidence
 
 - Capture is Manifest V3 and records only the explicitly selected top-level document. It stores projected metadata locally and stops on a tab switch, document change, time limit or explicit stop.
-- The mission CLI runs role-specific structured model requests and scoped browser and source tools. It pauses for exact-hash contract and patch review. It checks the Git revision and preimages before applying source in a detached worktree.
+- The local workspace and mission CLI share a controller that runs role-specific structured model requests and scoped browser and source tools. It pauses for exact-hash contract and patch review. It checks the Git revision and preimages before applying source in a detached worktree.
 - Guardian performs the actual pass/fail decision. It starts a fresh browser, restricts network to the authorized local origin and never loads credentials from a browser profile.
-- The public surface is a static local-in-browser workspace. Live inference runs separately on the developer’s machine. Recorded receipts show actual past runs.
-- [Controlled fixture results](docs/cases/controlled/README.md) · [CodeOrbit repair dossier](docs/cases/codeorbit/README.md) · [Evaluation](docs/evaluation/README.md) · [Kiro usage](docs/kiro-usage.md)
+- The public surface is a static local-in-browser workspace. Live inference runs in the restricted loopback workspace or developer CLI. Recorded public receipts show actual past runs.
+- [Controlled fixture results](docs/cases/controlled/README.md) · [CodeOrbit repair dossier](docs/cases/codeorbit/README.md) · [Evaluation](docs/evaluation/README.md) · [V4 release evidence](docs/v4-release-report.md) · [Kiro usage](docs/kiro-usage.md)
 
 ## Supported scope
 
-The source agent operates on vetted, clean static Git projects. Browser workflows with saved authentication, cross-origin frames, complex setup and closed shadow roots require review. The Chrome recording test uses a disposable loopback grant for automated recording, and a separate clean Chromium launch checks the unmodified package. The browser verification covers the reviewed interactions. TABLIFT does not certify accessibility or substitute for assistive-technology and user testing. A Git worktree isolates edits from the source checkout but is not an operating-system sandbox.
+The source agent operates on vetted, clean static Git projects. Browser workflows with saved authentication, cross-origin frames, complex setup and closed shadow roots require review. The automated Chrome recording test uses a disposable loopback grant. An independent native toolbar session verified unpacked Capture end to end using its actual activeTab permissions. See the release evidence for the versions and methods tested. The browser verification covers the reviewed interactions. TABLIFT does not certify accessibility or substitute for assistive-technology and user testing. A Git worktree isolates edits from the source checkout but is not an operating-system sandbox.
 
 [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY.md) · [Privacy and boundaries](docs/security.md)

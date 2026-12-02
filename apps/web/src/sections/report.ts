@@ -10,6 +10,7 @@ import {
   type Report,
   type CaptureEvent,
 } from '../schema.ts';
+import { capturedFocusMap } from './journey-map.ts';
 import capturedCase from '../../../../docs/evaluation/codeorbit-capture.json';
 
 type ActiveReport = { report: Report; label: string; isFixture: boolean };
@@ -183,6 +184,8 @@ function showReport(root: HTMLElement) {
         </div>
       </div>` : ''}
 
+    <div id="imported-focus-map"></div>
+
     <!-- Timeline -->
     <div style="margin-bottom:var(--space-4)">
       <div class="section-label">Focus journey timeline</div>
@@ -230,6 +233,8 @@ function showReport(root: HTMLElement) {
       <button class="btn btn-ghost btn-sm" id="btn-rpt-export-md">Export Markdown</button>
     </div>
   `;
+
+  display.querySelector('#imported-focus-map')?.append(capturedFocusMap(report));
 
   // Wire export buttons
   display.querySelector('#btn-rpt-export-json')?.addEventListener('click', () => {

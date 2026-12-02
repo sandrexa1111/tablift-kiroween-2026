@@ -1,65 +1,179 @@
 import './styles.css';
+import './workspace.css';
 import { renderCapture } from './sections/capture.ts';
 import { renderReport } from './sections/report.ts';
-import { contractStudio, evidenceLab, externalCase, observatory } from './sections/evidence.ts';
+import { contractStudio, evidenceLab, observatory } from './sections/evidence.ts';
+import { caseLibrary, guardianPanel, orbitContract, recordedOrbitRuns, repairArchive, repo, verificationSummary } from './sections/cases.ts';
+import { focusJourneyMap, node, outcome } from './sections/journey-map.ts';
+import { localMission, readLiveSession } from './sections/live.ts';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const zip = import.meta.env.BASE_URL + 'tablift-capture.zip';
+const capability = readLiveSession();
+const routes = [
+  ['mission','Mission Control','◈','Review an approved project and follow the evidence from discovery to verification.'],
+  ['capture','Browser Capture','⌖','Record keyboard movement and inspect where focus lands.'],
+  ['journey','Focus Journey Map','↳','Compare browser focus before and after a source correction.'],
+  ['contract','Journey Contract','▤','Review the expected keyboard behavior and the checks that enforce it.'],
+  ['repair','Repair Workspace','⌘','Inspect the exact changes and how they address the observed barrier.'],
+  ['verification','Verification Lab','✓','Read independent browser assertions against each source version.'],
+  ['guardian','Guardian','◇','Carry the reviewed requirement into continuous regression testing.'],
+  ['cases','Case Library','▧','Explore real accessibility repairs with source, provenance, and reproduction steps.'],
+  ['report','Capture Reports','⇧','Open an in-browser recording or import evidence exported from Chrome.'],
+  ['observatory','Agent Observatory','≋','Inspect actual runtime events and their provenance.'],
+  ['install','Chrome Extension','↓','Record an authorized site with the unpacked Manifest V3 extension.'],
+] as const;
+
 app.innerHTML = `
   <a class="skip-workspace" href="#workspace">Skip to workspace</a>
-  <header class="site-header" id="top">
-    <div class="site-header-inner">
-      <a class="site-logo" href="#top" aria-label="TABLIFT home">
-        <span class="site-logo-mark" aria-hidden="true">↹</span>
-        <span class="site-logo-text">TABLIFT</span>
-      </a>
-      <nav class="site-nav" aria-label="Workspace">
-        <a class="nav-btn" href="#capture">Capture</a>
-        <a class="nav-btn" href="#contract">Contract</a>
-        <a class="nav-btn" href="#verification">Verify</a>
-      </nav>
-      <a class="btn btn-ghost btn-sm install-top" href="${zip}" download>Download for Chrome <span aria-hidden="true">↓</span></a>
+  <header class="v4-header">
+    <a class="v4-brand" href="#mission" aria-label="TABLIFT Mission Control">
+      <span class="v4-mark" aria-hidden="true">↹</span><strong>TABLIFT</strong>
+    </a>
+    <div class="v4-header-end">
+      <span class="environment"><span aria-hidden="true"></span>${capability ? 'Local runtime' : 'Public workspace'}</span>
+      <a class="btn btn-ghost btn-sm install-top" href="${zip}" download>Get Capture <span aria-hidden="true">↓</span></a>
     </div>
   </header>
-  <main class="site-main" id="workspace">
-    <section class="hero mission-hero" aria-labelledby="mission-heading">
-      <div>
-        <p class="hero-eyebrow">The agentic accessibility engineer</p>
-        <h1 id="mission-heading">Turn a blocked journey<br class="desktop-break"> into a verified repair.</h1>
-        <p class="hero-lead">Capture a real keyboard barrier, define the behavior that should work, and test the repair in a browser.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#capture">Investigate a journey <span aria-hidden="true">↘</span></a>
-          <a class="btn btn-ghost" href="#report">Open a report</a>
-        </div>
+  <div class="v4-shell">
+    <aside class="v4-sidebar">
+      <nav class="v4-nav" aria-label="Engineering workspace"></nav>
+      <div class="v4-aside-footer"><a href="#install">Extension setup</a><a href="${repo}">Source on GitHub ↗</a></div>
+    </aside>
+    <main class="v4-main" id="workspace" tabindex="-1">
+      <div class="v4-title">
+        <p class="work-context">${capability ? 'AUTHORIZED ENGINEERING WORKSPACE' : 'ACCESSIBILITY ENGINEERING WORKSPACE'}</p>
+        <h1 tabindex="-1"></h1>
+        <p class="route-description"></p>
       </div>
-      <aside class="mission-map" aria-label="Workflow">
-        <div class="keyboard-mark" aria-hidden="true"><span>↹</span><span class="route-dots">···</span><span>↵</span></div>
-        <ol>
-          <li><a href="#capture"><strong>Discover</strong><span>Record focus as it moves.</span></a></li>
-          <li><a href="#contract"><strong>Repair</strong><span>Review an executable requirement.</span></a></li>
-          <li><a href="#verification"><strong>Protect</strong><span>Recheck it across revisions.</span></a></li>
-        </ol>
-      </aside>
-    </section>
-    <div id="mission-content"></div>
-  </main>
-  <footer class="site-footer">
-    <div class="site-header-inner">
-      <strong>TABLIFT</strong>
-      <p>Discover. Repair. Protect.</p>
-      <a href="${zip}" download>Chrome extension ZIP</a>
-    </div>
-  </footer>
+      <div class="v4-panels"></div>
+    </main>
+  </div>
 `;
-const content = document.querySelector('#mission-content')!;
-content.append(renderCapture(), renderReport(), contractStudio(), evidenceLab(), observatory(), externalCase());
 
-const install = document.createElement('details');
-install.id = 'install';
-install.className = 'install-guide';
-install.innerHTML = `<summary>Install TABLIFT Capture in Chrome</summary>
-  <ol><li>Download and extract the extension ZIP.</li>
-  <li>Open <code>chrome://extensions</code> and enable Developer mode.</li>
-  <li>Choose <strong>Load unpacked</strong> and select the extracted folder.</li>
-  <li>On an authorized page, open TABLIFT Capture from the toolbar and choose Start.</li></ol>`;
-content.append(install);
+const main = app.querySelector<HTMLElement>('main')!;
+const nav = app.querySelector<HTMLElement>('nav')!;
+const pages = app.querySelector<HTMLElement>('.v4-panels')!;
+const heading = app.querySelector('h1')!;
+const description = app.querySelector<HTMLElement>('.route-description')!;
+const panels = new Map<string,HTMLElement>();
+const links = new Map<string,HTMLAnchorElement>();
+for (const [id,label,icon] of routes) {
+  const panel = node('div', undefined, 'v4-panel');
+  panel.dataset.route = id;
+  panel.hidden = true;
+  panels.set(id, panel);
+  pages.append(panel);
+  const link = node('a',undefined,'v4-nav-item');
+  link.href = '#' + id;
+  const mark = node('span',icon,'rail-icon');
+  mark.setAttribute('aria-hidden','true');
+  link.append(mark,node('span',label));
+  if (id !== 'install') nav.append(link);
+  links.set(id,link);
+}
+
+function routeLink(text: string, route: string, style = 'ghost') {
+  const anchor = node('a',text,'btn btn-' + style + ' btn-sm');
+  anchor.href = '#' + route;
+  return anchor;
+}
+
+function publicMission() {
+  const root = node('div',undefined,'mission-overview');
+  const top = node('section',undefined,'featured-case');
+  const intro = node('div',undefined,'feature-copy');
+  intro.append(node('p','INDEPENDENT APPLICATION','work-context'),node('h2','CodeOrbit’s modal loses keyboard focus'),
+    node('p','Use the captured journey to see where focus escapes. Then inspect the source correction and the same browser checks after repair.'));
+  const actions = node('div',undefined,'work-actions');
+  actions.append(routeLink('Explore the focus journey','journey','primary'),routeLink('Try browser capture','capture'));
+  intro.append(actions);
+  const status = node('div',undefined,'feature-proof');
+  status.append(node('p','BROWSER VERIFICATION','work-context'));
+  for (const run of recordedOrbitRuns) {
+    const row = node('div',undefined,'proof-line');
+    row.append(node('span',run.label),outcome(run.receipt.status));
+    status.append(row);
+  }
+  status.append(node('p','Independent Chromium runs · reviewed contract','work-meta'));
+  top.append(intro,status);
+  const lower = node('div',undefined,'mission-lower');
+  const start = node('section',undefined,'work-card launch-card');
+  start.append(node('h2','Start a live mission'),node('p','Run Mission Control on your machine to authorize a pinned project, see genuine agent activity, and review source changes.'));
+  const guide = node('details',undefined,'patch-expander');
+  const setup = node('pre','git clone ' + repo + '.git\ncd tablift-kiroween-2026\nnpm ci\nnpm run workspace','code-diff');
+  guide.append(node('summary','Open local setup'),setup,node('p','Start Ollama with qwen3.5:4b for the included Workshop project. Open the private address printed by the command.','work-meta'));
+  start.append(guide);
+  const protectedCard = node('section',undefined,'work-card launch-card');
+  protectedCard.append(node('h2','Protect a verified journey'),node('p','See the original failure, repaired pass, reintroduced failure, and harmless change detected by Guardian.'),
+    routeLink('View Guardian proof','guardian'));
+  lower.append(start,protectedCard);
+  const preview = node('section',undefined,'work-card mission-preview');
+  const previewHead = node('div',undefined,'work-card-head');
+  previewHead.append(node('h2','Compare the recorded focus traces'),routeLink('Open full map','journey'));
+  preview.append(previewHead,focusJourneyMap(recordedOrbitRuns,'Add your first skill','modalContainsFocus'));
+  root.append(top,lower,preview);
+  return root;
+}
+
+function installGuide() {
+  const root = node('section',undefined,'work-card');
+  const download = node('a','Download TABLIFT Capture','btn btn-primary');
+  download.href = zip;
+  download.download = 'tablift-capture.zip';
+  const guide = node('ol',undefined,'contract-checks');
+  for (const step of ['Download and extract the extension ZIP.',
+    'Open chrome://extensions in Chrome and enable Developer mode.',
+    'Choose Load unpacked and select the extracted folder.',
+    'Open TABLIFT Capture from the toolbar on an authorized page and choose Start.',
+    'Use Tab or Shift+Tab. Stop and export from the local extension report.']) guide.append(node('li',step));
+  root.append(node('h2','Install Capture in Chrome'),download,guide,routeLink('Import a report','report'));
+  return root;
+}
+
+function put(id: string, ...content: HTMLElement[]) { panels.get(id)?.append(...content); }
+
+if (capability) {
+  put('mission',localMission(capability,panels));
+  const saved = node('section',undefined,'work-card');
+  saved.append(node('h2','Live event journal'),node('p','Expand each recorded browser, model, approval, or verification event in Mission Control.'), routeLink('Open local mission','mission','primary'));
+  put('observatory',saved);
+} else {
+  put('mission',publicMission());
+  const journey = node('section',undefined,'work-card');
+  journey.append(node('h2','CodeOrbit · Add a skill'),node('p','Observed Chromium focus events for the original source and the verified local correction.'),
+    focusJourneyMap(recordedOrbitRuns,'Add your first skill','modalContainsFocus'));
+  put('journey',journey);
+  put('contract',orbitContract(),contractStudio());
+  put('repair',repairArchive());
+  put('verification',verificationSummary(recordedOrbitRuns));
+  put('guardian',guardianPanel(),evidenceLab());
+  put('observatory',observatory());
+}
+put('cases',caseLibrary());
+put('capture',renderCapture());
+put('report',renderReport());
+put('install',installGuide());
+
+let shown = '';
+function navigate(focus: boolean) {
+  if (location.hash === '#workspace') { if (focus) main.focus(); return; }
+  const route = location.hash.slice(1);
+  const [id,title,,summary] = routes.find(entry=>entry[0]===route) ?? routes[0];
+  if (id === shown) return;
+  shown = id;
+  heading.textContent = title;
+  description.textContent = summary;
+  document.title = title + ' · TABLIFT';
+  for (const [key,panel] of panels) panel.hidden = key !== id;
+  for (const [key,link] of links) {
+    if (key === id) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  if (focus) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    heading.focus({ preventScroll:true });
+  }
+}
+window.addEventListener('hashchange',()=>navigate(true));
+navigate(false);

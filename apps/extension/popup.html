@@ -333,7 +333,11 @@
     <button id="btn-stop"  class="btn btn-danger"  type="button" disabled>■ Stop</button>
   </div>
 
-  <div id="barrier-section" aria-hidden="true">
+  <p id="recording-guide" style="font-size:11px; color:var(--clr-muted); margin-bottom:8px;">
+    Start on the page you want to test. Changing pages or tabs ends the recording.
+  </p>
+
+  <div id="barrier-section" hidden>
     <label for="barrier-input">Mark barrier — what were you trying to do?</label>
     <textarea id="barrier-input"
               placeholder="e.g. Activate the Continue button"
@@ -341,7 +345,7 @@
               rows="2"
               aria-describedby="barrier-hint"></textarea>
     <div id="barrier-hint" style="font-size:11px; color:var(--clr-muted); margin-top:2px;">
-      Linked to the last observed focus event.
+      Linked to the last observed focus event. Keep personal information out of your note.
     </div>
     <div class="btn-row" style="margin-top:4px; margin-bottom:0;">
       <button id="btn-mark-barrier" class="btn btn-secondary" type="button" disabled>⚑ Mark barrier</button>

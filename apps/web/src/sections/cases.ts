@@ -1,0 +1,123 @@
+import orbit from '../../../../docs/cases/codeorbit/browser-receipts.json';
+import contract from '../../../../docs/cases/codeorbit/journey.json';
+import orbitMission from '../../../../docs/cases/codeorbit/mission-public.json';
+import capture from '../../../../docs/evaluation/codeorbit-capture.json';
+import patch from '../../../../docs/cases/codeorbit/focus-repair.patch?raw';
+import workshop from '../../../../docs/cases/controlled/guardian.json';
+import { button, checkName, download, focusJourneyMap, node, outcome, type BrowserReceipt } from './journey-map.ts';
+
+export const repo = 'https://github.com/sandrexa1111/tablift-kiroween-2026';
+export const upstream = 'https://github.com/LetsCook-Organization/CodeOrbit';
+export const pinned = 'b1357bf77b60bbadde00f6c21ee68f98bdc55ea9';
+const casesPath = repo + '/tree/main/docs/cases/codeorbit';
+export const recordedOrbitRuns = orbit.receipts.map((receipt,index) => ({ label: index ? 'Repaired source' : 'Original source', receipt }));
+export const workshopRuns = workshop.receipts.map((receipt, index) => ({
+  label: ['Original source', 'Repaired source', 'Reintroduced regression', 'Harmless focus stop'][index], receipt,
+}));
+
+function link(text: string, href: string) {
+  const element = node('a', text, 'btn btn-ghost btn-sm');
+  element.href = href;
+  return element;
+}
+
+export function caseLibrary() {
+  const root = node('section', undefined, 'work-card case-detail');
+  const top = node('div', undefined, 'work-card-head');
+  top.append(node('h2','CodeOrbit'), node('span','Independent project · MIT','work-meta'));
+  const specs = node('dl', undefined, 'case-facts');
+  for(const [key,value] of [
+    ['Issue','Shift+Tab leaves the “Add a skill” dialog. Escape returns focus to the document body.'],
+    ['Expected','Keep focus within the open dialog. After Escape, return focus to the actual opener.'],
+    ['Unrelated check','The sample-data control remains reachable.'],
+    ['Pinned source', pinned],
+    ['Patch attribution','Separately authored local correction based on Kiro’s bugfix design.'],
+    ['Scope','Chromium, one dialog, and one pinned revision. The correction was verified locally.'],
+  ]) specs.append(node('dt',key),node('dd',value));
+  const actions = node('div', undefined, 'work-actions');
+  actions.append(button('Export case dossier', () => download('codeorbit-dossier.json', JSON.stringify({
+    schemaVersion: 1, project: 'CodeOrbit', revision: pinned, upstream: upstream + '/issues/14',
+    attribution: 'Separately authored local patch based on Kiro bugfix design',
+    contract, receipts: orbit.receipts, earlierModelMission: orbitMission, capture, patch,
+    reproduction: casesPath + '#reproduce',
+    limits: ['One dialog and pinned revision in Chromium', 'Local correction only'],
+  }, null, 2)), 'primary'), link('Upstream issue', upstream + '/issues/14'), link('Reproduce the case', casesPath + '#reproduce'));
+  const correction = node('details', undefined, 'patch-expander');
+  correction.append(node('summary','Inspect the verified source correction'), node('pre', patch, 'code-diff'));
+  root.append(top, specs, actions, correction, focusJourneyMap(recordedOrbitRuns,'Add your first skill','modalContainsFocus'));
+  return root;
+}
+
+const ciTemplate = `# Template. Set TABLIFT_DIR and PORT for your reviewed local fixture.
+# Use the vetted TABLIFT installation from the release checkout.
+# Run this step after starting your reviewed local fixture server.
+- name: Verify the reviewed TABLIFT contract
+  shell: bash
+  run: |
+    npm --prefix "$TABLIFT_DIR" run guardian -- verify "$GITHUB_WORKSPACE/contract.json" \\
+      --origin "http://127.0.0.1:$PORT" --revision "$GITHUB_SHA" --out "$GITHUB_WORKSPACE/guardian-receipt.json"
+`;
+export function guardianPack(journey: unknown = workshop.contract, receipts?: readonly BrowserReceipt[]) {
+  const isReviewedWorkshop = journey === workshop.contract;
+  return {
+    schemaVersion: 1, contract: journey, receipts: receipts ?? workshop.receipts,
+    ci: { status: 'Template for a reviewed local fixture', step: ciTemplate,
+      allowActivation: 'For a reviewed harmless effect only, add --allow-local-activation.' },
+    ...(isReviewedWorkshop ? { actualCi: repo + '/actions/runs/46890388772' } : {}),
+  };
+}
+export function guardianPanel() {
+  const container = node('section', undefined, 'work-card');
+  container.append(node('h2','Guardian workflow'), node('p','Keep the reviewed keyboard contract in your repository. Rerun it in CI against each source revision.'));
+  const matrix = node('div', undefined, 'proof-matrix-v4');
+  for(const run of workshopRuns) {
+    const item = node('div',undefined,'proof-line');
+    item.append(node('strong',run.label),outcome(run.receipt.status));
+    matrix.append(item);
+  }
+  const actions = node('div', undefined, 'work-actions');
+  actions.append(button('Download contract',()=>download('contract.json',JSON.stringify(workshop.contract,null,2)),'primary'),
+    button('Download CI template',()=>download('guardian-step.yml',ciTemplate,'text/yaml')),
+    button('Export regression dossier',()=>download('guardian-dossier.json',JSON.stringify(guardianPack(),null,2))),
+    link('Open CI run',repo+'/actions/runs/46890388772'));
+  container.append(matrix, actions, node('p','The published CI run covered the controlled fixture. The downloadable step is a template for an independently reviewed project.','work-meta'));
+  return container;
+}
+export function repairArchive() {
+  const root = node('section', undefined, 'work-card');
+  root.append(node('h2','CodeOrbit focus correction'),
+    node('p','The separately authored local patch keeps focus inside the modal and returns it to the opener.'),
+    node('p','The earlier runtime proposals were rejected by validation before any source write.','work-meta'),
+    node('pre',patch,'code-diff'));
+  return root;
+}
+export function orbitContract() {
+  const root = node('section',undefined,'work-card');
+  const names = node('ol',undefined,'contract-checks');
+  for (const check of contract.checks) {
+    const target = 'target' in check ? check.target?.value : undefined;
+    names.append(node('li',checkName(check.kind) + (target ? ' · ' + target : '') +
+      ('maxSteps' in check ? ' · ' + check.maxSteps + ' initial Tab steps' : '')));
+  }
+  root.append(node('h2','Reviewed CodeOrbit contract'),node('p',contract.expected),names,
+    node('p','Pinned original source · ' + pinned,'work-meta'),
+    node('p','Contract SHA-256 · ' + orbit.receipts[0].contractHash,'work-meta'),
+    button('Download CodeOrbit contract',()=>download('codeorbit-journey.json',JSON.stringify(contract,null,2)),'primary'));
+  return root;
+}
+export function verificationSummary(runs: readonly { label:string; receipt: { assertions: { kind:string; status:string; reason:string }[] } }[]) {
+  const wrap = node('div',undefined,'verification-list');
+  for (const run of runs) {
+    const section = node('section',undefined,'work-card');
+    section.append(node('h3',run.label));
+    for (const check of run.receipt.assertions) {
+      const row = node('div',undefined,'proof-line');
+      const details = node('div');
+      details.append(node('strong',checkName(check.kind)),node('p',check.reason,'work-meta'));
+      row.append(details,outcome(check.status));
+      section.append(row);
+    }
+    wrap.append(section);
+  }
+  return wrap;
+}

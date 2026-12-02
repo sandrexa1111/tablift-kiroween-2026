@@ -19,3 +19,11 @@ npx --no-install tsx docs/cases/codeorbit/verify.ts codeorbit-base codeorbit-fix
 ```
 
 The local verifier serves the app without its external chart or icon scripts, uses a clean Chromium context, opens the dialog with Enter, and exercises Tab, Shift+Tab and Escape. This case does not cover every CodeOrbit dialog, browser or assistive technology. The patch has been verified locally. Upstream submission and deployment have not occurred.
+
+## TABLIFT 4.0 runtime experiment
+
+Both Qwen 3.5 4B missions used the original pinned revision. The model received opening, closing and dismissal source from that revision and reviewed evidence; the separately authored correction was withheld. Each independently run original contract failed containment and opener restoration while leaving the sample-data check passing.
+
+The first workspace architecture reached a critic and operator review. The operator declined the exact patch because it unbalanced the Escape handler, removed dialog closure, and contained no Tab logic. The second proposal failed JavaScript parsing. With per-function generation, the next run failed declaration or syntax validation, then ended during a later model request. No runtime patch from those missions reached browser verification. [V4 runtime receipts](runtime-v4.json)
+
+The independently verified source correction shown above retains the original attribution. The local verification and reproduction materials are available for maintainers.

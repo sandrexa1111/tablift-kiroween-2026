@@ -1,0 +1,912 @@
+{
+  "receipt": {
+    "schemaVersion": 1,
+    "missionId": "9174677e-7e6d-4256-bc45-a9e09a86da0b",
+    "phase": "VERIFIED",
+    "sourceRevision": "033910323779fcd93f05fe48e2450a52f9543941",
+    "scopeHash": "1880b2a5b5a111e8ce348b5dda460919e3e7eca23610bfd2edc8c91fcdba3112",
+    "contractHash": "509bca4224b49ea2ee7d615dd77abfe75144ee5d0ebe77b6b24cc852c72eef8b",
+    "provider": "ollama",
+    "budget": {
+      "modelCalls": 6,
+      "toolCalls": 2,
+      "attempts": 1,
+      "inputTokens": 2218,
+      "outputTokens": 570,
+      "activeMs": 20301
+    },
+    "limits": {
+      "modelCalls": 10,
+      "toolCalls": 12,
+      "attempts": 2,
+      "activeMs": 330000,
+      "inputTokens": 24000,
+      "outputTokens": 6600
+    },
+    "models": [
+      {
+        "model": "qwen3.5:4b",
+        "inputTokens": 202,
+        "outputTokens": 27,
+        "durationMs": 1092
+      },
+      {
+        "model": "qwen3.5:4b",
+        "inputTokens": 218,
+        "outputTokens": 151,
+        "durationMs": 4609
+      },
+      {
+        "model": "qwen3.5:4b",
+        "inputTokens": 487,
+        "outputTokens": 96,
+        "durationMs": 3212
+      },
+      {
+        "model": "qwen3.5:4b",
+        "inputTokens": 153,
+        "outputTokens": 24,
+        "durationMs": 946
+      },
+      {
+        "model": "qwen3.5:4b",
+        "inputTokens": 889,
+        "outputTokens": 127,
+        "durationMs": 4972
+      },
+      {
+        "model": "qwen3.5:4b",
+        "inputTokens": 269,
+        "outputTokens": 145,
+        "durationMs": 4966
+      }
+    ],
+    "approvals": [
+      {
+        "subject": "scope",
+        "displayedHash": "1880b2a5b5a111e8ce348b5dda460919e3e7eca23610bfd2edc8c91fcdba3112",
+        "approvedHash": "1880b2a5b5a111e8ce348b5dda460919e3e7eca23610bfd2edc8c91fcdba3112",
+        "at": "2026-12-02T16:25:35.694Z",
+        "revision": "033910323779fcd93f05fe48e2450a52f9543941"
+      },
+      {
+        "subject": "contract",
+        "displayedHash": "255f6eac66a2d1a1ad7b6122a46bf55f235a3ac166af0b88c339f00c45961d26",
+        "approvedHash": "509bca4224b49ea2ee7d615dd77abfe75144ee5d0ebe77b6b24cc852c72eef8b",
+        "at": "2026-12-02T16:25:45.764Z",
+        "revision": "033910323779fcd93f05fe48e2450a52f9543941"
+      },
+      {
+        "subject": "patch",
+        "displayedHash": "4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6",
+        "approvedHash": "4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6",
+        "at": "2026-12-02T16:30:35.243Z",
+        "revision": "033910323779fcd93f05fe48e2450a52f9543941"
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "timestamp": "2026-12-02T16:25:35.694Z",
+        "role": "Operator",
+        "kind": "APPROVAL",
+        "detail": {
+          "subject": "scope",
+          "displayedHash": "1880b2a5b5a111e8ce348b5dda460919e3e7eca23610bfd2edc8c91fcdba3112",
+          "approvedHash": "1880b2a5b5a111e8ce348b5dda460919e3e7eca23610bfd2edc8c91fcdba3112"
+        }
+      },
+      {
+        "seq": 2,
+        "timestamp": "2026-12-02T16:25:35.786Z",
+        "role": "Supervisor",
+        "kind": "INVESTIGATING",
+        "detail": {}
+      },
+      {
+        "seq": 3,
+        "timestamp": "2026-12-02T16:25:35.915Z",
+        "role": "Explorer",
+        "kind": "BROWSER_OBSERVATION",
+        "detail": {
+          "id": "browser-structure",
+          "observation": "Observed semantic elements {\"buttons\":1,\"links\":0,\"fields\":1,\"dialogs\":0}"
+        }
+      },
+      {
+        "seq": 4,
+        "timestamp": "2026-12-02T16:25:35.916Z",
+        "role": "Explorer",
+        "kind": "MODEL_REQUEST",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 415,
+          "outputLimit": 220
+        }
+      },
+      {
+        "seq": 5,
+        "timestamp": "2026-12-02T16:25:37.009Z",
+        "role": "Explorer",
+        "kind": "MODEL_RESPONSE",
+        "detail": {
+          "model": "qwen3.5:4b",
+          "inputTokens": 202,
+          "outputTokens": 27,
+          "durationMs": 1092,
+          "valid": true
+        }
+      },
+      {
+        "seq": 6,
+        "timestamp": "2026-12-02T16:25:37.010Z",
+        "role": "Explorer",
+        "kind": "TOOL_REQUEST",
+        "detail": {
+          "tool": "press_navigation",
+          "key": "Tab",
+          "steps": 8
+        }
+      },
+      {
+        "seq": 7,
+        "timestamp": "2026-12-02T16:25:37.029Z",
+        "role": "Explorer",
+        "kind": "TOOL_RESULT",
+        "detail": {
+          "tool": "press_navigation",
+          "durationMs": 19,
+          "observationHash": "9d1792646039df5c7ebffc38f0b8ba0f462c9bc7136e6770220b9a51c6db7288"
+        }
+      },
+      {
+        "seq": 8,
+        "timestamp": "2026-12-02T16:25:37.029Z",
+        "role": "Explorer",
+        "kind": "BROWSER_OBSERVATION",
+        "detail": {
+          "id": "browser-focus",
+          "observation": "Tab → select, Tab → button, Tab → body, Tab → select, Tab → button, Tab → body, Tab → select, Tab → button"
+        }
+      },
+      {
+        "seq": 9,
+        "timestamp": "2026-12-02T16:25:37.047Z",
+        "role": "Investigator",
+        "kind": "MODEL_REQUEST",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 577,
+          "outputLimit": 330
+        }
+      },
+      {
+        "seq": 10,
+        "timestamp": "2026-12-02T16:25:41.657Z",
+        "role": "Investigator",
+        "kind": "MODEL_RESPONSE",
+        "detail": {
+          "model": "qwen3.5:4b",
+          "inputTokens": 218,
+          "outputTokens": 151,
+          "durationMs": 4609,
+          "valid": true
+        }
+      },
+      {
+        "seq": 11,
+        "timestamp": "2026-12-02T16:25:41.658Z",
+        "role": "Investigator",
+        "kind": "FINDING",
+        "detail": {
+          "hypothesis": "The 'Continue' action is not reachable via a single Tab keypress from the current focus because the keyboard traversal sequence shows the focus moving from a 'select' element to a 'button', then immediately to the 'body', indicating that 'Continue' is likely nested within or adjacent to an interactive control (like a select) rather than being a direct tabstop.",
+          "evidenceId": "browser-focus",
+          "limitation": "The provided focus sequence does not explicitly identify the label of the 'button' element, making it impossible to confirm if 'Continue' is the intended target or if the user must navigate through intermediate controls (like the 'select') to reach it.",
+          "evidenceIds": [
+            "browser-focus"
+          ]
+        }
+      },
+      {
+        "seq": 12,
+        "timestamp": "2026-12-02T16:25:41.659Z",
+        "role": "Contract",
+        "kind": "MODEL_REQUEST",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 1739,
+          "outputLimit": 460
+        }
+      },
+      {
+        "seq": 13,
+        "timestamp": "2026-12-02T16:25:44.873Z",
+        "role": "Contract",
+        "kind": "MODEL_RESPONSE",
+        "detail": {
+          "model": "qwen3.5:4b",
+          "inputTokens": 487,
+          "outputTokens": 96,
+          "durationMs": 3212,
+          "valid": true
+        }
+      },
+      {
+        "seq": 14,
+        "timestamp": "2026-12-02T16:25:44.878Z",
+        "role": "Supervisor",
+        "kind": "CONTRACT_DRAFT",
+        "detail": {
+          "hash": "4e8e1be3a9228d5c83d71f74200e183e7d7dcb9bc062567dd4e861c04747a41e"
+        }
+      },
+      {
+        "seq": 15,
+        "timestamp": "2026-12-02T16:25:45.640Z",
+        "role": "Operator",
+        "kind": "CONTRACT_DRAFT_REVIEWED",
+        "detail": {
+          "previousHash": "4e8e1be3a9228d5c83d71f74200e183e7d7dcb9bc062567dd4e861c04747a41e",
+          "revisedHash": "255f6eac66a2d1a1ad7b6122a46bf55f235a3ac166af0b88c339f00c45961d26"
+        }
+      },
+      {
+        "seq": 16,
+        "timestamp": "2026-12-02T16:25:45.764Z",
+        "role": "Operator",
+        "kind": "APPROVAL",
+        "detail": {
+          "subject": "contract",
+          "displayedHash": "255f6eac66a2d1a1ad7b6122a46bf55f235a3ac166af0b88c339f00c45961d26",
+          "approvedHash": "509bca4224b49ea2ee7d615dd77abfe75144ee5d0ebe77b6b24cc852c72eef8b"
+        }
+      },
+      {
+        "seq": 17,
+        "timestamp": "2026-12-02T16:25:45.764Z",
+        "role": "Supervisor",
+        "kind": "BASELINE_RUNNING",
+        "detail": {}
+      },
+      {
+        "seq": 18,
+        "timestamp": "2026-12-02T16:25:46.022Z",
+        "role": "Verifier",
+        "kind": "BROWSER_TEST",
+        "detail": {
+          "revision": "033910323779fcd93f05fe48e2450a52f9543941",
+          "status": "FAIL",
+          "contractHash": "509bca4224b49ea2ee7d615dd77abfe75144ee5d0ebe77b6b24cc852c72eef8b",
+          "durationMs": 245
+        }
+      },
+      {
+        "seq": 19,
+        "timestamp": "2026-12-02T16:25:46.022Z",
+        "role": "Supervisor",
+        "kind": "BASELINE_FAILED",
+        "detail": {
+          "baselineStatus": "FAIL"
+        }
+      },
+      {
+        "seq": 20,
+        "timestamp": "2026-12-02T16:25:46.586Z",
+        "role": "Supervisor",
+        "kind": "REPAIR_RUNNING",
+        "detail": {
+          "attempt": 1
+        }
+      },
+      {
+        "seq": 21,
+        "timestamp": "2026-12-02T16:25:46.588Z",
+        "role": "Repair",
+        "kind": "MODEL_REQUEST",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 227,
+          "outputLimit": 170
+        }
+      },
+      {
+        "seq": 22,
+        "timestamp": "2026-12-02T16:25:47.535Z",
+        "role": "Repair",
+        "kind": "MODEL_RESPONSE",
+        "detail": {
+          "model": "qwen3.5:4b",
+          "inputTokens": 153,
+          "outputTokens": 24,
+          "durationMs": 946,
+          "valid": true
+        }
+      },
+      {
+        "seq": 23,
+        "timestamp": "2026-12-02T16:25:47.536Z",
+        "role": "Repair",
+        "kind": "TOOL_REQUEST",
+        "detail": {
+          "tool": "read_source",
+          "path": "index.html",
+          "startLine": 1,
+          "endLine": 34
+        }
+      },
+      {
+        "seq": 24,
+        "timestamp": "2026-12-02T16:25:47.537Z",
+        "role": "Repair",
+        "kind": "TOOL_RESULT",
+        "detail": {
+          "tool": "read_source",
+          "durationMs": 0,
+          "observationHash": "d4c88c5557b185906ec5860ff78ac55f6c52e7e508eeaa0234e70f4482e49dc6"
+        }
+      },
+      {
+        "seq": 25,
+        "timestamp": "2026-12-02T16:25:47.538Z",
+        "role": "Repair",
+        "kind": "MODEL_REQUEST",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 2743,
+          "outputLimit": 1400
+        }
+      },
+      {
+        "seq": 26,
+        "timestamp": "2026-12-02T16:25:52.517Z",
+        "role": "Repair",
+        "kind": "MODEL_RESPONSE",
+        "detail": {
+          "model": "qwen3.5:4b",
+          "inputTokens": 889,
+          "outputTokens": 127,
+          "durationMs": 4972,
+          "valid": true
+        }
+      },
+      {
+        "seq": 27,
+        "timestamp": "2026-12-02T16:25:52.599Z",
+        "role": "Repair",
+        "kind": "PATCH_PROPOSED",
+        "detail": {
+          "hash": "4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6",
+          "rationale": "The 'Continue' element is currently a styled div without keyboard focusability. Changing it to a `<button>` element makes it reachable via Tab and activatable with Enter, satisfying the objective while preserving the existing event outcome logic.",
+          "evidenceIds": [
+            "reviewed-objective"
+          ]
+        }
+      },
+      {
+        "seq": 28,
+        "timestamp": "2026-12-02T16:25:52.599Z",
+        "role": "Critic",
+        "kind": "MODEL_REQUEST",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 801,
+          "outputLimit": 440
+        }
+      },
+      {
+        "seq": 29,
+        "timestamp": "2026-12-02T16:25:57.566Z",
+        "role": "Critic",
+        "kind": "MODEL_RESPONSE",
+        "detail": {
+          "model": "qwen3.5:4b",
+          "inputTokens": 269,
+          "outputTokens": 145,
+          "durationMs": 4966,
+          "valid": true
+        }
+      },
+      {
+        "seq": 30,
+        "timestamp": "2026-12-02T16:25:57.567Z",
+        "role": "Critic",
+        "kind": "PATCH_REVIEW",
+        "detail": {
+          "verdict": "ready",
+          "concerns": [
+            "The proposal changes a `div` to a `<button>`, which alters the DOM structure and may affect existing CSS selectors or JavaScript logic that specifically targets `div.continue`. The objective states 'preserving existing event outcome logic', but this change risks breaking that logic if it relies on element type.",
+            "The evidence ID 'reviewed-objective' is a placeholder and does not constitute actual source evidence (e.g., screenshot, code diff, or log) to verify the current state of the page or the specific behavior of the `div` vs `<button>`."
+          ]
+        }
+      },
+      {
+        "seq": 31,
+        "timestamp": "2026-12-02T16:25:57.568Z",
+        "role": "Supervisor",
+        "kind": "PATCH_REVIEW",
+        "detail": {
+          "patchHash": "4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6"
+        }
+      },
+      {
+        "seq": 32,
+        "timestamp": "2026-12-02T16:30:35.243Z",
+        "role": "Operator",
+        "kind": "APPROVAL",
+        "detail": {
+          "subject": "patch",
+          "displayedHash": "4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6",
+          "approvedHash": "4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6"
+        }
+      },
+      {
+        "seq": 33,
+        "timestamp": "2026-12-02T16:30:35.243Z",
+        "role": "Supervisor",
+        "kind": "PATCH_APPLYING",
+        "detail": {
+          "patchHash": "4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6"
+        }
+      },
+      {
+        "seq": 34,
+        "timestamp": "2026-12-02T16:30:35.330Z",
+        "role": "Supervisor",
+        "kind": "VERIFYING",
+        "detail": {
+          "patchHash": "4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6"
+        }
+      },
+      {
+        "seq": 35,
+        "timestamp": "2026-12-02T16:30:35.558Z",
+        "role": "Verifier",
+        "kind": "BROWSER_TEST",
+        "detail": {
+          "revision": "patch-4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6",
+          "status": "PASS",
+          "contractHash": "509bca4224b49ea2ee7d615dd77abfe75144ee5d0ebe77b6b24cc852c72eef8b",
+          "durationMs": 207
+        }
+      },
+      {
+        "seq": 36,
+        "timestamp": "2026-12-02T16:30:35.558Z",
+        "role": "Supervisor",
+        "kind": "VERIFIED",
+        "detail": {
+          "status": "PASS",
+          "patchHash": "4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6"
+        }
+      }
+    ],
+    "critic": {
+      "verdict": "ready",
+      "concerns": [
+        "The proposal changes a `div` to a `<button>`, which alters the DOM structure and may affect existing CSS selectors or JavaScript logic that specifically targets `div.continue`. The objective states 'preserving existing event outcome logic', but this change risks breaking that logic if it relies on element type.",
+        "The evidence ID 'reviewed-objective' is a placeholder and does not constitute actual source evidence (e.g., screenshot, code diff, or log) to verify the current state of the page or the specific behavior of the `div` vs `<button>`."
+      ]
+    },
+    "baseline": {
+      "schemaVersion": 1,
+      "provenance": "local-runner",
+      "contractHash": "509bca4224b49ea2ee7d615dd77abfe75144ee5d0ebe77b6b24cc852c72eef8b",
+      "contractId": "mission-9174677e-7e6d-4256-bc45-a9e09a86da0b",
+      "runnerVersion": "journey-1.0.0",
+      "appRevision": "033910323779fcd93f05fe48e2450a52f9543941",
+      "browserVersion": "159.0.8154.6",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "timestamp": "2026-12-02T16:25:45.766Z",
+      "durationMs": 245,
+      "targetScope": "/",
+      "status": "FAIL",
+      "detail": "At least one independently executed requirement failed.",
+      "assertions": [
+        {
+          "kind": "reachableByTab",
+          "status": "FAIL",
+          "reason": "Ordinary keyboard navigation exhausted the reviewed bound before reaching the target.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "body",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "body",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            }
+          ]
+        },
+        {
+          "kind": "activatesWithKeyboard",
+          "status": "FAIL",
+          "reason": "Ordinary keyboard navigation exhausted the reviewed bound before reaching the target.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "body",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "body",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            }
+          ]
+        },
+        {
+          "kind": "activatesWithKeyboard",
+          "status": "PASS",
+          "reason": "Keyboard activation produced the reviewed local effect.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "button",
+              "match": true
+            }
+          ]
+        }
+      ]
+    },
+    "latest": {
+      "schemaVersion": 1,
+      "provenance": "local-runner",
+      "contractHash": "509bca4224b49ea2ee7d615dd77abfe75144ee5d0ebe77b6b24cc852c72eef8b",
+      "contractId": "mission-9174677e-7e6d-4256-bc45-a9e09a86da0b",
+      "runnerVersion": "journey-1.0.0",
+      "appRevision": "patch-4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6",
+      "browserVersion": "159.0.8154.6",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "timestamp": "2026-12-02T16:30:35.332Z",
+      "durationMs": 207,
+      "targetScope": "/",
+      "status": "PASS",
+      "detail": "Every reviewed requirement passed in this browser run.",
+      "assertions": [
+        {
+          "kind": "reachableByTab",
+          "status": "PASS",
+          "reason": "The target received focus through native keyboard navigation.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            }
+          ]
+        },
+        {
+          "kind": "activatesWithKeyboard",
+          "status": "PASS",
+          "reason": "Keyboard activation produced the reviewed local effect.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "button",
+              "match": true
+            }
+          ]
+        },
+        {
+          "kind": "activatesWithKeyboard",
+          "status": "PASS",
+          "reason": "Keyboard activation produced the reviewed local effect.",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "button",
+              "match": true
+            }
+          ]
+        }
+      ]
+    },
+    "attemptResults": [
+      {
+        "patchHash": "4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6",
+        "receipt": {
+          "schemaVersion": 1,
+          "provenance": "local-runner",
+          "contractHash": "509bca4224b49ea2ee7d615dd77abfe75144ee5d0ebe77b6b24cc852c72eef8b",
+          "contractId": "mission-9174677e-7e6d-4256-bc45-a9e09a86da0b",
+          "runnerVersion": "journey-1.0.0",
+          "appRevision": "patch-4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6",
+          "browserVersion": "159.0.8154.6",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "timestamp": "2026-12-02T16:30:35.332Z",
+          "durationMs": 207,
+          "targetScope": "/",
+          "status": "PASS",
+          "detail": "Every reviewed requirement passed in this browser run.",
+          "assertions": [
+            {
+              "kind": "reachableByTab",
+              "status": "PASS",
+              "reason": "The target received focus through native keyboard navigation.",
+              "steps": [
+                {
+                  "key": "Tab",
+                  "tag": "select",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": true
+                }
+              ]
+            },
+            {
+              "kind": "activatesWithKeyboard",
+              "status": "PASS",
+              "reason": "Keyboard activation produced the reviewed local effect.",
+              "steps": [
+                {
+                  "key": "Tab",
+                  "tag": "select",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": true
+                },
+                {
+                  "key": "Enter",
+                  "tag": "button",
+                  "match": true
+                }
+              ]
+            },
+            {
+              "kind": "activatesWithKeyboard",
+              "status": "PASS",
+              "reason": "Keyboard activation produced the reviewed local effect.",
+              "steps": [
+                {
+                  "key": "Tab",
+                  "tag": "select",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": true
+                },
+                {
+                  "key": "Enter",
+                  "tag": "button",
+                  "match": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "limitations": [
+      "Recorded local run. Approval identity is operator-supplied. Scope is limited to the reviewed static application."
+    ]
+  },
+  "contract": {
+    "schemaVersion": 1,
+    "id": "mission-9174677e-7e6d-4256-bc45-a9e09a86da0b",
+    "title": "Continue Button Reachability and Activation",
+    "evidenceIds": [
+      "browser-focus"
+    ],
+    "review": {
+      "state": "approved",
+      "reviewedFields": [
+        "goal",
+        "target",
+        "route",
+        "bound",
+        "effects"
+      ],
+      "reviewedAt": "2026-12-02T16:25:45.764Z"
+    },
+    "route": "/",
+    "setup": {
+      "kind": "fresh-page"
+    },
+    "target": {
+      "kind": "testId",
+      "value": "continue"
+    },
+    "checks": [
+      {
+        "kind": "reachableByTab",
+        "maxSteps": 8
+      },
+      {
+        "kind": "activatesWithKeyboard",
+        "maxSteps": 8,
+        "key": "Enter",
+        "effect": {
+          "target": {
+            "kind": "testId",
+            "value": "status"
+          },
+          "text": "Confirmation ready"
+        }
+      },
+      {
+        "kind": "activatesWithKeyboard",
+        "maxSteps": 8,
+        "key": "Enter",
+        "target": {
+          "kind": "testId",
+          "value": "help"
+        },
+        "effect": {
+          "target": {
+            "kind": "testId",
+            "value": "help-status"
+          },
+          "text": "Schedule help opened"
+        }
+      }
+    ],
+    "limits": {
+      "timeoutMs": 18000
+    },
+    "expected": "Tab must reach Continue on the workshop registration form. Enter on Continue must display the local Confirmation ready message.",
+    "limitations": [
+      "Unrelated behavior: The provided evidence does not verify if Schedule help is accessible or activates correctly with keyboard input."
+    ]
+  },
+  "patch": {
+    "hash": "4b3c79c841ef2c926797f784b75fbb144b4710d0ffafbde635256c88519affe6",
+    "baseRevision": "033910323779fcd93f05fe48e2450a52f9543941",
+    "contractHash": "509bca4224b49ea2ee7d615dd77abfe75144ee5d0ebe77b6b24cc852c72eef8b",
+    "changes": [
+      {
+        "path": "index.html",
+        "fromLine": 19,
+        "removed": [
+          "    <div><div class=\"continue\" data-testid=\"continue\">Continue</div></div>"
+        ],
+        "added": [
+          "<button type='button' data-testid='continue'>Continue</button>"
+        ]
+      }
+    ]
+  },
+  "proposal": {
+    "rationale": "The 'Continue' element is currently a styled div without keyboard focusability. Changing it to a `<button>` element makes it reachable via Tab and activatable with Enter, satisfying the objective while preserving the existing event outcome logic.",
+    "evidenceIds": [
+      "reviewed-objective"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "reviewed-objective",
+      "observation": "The worksheet asks whether ordinary Tab can reach Continue and whether Enter advances confirmation."
+    },
+    {
+      "id": "browser-structure",
+      "observation": "Observed semantic elements {\"buttons\":1,\"links\":0,\"fields\":1,\"dialogs\":0}"
+    },
+    {
+      "id": "browser-focus",
+      "observation": "Tab → select, Tab → button, Tab → body, Tab → select, Tab → button, Tab → body, Tab → select, Tab → button"
+    }
+  ]
+}

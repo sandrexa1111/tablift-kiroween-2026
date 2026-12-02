@@ -7,6 +7,7 @@
  * Receipt state is assembled from stop(), separate from live capture state.
  */
 
+import { capturedFocusMap } from './journey-map.ts';
 import { Recorder } from '../recorder.ts';
 import { reportToMarkdown, type Report } from '../schema.ts';
 
@@ -188,10 +189,10 @@ function buildBrokenForm(): HTMLElement {
         aria-hidden="false"
         data-testid="continue-btn-broken"
         style="pointer-events:all"
-        onclick="this.textContent='Clicked (mouse only)'; setTimeout(()=>this.textContent='Continue',1200)">
+        >
         Continue
       </div>
-      <a href="#" class="form-link" onclick="return false">Cancel</a>
+      <a href="#" class="form-link">Cancel</a>
       <button type="button" style="display:none">Hidden button (focus anchor)</button>
     </div>
     <p style="margin-top:var(--space-3); font-size:0.75rem; color:var(--ink-light)">
@@ -199,6 +200,7 @@ function buildBrokenForm(): HTMLElement {
       "Continue" is a <code>&lt;div&gt;</code> — Tab skips it.
     </p>
   `;
+  wireExercise(wrap, '.action-broken', 'Clicked (mouse only)');
   return wrap;
 }
 
@@ -227,17 +229,27 @@ function buildRepairedForm(): HTMLElement {
     <div class="form-actions-row">
       <button type="button" class="action-repaired"
         data-testid="continue-btn"
-        onclick="this.textContent='Clicked ✓'; setTimeout(()=>this.textContent='Continue',1200)">
+        >
         Continue
       </button>
-      <a href="#" class="form-link" onclick="return false">Cancel</a>
+      <a href="#" class="form-link">Cancel</a>
     </div>
     <p style="margin-top:var(--space-3); font-size:0.75rem; color:var(--ink-light)">
       <span class="pill pill-green">Repaired</span>
       "Continue" is a <code>&lt;button&gt;</code> — Tab reaches it normally.
     </p>
   `;
+  wireExercise(wrap, '.action-repaired', 'Clicked ✓');
   return wrap;
+}
+
+function wireExercise(root: HTMLElement, selector: string, outcome: string) {
+  const target = root.querySelector<HTMLElement>(selector)!;
+  target.addEventListener('click', () => {
+    target.textContent = outcome;
+    setTimeout(() => { target.textContent = 'Continue'; }, 1200);
+  });
+  root.querySelector('.form-link')?.addEventListener('click', event => event.preventDefault());
 }
 
 function announce(msg: string, el: HTMLElement) {
@@ -471,9 +483,10 @@ function showReportPreview(root: HTMLElement, report: Report) {
       </div>
     ` : ''}
     <p style="margin-top:var(--space-2); font-size:0.75rem; color:var(--ink-light)">
-      Ready to export. No text, values, or URLs are included.
+      Ready to export. Capture does not include typed text, field values, or URLs.
     </p>
   `;
+  summary.append(capturedFocusMap(report));
 }
 
 function hideReportPreview(root: HTMLElement) {

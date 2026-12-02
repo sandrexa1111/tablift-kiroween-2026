@@ -1,0 +1,787 @@
+{
+  "schemaVersion": 1,
+  "runs": [
+    {
+      "method": "Scoped numbered edits",
+      "missionId": "472fdee1-1be8-4cd6-b675-ff5d755af334",
+      "pinnedRevision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+      "model": "qwen3.5:4b",
+      "phase": "REPAIR_FAILED",
+      "modelCalls": 8,
+      "toolCalls": 3,
+      "repairAttempts": 2,
+      "reportedInputTokens": 5385,
+      "reportedOutputTokens": 1025,
+      "contract": {
+        "schemaVersion": 1,
+        "id": "mission-472fdee1-1be8-4cd6-b675-ff5d755af334",
+        "title": "Focus must remain within the Add a skill dialog and return to the opener upon closing",
+        "evidenceIds": [
+          "independent-escape"
+        ],
+        "review": {
+          "state": "approved",
+          "reviewedFields": [
+            "goal",
+            "target",
+            "route",
+            "bound",
+            "effects"
+          ],
+          "reviewedAt": "2026-12-02T16:03:27.557Z"
+        },
+        "route": "/",
+        "setup": {
+          "kind": "fresh-page"
+        },
+        "target": {
+          "kind": "domId",
+          "value": "home-add-first-skill"
+        },
+        "checks": [
+          {
+            "kind": "modalContainsFocus",
+            "dialog": {
+              "kind": "domId",
+              "value": "skill-modal"
+            },
+            "maxSteps": 32,
+            "steps": 8
+          },
+          {
+            "kind": "focusRestoredOnClose",
+            "dialog": {
+              "kind": "domId",
+              "value": "skill-modal"
+            },
+            "maxSteps": 32,
+            "closeKey": "Escape"
+          },
+          {
+            "kind": "reachableByTab",
+            "maxSteps": 32,
+            "target": {
+              "kind": "domId",
+              "value": "home-load-sample"
+            }
+          }
+        ],
+        "limits": {
+          "timeoutMs": 18000
+        },
+        "expected": "Keep Tab and Shift+Tab inside the open Add a skill dialog. Escape closes the dialog and restores focus to its actual opener. Keep the sample-data control reachable in its normal page context.",
+        "limitations": [
+          "The provided evidence does not verify if 'Enter' correctly returns focus to the opener after closing the dialog."
+        ]
+      },
+      "original": {
+        "schemaVersion": 1,
+        "provenance": "local-runner",
+        "contractHash": "22cacc28952eddead546fed26eaa5d3d62874b771e26486f319f3fd938eaa222",
+        "contractId": "mission-472fdee1-1be8-4cd6-b675-ff5d755af334",
+        "runnerVersion": "journey-1.0.0",
+        "appRevision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+        "browserVersion": "159.0.8154.6",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "timestamp": "2026-12-02T16:03:27.563Z",
+        "durationMs": 879,
+        "targetScope": "/",
+        "status": "FAIL",
+        "detail": "At least one independently executed requirement failed.",
+        "assertions": [
+          {
+            "kind": "modalContainsFocus",
+            "status": "FAIL",
+            "reason": "Keyboard focus left the still-open dialog.",
+            "steps": [
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": true
+              },
+              {
+                "key": "Enter",
+                "tag": "input",
+                "match": true
+              },
+              {
+                "key": "Shift+Tab",
+                "tag": "button",
+                "match": true
+              },
+              {
+                "key": "Shift+Tab",
+                "tag": "button",
+                "match": false
+              }
+            ]
+          },
+          {
+            "kind": "focusRestoredOnClose",
+            "status": "FAIL",
+            "reason": "Escape closed the dialog without restoring focus to the opener.",
+            "steps": [
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": true
+              },
+              {
+                "key": "Enter",
+                "tag": "input",
+                "match": true
+              },
+              {
+                "key": "Escape",
+                "tag": "body",
+                "match": false
+              }
+            ]
+          },
+          {
+            "kind": "reachableByTab",
+            "status": "PASS",
+            "reason": "The target received focus through native keyboard navigation.",
+            "steps": [
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": true
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": null,
+      "events": [
+        {
+          "seq": 18,
+          "role": "Verifier",
+          "kind": "BROWSER_TEST",
+          "detail": {
+            "revision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+            "status": "FAIL",
+            "contractHash": "22cacc28952eddead546fed26eaa5d3d62874b771e26486f319f3fd938eaa222",
+            "durationMs": 879
+          }
+        },
+        {
+          "seq": 32,
+          "role": "Operator",
+          "kind": "PATCH_REJECTED",
+          "detail": {
+            "hash": "ded1d50680dcc6c3cbde8fdbe57e28c88a18ec6fe5c250aae8b42451ef2f3242",
+            "reason": "Operator inspection found an unbalanced Escape handler. This candidate also removes modal close, provides no Tab containment, and can move focus to an unrelated background control. Preserve the existing close flow and repair both keyboard directions.",
+            "patch": {
+              "hash": "ded1d50680dcc6c3cbde8fdbe57e28c88a18ec6fe5c250aae8b42451ef2f3242",
+              "baseRevision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+              "contractHash": "22cacc28952eddead546fed26eaa5d3d62874b771e26486f319f3fd938eaa222",
+              "changes": [
+                {
+                  "path": "assets/js/components.js",
+                  "fromLine": 129,
+                  "removed": [
+                    "  if (focusable.length > 0) {",
+                    "    setTimeout(() => focusable[0].focus(), 50);",
+                    "  }",
+                    "}",
+                    "",
+                    "export function closeModal(modalId) {",
+                    "  const modal = document.getElementById(modalId);",
+                    "  if (!modal || !modal.classList.contains('active')) return;",
+                    "  modal.setAttribute('aria-hidden', 'true');",
+                    "  document.body.style.overflow = '';",
+                    "",
+                    "  // Play the short closing animation, then hide. The timer is a fallback in",
+                    "  // case animationend never fires (e.g. the element is detached).",
+                    "  modal.classList.add('closing');",
+                    "  let done = false;",
+                    "  const finish = () => {",
+                    "    if (done) return;",
+                    "    done = true;",
+                    "    // Re-opened while closing? openModal() removed 'closing'; keep it open.",
+                    "    if (!modal.classList.contains('closing')) return;",
+                    "    modal.classList.remove('closing', 'active');",
+                    "  };",
+                    "  modal.addEventListener('animationend', finish, { once: true });",
+                    "  setTimeout(finish, 250);",
+                    "}",
+                    "",
+                    "/**",
+                    " * Initializes generic modal close handlers (ESC key and backdrop click).",
+                    " */",
+                    "export function setupModalDismissHandlers() {",
+                    "  document.addEventListener('keydown', e => {",
+                    "    if (e.key === 'Escape') {",
+                    "      const activeModal = document.querySelector('.modal-backdrop.active:not(.closing)');",
+                    "      if (activeModal) {",
+                    "        closeModal(activeModal.id);",
+                    "      }"
+                  ],
+                  "added": [
+                    "if (focusable.length > 0) { setTimeout(() => focusable[0].focus(), 50); } else { const firstFocusable = document.activeElement?.closest('.modal-content') || document.body.querySelector('button:not([disabled])'); if (firstFocusable) firstFocusable.focus(); }",
+                    "}",
+                    "",
+                    "export function closeModal(modalId) {",
+                    "  const modal = document.getElementById(modalId);",
+                    "  if (!modal || !modal.classList.contains('active')) return;",
+                    "  modal.setAttribute('aria-hidden', 'true');",
+                    "  document.body.style.overflow = '';",
+                    "",
+                    "  // Play the short closing animation, then hide. The timer is a fallback in",
+                    "  // case animationend never fires (e.g. the element is detached).",
+                    "  modal.classList.add('closing');",
+                    "  let done = false;",
+                    "  const finish = () => {",
+                    "    if (done) return;",
+                    "    done = true;",
+                    "    // Re-opened while closing? openModal() removed 'closing'; keep it open.",
+                    "    if (!modal.classList.contains('closing')) return;",
+                    "    modal.classList.remove('closing', 'active');",
+                    "  };",
+                    "  modal.addEventListener('animationend', finish, { once: true });",
+                    "  setTimeout(finish, 250);",
+                    "}",
+                    "",
+                    "/**",
+                    " * Initializes generic modal close handlers (ESC key and backdrop click).",
+                    " */",
+                    "export function setupModalDismissHandlers() {",
+                    "  document.addEventListener('keydown', e => {",
+                    "    if (e.key === 'Escape') {",
+                    "      const activeModal = document.querySelector('.modal-backdrop.active:not(.closing)');",
+                    "      if (activeModal) {",
+                    "closeCommandPalette();"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "seq": 33,
+          "role": "Supervisor",
+          "kind": "REPAIR_FAILED",
+          "detail": {
+            "reason": "Operator inspection found an unbalanced Escape handler. This candidate also removes modal close, provides no Tab containment, and can move focus to an unrelated background control. Preserve the existing close flow and repair both keyboard directions."
+          }
+        },
+        {
+          "seq": 41,
+          "role": "Repair",
+          "kind": "TOOL_DENIED",
+          "detail": {
+            "tool": "propose_patch",
+            "reason": "JavaScript syntax validation rejected the source proposal."
+          }
+        },
+        {
+          "seq": 42,
+          "role": "Supervisor",
+          "kind": "REPAIR_FAILED",
+          "detail": {
+            "reason": "JavaScript syntax validation rejected the source proposal."
+          }
+        }
+      ]
+    },
+    {
+      "method": "Per-function source synthesis",
+      "missionId": "caa9b200-3a58-42fb-af2f-6df2b2571a46",
+      "pinnedRevision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+      "model": "qwen3.5:4b",
+      "phase": "REPAIR_FAILED",
+      "modelCalls": 9,
+      "toolCalls": 3,
+      "repairAttempts": 2,
+      "reportedInputTokens": 4882,
+      "reportedOutputTokens": 1330,
+      "contract": {
+        "schemaVersion": 1,
+        "id": "mission-caa9b200-3a58-42fb-af2f-6df2b2571a46",
+        "title": "Focus must remain within the Add a skill dialog and return to the opener upon closing",
+        "evidenceIds": [
+          "independent-escape"
+        ],
+        "review": {
+          "state": "approved",
+          "reviewedFields": [
+            "goal",
+            "target",
+            "route",
+            "bound",
+            "effects"
+          ],
+          "reviewedAt": "2026-12-02T16:32:09.721Z"
+        },
+        "route": "/",
+        "setup": {
+          "kind": "fresh-page"
+        },
+        "target": {
+          "kind": "domId",
+          "value": "home-add-first-skill"
+        },
+        "checks": [
+          {
+            "kind": "modalContainsFocus",
+            "dialog": {
+              "kind": "domId",
+              "value": "skill-modal"
+            },
+            "maxSteps": 32,
+            "steps": 8
+          },
+          {
+            "kind": "focusRestoredOnClose",
+            "dialog": {
+              "kind": "domId",
+              "value": "skill-modal"
+            },
+            "maxSteps": 32,
+            "closeKey": "Escape"
+          },
+          {
+            "kind": "reachableByTab",
+            "maxSteps": 32,
+            "target": {
+              "kind": "domId",
+              "value": "home-load-sample"
+            }
+          }
+        ],
+        "limits": {
+          "timeoutMs": 18000
+        },
+        "expected": "Keep Tab and Shift+Tab inside the open Add a skill dialog. Escape closes the dialog and restores focus to its actual opener. Keep the sample-data control reachable in its normal page context.",
+        "limitations": [
+          "The provided evidence does not verify if 'Enter' correctly returns focus to the opener after closing the dialog."
+        ]
+      },
+      "original": {
+        "schemaVersion": 1,
+        "provenance": "local-runner",
+        "contractHash": "3ef081b2062932a0dc75db86860aded5b33bf04fcf9a0ce7c556760df809301a",
+        "contractId": "mission-caa9b200-3a58-42fb-af2f-6df2b2571a46",
+        "runnerVersion": "journey-1.0.0",
+        "appRevision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+        "browserVersion": "159.0.8154.6",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "timestamp": "2026-12-02T16:32:09.727Z",
+        "durationMs": 566,
+        "targetScope": "/",
+        "status": "FAIL",
+        "detail": "At least one independently executed requirement failed.",
+        "assertions": [
+          {
+            "kind": "modalContainsFocus",
+            "status": "FAIL",
+            "reason": "Keyboard focus left the still-open dialog.",
+            "steps": [
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": true
+              },
+              {
+                "key": "Enter",
+                "tag": "input",
+                "match": true
+              },
+              {
+                "key": "Shift+Tab",
+                "tag": "button",
+                "match": true
+              },
+              {
+                "key": "Shift+Tab",
+                "tag": "button",
+                "match": false
+              }
+            ]
+          },
+          {
+            "kind": "focusRestoredOnClose",
+            "status": "FAIL",
+            "reason": "Escape closed the dialog without restoring focus to the opener.",
+            "steps": [
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": true
+              },
+              {
+                "key": "Enter",
+                "tag": "input",
+                "match": true
+              },
+              {
+                "key": "Escape",
+                "tag": "body",
+                "match": false
+              }
+            ]
+          },
+          {
+            "kind": "reachableByTab",
+            "status": "PASS",
+            "reason": "The target received focus through native keyboard navigation.",
+            "steps": [
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "a",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": false
+              },
+              {
+                "key": "Tab",
+                "tag": "button",
+                "match": true
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": null,
+      "events": [
+        {
+          "seq": 18,
+          "role": "Verifier",
+          "kind": "BROWSER_TEST",
+          "detail": {
+            "revision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+            "status": "FAIL",
+            "contractHash": "3ef081b2062932a0dc75db86860aded5b33bf04fcf9a0ce7c556760df809301a",
+            "durationMs": 566
+          }
+        },
+        {
+          "seq": 29,
+          "role": "Supervisor",
+          "kind": "REPAIR_FAILED",
+          "detail": {
+            "reason": "JavaScript syntax or declaration validation rejected openModal."
+          }
+        },
+        {
+          "seq": 39,
+          "role": "Supervisor",
+          "kind": "REPAIR_FAILED",
+          "detail": {
+            "reason": "Model call failed. See the mission events for the provider outcome."
+          }
+        }
+      ]
+    }
+  ]
+}

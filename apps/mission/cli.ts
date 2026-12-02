@@ -19,7 +19,7 @@ function readScope(filename?: string) {
 async function main() {
   const [command, ...args] = process.argv.slice(2);
   const { values } = parseArgs({ args, options: {
-    expected: { type: 'string' }, state: { type: 'string' }, scope: { type: 'string' }, approve: { type: 'string' },
+    expected: { type: 'string' }, reason: { type: 'string' }, state: { type: 'string' }, scope: { type: 'string' }, approve: { type: 'string' },
     'confirm-cloud': { type: 'boolean' }, out: { type: 'string' },
   } });
   if (command === 'scope') {
@@ -73,6 +73,7 @@ async function main() {
       case 'review-contract': control.reviseExpected(values.approve ?? '', values.expected ?? ''); break;
       case 'approve-contract': await control.approveContract(values.approve ?? ''); break;
       case 'repair': await control.repair(); break;
+      case 'reject-patch': control.rejectPatch(values.approve ?? '', values.reason ?? ''); break;
       case 'approve-patch': await control.approvePatch(values.approve ?? ''); break;
       case 'recover': control.recover(); break;
       case 'cancel': control.cancel(); break;
