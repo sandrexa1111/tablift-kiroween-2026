@@ -24,7 +24,7 @@ TABLIFT Capture records the native Tab and focus events for an explicitly select
 
 We used Manifest V3, TypeScript, Vite, Playwright, Git worktrees and a local Ollama model. Scope, contract, and patch approval are separate. The model cannot issue a pass. The verifier runs clean browsers, checks exact approved targets, and records the actual outcomes.
 
-Kiro’s native requirements-first workflow specified Journey Contracts. Its native bugfix workflow produced the CodeOrbit modal repair design and task breakdown. Parallel Kiro sessions authored the capture extension and workspace components. A separate Kiro reviewer flagged the MV3 worker lifecycle as an evidence-loss risk, leading to persisted recording state and document-bound events. A small Kiro Power exposes Guardian receipts through read-only MCP for release reviews. Codex helped integrate the final implementation and verification.
+Kiro’s native requirements-first workflow specified Journey Contracts. Its native bugfix workflow produced the CodeOrbit modal repair design and task breakdown. Parallel Kiro sessions authored the capture extension and workspace components. A separate Kiro reviewer identified the MV3 worker lifecycle as an evidence-loss risk. The released recorder persists active state and accepts events only from the original document. A native Kiro hook checked both TypeScript surfaces before the final scope review. A small Kiro Power exposes Guardian receipts through read-only MCP for release reviews. Codex helped integrate the final implementation and verification.
 
 ## Results
 

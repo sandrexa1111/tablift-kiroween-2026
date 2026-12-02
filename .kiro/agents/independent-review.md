@@ -9,7 +9,7 @@ hooks:
     trigger: SessionStart
     action:
       type: command
-      command: "npm run --silent typecheck && echo TABLIFT-review-typecheck-passed"
+      command: "npm run --silent typecheck && mkdir -p .tablift-local && printf 'TABLIFT review typecheck passed\\n' > .tablift-local/kiro-review-hook.txt && cat .tablift-local/kiro-review-hook.txt"
     timeout: 10
 ---
 

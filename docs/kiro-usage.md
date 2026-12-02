@@ -8,6 +8,7 @@ Development ran in authenticated Kiro CLI 3.8.0. TABLIFT runtime inference ran s
 | Native bugfix spec | Kiro produced the CodeOrbit reproduction, design and task list. The local correction follows its opener tracking and keyboard containment approach. |
 | Parallel engineering | Separate Kiro CLI sessions authored the MV3 skeleton, capture listeners, privacy-projected report schema, popup, packager, web recorder, inspector, and workspace styles. |
 | Custom read-only reviewer | The `independent-review` profile identified MV3 lifecycle data loss and challenged focus-event provenance. The integration stores active session state outside service-worker memory, binds events to the originating document and verifies keyboard results in Chromium. |
+| Native session hook | The review profile ran a full TypeScript preflight at session start. Kiro received the recorded passing check before the final scope review. |
 | MCP and Power | The project installs the optional `tablift-guardian-evidence` Power. Kiro called the fixed read-only MCP tool to inspect actual outcome and revision records. |
 | Correctness properties | The native specs describe review, schema and browser behavior requirements. The release runs fast-check properties and browser tests through npm. |
 
