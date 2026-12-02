@@ -2,7 +2,7 @@ import './styles.css';
 import './workspace.css';
 import { renderCapture } from './sections/capture.ts';
 import { renderReport } from './sections/report.ts';
-import { contractStudio, evidenceLab, observatory } from './sections/evidence.ts';
+import { contractStudio, engineeringEvidence, evidenceLab, observatory } from './sections/evidence.ts';
 import { caseLibrary, guardianPanel, orbitContract, recordedOrbitRuns, repairArchive, repo, verificationSummary } from './sections/cases.ts';
 import { focusJourneyMap, node, outcome } from './sections/journey-map.ts';
 import { localMission, readLiveSession } from './sections/live.ts';
@@ -148,7 +148,7 @@ if (capability) {
   put('repair',repairArchive());
   put('verification',verificationSummary(recordedOrbitRuns));
   put('guardian',guardianPanel(),evidenceLab());
-  put('observatory',observatory());
+  put('observatory',observatory(),engineeringEvidence());
 }
 put('cases',caseLibrary());
 put('capture',renderCapture());

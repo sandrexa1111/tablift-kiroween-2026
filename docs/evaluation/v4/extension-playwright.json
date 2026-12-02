@@ -1,0 +1,13 @@
+{
+  "passed": 6,
+  "tests": [
+    "Unmodified MV3 extension loads with no host grants",
+    "Idle popup explains scope and excludes the barrier field from keyboard navigation",
+    "Trusted forward and backward keys plus actual focus; private value and synthetic key excluded",
+    "Explicit stop ends collection",
+    "Same-origin document navigation ends the previous session",
+    "Switching tabs ends collection and preserves the local report"
+  ],
+  "captureProfile": "Loopback-only test grant",
+  "browser": "Playwright Chromium"
+}

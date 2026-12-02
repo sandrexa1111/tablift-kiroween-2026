@@ -1308,7 +1308,7 @@ generateToken()
   in fragmentToken   session.tokenHmac
   field of 201
   response body
-  
+
   raw is never stored; hmac is used for all subsequent verification
 ```
 

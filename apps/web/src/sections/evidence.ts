@@ -5,6 +5,7 @@ import { type Report, reportToMarkdown, validateReport } from '../schema.ts';
 
 import recordedMission from '../../../../docs/cases/controlled/mission-public.json';
 import workspaceMission from '../../../../docs/cases/controlled/live-workspace.json';
+import nativeBugfix from '../../../../.kiro/specs/focus-journey-accessible-name/bugfix.md?raw';
 
 type RecordedMission = {
   phase: string;
@@ -184,6 +185,27 @@ export function observatory() {
     critic.append(element('summary', 'Read the critic’s review'), findings);
     body.append(critic);
   }
+  return body;
+}
+
+export function engineeringEvidence() {
+  const body = element('section',undefined,'work-card');
+  const root = 'https://github.com/sandrexa1111/tablift-kiroween-2026/blob/main/';
+  body.append(element('h2','Kiro engineering evidence'),
+    element('p','Kiro drafted the loopback feature and investigated a real accessible-name defect. Its property suite checks the running HTTP boundary. The mission journal above records separate Ollama runtime activity.'));
+  const excerpt = nativeBugfix.trim().split('\n').slice(0,14).join('\n');
+  body.append(element('pre',excerpt,'code-diff'));
+  const actions = element('div',undefined,'work-actions');
+  for (const [label,path] of [
+    ['Native feature specification','.kiro/specs/live-mission-workspace/requirements.md'],
+    ['Native map bugfix','.kiro/specs/focus-journey-accessible-name/bugfix.md'],
+    ['Correctness tests','tests/workspace-properties.test.ts'],
+  ]) {
+    const link = element('a',label,'btn btn-ghost btn-sm');
+    link.href = root + path;
+    actions.append(link);
+  }
+  body.append(actions);
   return body;
 }
 

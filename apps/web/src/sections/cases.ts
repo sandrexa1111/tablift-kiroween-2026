@@ -63,7 +63,7 @@ export function guardianPack(journey: unknown = workshop.contract, receipts?: re
     schemaVersion: 1, contract: journey, receipts: receipts ?? workshop.receipts,
     ci: { status: 'Template for a reviewed local fixture', step: ciTemplate,
       allowActivation: 'For a reviewed harmless effect only, add --allow-local-activation.' },
-    ...(isReviewedWorkshop ? { actualCi: repo + '/actions/runs/46890388772' } : {}),
+    ...(isReviewedWorkshop ? { actualCi: repo + '/actions/runs/46930262691' } : {}),
   };
 }
 export function guardianPanel() {
@@ -79,7 +79,7 @@ export function guardianPanel() {
   actions.append(button('Download contract',()=>download('contract.json',JSON.stringify(workshop.contract,null,2)),'primary'),
     button('Download CI template',()=>download('guardian-step.yml',ciTemplate,'text/yaml')),
     button('Export regression dossier',()=>download('guardian-dossier.json',JSON.stringify(guardianPack(),null,2))),
-    link('Open CI run',repo+'/actions/runs/46890388772'));
+    link('Open CI run',repo+'/actions/runs/46930262691'));
   container.append(matrix, actions, node('p','The published CI run covered the controlled fixture. The downloadable step is a template for an independently reviewed project.','work-meta'));
   return container;
 }

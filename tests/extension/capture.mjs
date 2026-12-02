@@ -31,6 +31,14 @@ try {
     assert.deepEqual(manifest.permissions.sort(), ['activeTab', 'scripting', 'storage']);
     assert.deepEqual(manifest.host_permissions ?? [], []);
     tests.push('Unmodified MV3 extension loads with no host grants');
+    const popup = await clean.newPage();
+    await popup.goto(new URL('popup.html', worker.url()).href);
+    await popup.getByRole('button', { name: /Start/ }).waitFor();
+    assert.equal(await popup.getByRole('textbox').count(), 0);
+    assert.match(await popup.locator('#recording-guide').innerText(), /Changing pages or tabs ends/);
+    await popup.keyboard.press('Tab');
+    assert.equal(await popup.evaluate(() => document.activeElement?.id), 'btn-start');
+    tests.push('Idle popup explains scope and excludes the barrier field from keyboard navigation');
   } finally { await clean.close(); }
   await cp(original, temporary, { recursive: true, filter: file => !file.endsWith('/dist') });
   const manifestFile = join(temporary, 'manifest.json');
