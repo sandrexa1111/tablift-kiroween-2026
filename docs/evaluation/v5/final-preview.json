@@ -1,0 +1,16 @@
+{
+  "nativeKeyboard": "Tab skipped original and activated repaired Continue after Enter",
+  "reportImport": "Recorded report loaded",
+  "extensionDownload": "tablift-capture.zip",
+  "mobileWidth": 390,
+  "focusRing": "visible",
+  "reducedMotion": true,
+  "proofDownload": "tablift-workshop-repair-proof.json",
+  "externalProofDownload": "tablift-codeorbit-repair-proof.json",
+  "keyboardWalkthrough": true,
+  "externalRequests": 0,
+  "jsErrors": 0,
+  "axeWorkspaceViolations": [],
+  "axeCaseViolations": [],
+  "axeWalkthroughViolations": []
+}

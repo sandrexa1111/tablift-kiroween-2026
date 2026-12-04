@@ -6,10 +6,11 @@ import { checkSchema, digestJSON, journeySchema, reviewedFields, targetSchema, t
 import { approvedTarget, openBrowserSession } from '../../runner/browser-session.js';
 import { executeJourney, type JourneyReceipt } from '../../runner/journey.js';
 import { serveStaticTarget } from '../../runner/static-target.js';
+import { applyAnchoredEdits } from './source-anchors.js';
 import { createHttpProvider, type Generation, type ProviderConfig } from './provider-http.js';
 import { repairRegions } from './repair-context.js';
 import { planRepair } from './repair-planner.js';
-import { syntaxIssue } from './repair-validation.js';
+import { checkFunctionReplacement, identifierCheck, narrowSourceEdit, syntaxIssue } from './repair-validation.js';
 import { createRepairProof } from '../../core/repair-proof.js';
 import { applyInWorktree, assertPinnedRepo, editSchema, preparePatch, previewPatch, readApprovedSource,
   revisionSchema, safeSourcePath, sourcePathSchema, staticRoot, type Patch } from './approved-source.js';
@@ -195,14 +196,17 @@ export class MissionController {
       this.event(role, 'MODEL_ERROR', { reason: error instanceof Error && /^Provider request failed \(HTTP \d+\)\.$/.test(error.message) ? error.message : 'Provider unavailable or invalid response.' });
       throw new Error('Model call failed. See the mission events for the provider outcome.');
     }
-    const { model, inputTokens, outputTokens: used, durationMs } = generation;
+    const { model, inputTokens, outputTokens: used, durationMs, stopReason } = generation;
     budget.inputTokens += inputTokens ?? inputBound;
     budget.outputTokens += used ?? outputTokens;
     budget.activeMs += Date.now() - start;
     this.state.models.push({ model, inputTokens, outputTokens: used, durationMs });
     const result = schema.safeParse(generation.output);
-    this.event(role, 'MODEL_RESPONSE', { model, inputTokens, outputTokens: used, durationMs, valid: result.success });
-    if (!result.success) throw new Error('The model response did not satisfy the approved decision schema.');
+    this.event(role, 'MODEL_RESPONSE', { model, inputTokens, outputTokens: used, durationMs, valid: result.success,
+      ...(stopReason ? { stopReason } : {}) });
+    if (!result.success) throw new Error(stopReason === 'length'
+      ? 'The model reached its output limit before returning a valid decision.'
+      : 'The model response did not satisfy the approved decision schema.');
     return result.data;
   }
 
@@ -346,6 +350,8 @@ export class MissionController {
       || budget.attempts >= scope.budgets.attempts || !frozenHash) throw new Error('Repair requires an assertion failure and remaining attempts.');
     assertPinnedRepo(scope.repo, scope.revision);
     const previousFailure = this.state.events.at(-1)?.detail.reason;
+    const previousPatch = latest?.status === 'FAIL' && this.state.patch &&
+      latest.appRevision === 'patch-' + digestJSON(this.state.patch) ? previewPatch(this.state.patch) : undefined;
     budget.attempts++;
     delete this.state.patch;
     delete this.state.critic;
@@ -378,11 +384,13 @@ export class MissionController {
     const repairOutput = z.strictObject({ edits: z.array(edit).min(1).max(4), rationale: label,
       evidenceId: z.enum(evidenceIds) });
     const problem = { objective: scope.objective, contract: this.state.frozen?.expected, path, evidence: this.state.evidence,
-      requireTraversal: scope.checks.some(check=>check.kind === 'modalContainsFocus' && check.requireTraversal),
+      requireTraversal: scope.checks.some(check=>check.kind === 'modalContainsFocus' &&
+        (check.requireTraversal || check.minimumDistinctStops)),
       baseline: baseline.assertions.map(item => ({ kind: item.kind, status: item.status, reason: item.reason })),
       ...(typeof previousFailure === 'string' ? { previousRejection: previousFailure } : {}),
-      ...(latest ? { lastCandidateFailed: latest.assertions.filter(item => item.status !== 'PASS').map(item =>
-        ({ kind: item.kind, reason: item.reason, steps: item.steps.slice(-8) })) } : {}) };
+      ...(latest ? { lastCandidateOutcome: latest.assertions.map(item =>
+        ({ kind: item.kind, status: item.status, reason: item.reason, steps: item.steps.slice(-8) })) } : {}),
+      ...(previousPatch ? { lastCandidateChanges: JSON.stringify(previousPatch.changes).slice(0, 3600) } : {}) };
     const lifecycle = modal ? blocks.filter(block => /modal|dialog/i.test(block.name)).slice(0, 3) : [];
     const proposal = lifecycle.length >= 2 && /\.m?js$/.test(path) ? await planRepair({
       excerpt, startLine, lifecycle, evidenceIds, problem, original: readApprovedSource(scope.repo, scope.source, path),
@@ -403,12 +411,87 @@ export class MissionController {
       this.event('Repair', 'TOOL_DENIED', { tool: 'propose_patch', reason: error instanceof Error ? error.message : 'Source patch validation rejected the proposal.' });
       throw error;
     }
-    const preview = previewPatch(this.state.patch);
-    this.state.proposal = { rationale: proposal.rationale, evidenceIds: [proposal.evidenceId] };
+    await this.reviewProposedPatch(this.state.patch, proposal.rationale, [proposal.evidenceId]);
+  }
+
+  async composePartial(directory: string, hash: string) {
+    const { scope, frozen, frozenHash, baseline, budget, events } = this.state;
+    if (this.state.phase !== 'REPAIR_FAILED' || !frozen || !frozenHash || baseline?.status !== 'FAIL' ||
+        budget.attempts >= scope.budgets.attempts || scope.provider.kind !== 'ollama' || scope.source.length !== 1) {
+      throw new Error('Combination requires a failed local mission with a frozen baseline and remaining repair budget.');
+    }
+    const previous = readMission(directory);
+    const old = previous.attemptResults.findIndex(item => item.patchHash === hash && item.receipt.status === 'FAIL' &&
+      item.receipt.contractHash === previous.frozenHash && item.receipt.appRevision === 'patch-' + hash);
+    if (old < 0 || !previous.frozenHash || !previous.frozen || previous.scope.repo !== scope.repo ||
+        previous.scope.revision !== scope.revision || digestJSON(previous.scope.source) !== digestJSON(scope.source) ||
+        previous.scope.provider.kind !== scope.provider.kind || !previous.approvals.some(item =>
+          item.subject === 'patch' && item.displayedHash === hash && item.approvedHash === hash && item.revision === scope.revision)) {
+      throw new Error('The previous candidate does not match an exact approved partial repair in this source scope.');
+    }
+    const oldChecks = previous.attemptResults[old].receipt.assertions;
+    if (!oldChecks.some(item => item.kind === 'modalContainsFocus' && item.status === 'FAIL') ||
+        !oldChecks.some((item, index) => item.kind === 'focusRestoredOnClose' && item.status === 'PASS' &&
+          frozen.checks.some(check => digestJSON(check) === digestJSON(previous.frozen!.checks[index])))) {
+      throw new Error('The earlier browser run must show focus restoration under the same requirement.');
+    }
+    const stage = events.findLast(event => event.role === 'Static Validator' && event.kind === 'SOURCE_VALIDATED' &&
+      event.detail.stage === 'Keyboard Navigation' && !event.detail.privateState);
+    const [addition] = z.array(z.strictObject({ symbol: z.string().regex(/^[A-Za-z_$][\w$]*$/),
+      source: z.string().min(1).max(8700) })).length(1).parse(stage?.detail.stageEdits);
+    const keyboardModel = events.findLast(event => stage && event.seq < stage.seq && event.role === 'Keyboard Navigation' &&
+      event.kind === 'MODEL_RESPONSE' && event.detail.valid === true)?.detail.model;
+    const previousApply = previous.events.find(event => event.kind === 'PATCH_APPLYING' && event.detail.patchHash === hash);
+    const previousAttempt = previous.events.findLast(event => previousApply && event.seq < previousApply.seq &&
+      event.kind === 'REPAIR_RUNNING')?.detail.attempt;
+    if (digestJSON([addition.source]) !== stage?.detail.replacementHash || typeof keyboardModel !== 'string' ||
+        !previous.models.length || (previousAttempt !== 1 && previousAttempt !== 2)) {
+      throw new Error('The validated model stage or its provenance is unavailable.');
+    }
+    const [path] = scope.source;
+    assertPinnedRepo(scope.repo, scope.revision);
+    const original = readApprovedSource(scope.repo, scope.source, path);
+    const earlier = readApprovedSource(resolve(directory, 'candidate-' + previousAttempt), scope.source, path);
+    if (digestJSON({ baseRevision: scope.revision, contractHash: previous.frozenHash,
+      changes: [{ path, before: original, after: earlier }] }) !== hash) {
+      throw new Error('The previous source no longer matches the exact approved repair.');
+    }
+    const lines = original.split('\n');
+    const first = lines.findIndex(line => line.startsWith('export function ' + addition.symbol + '(') ||
+      line.startsWith('function ' + addition.symbol + '('));
+    const last = lines.indexOf('}', first + 1);
+    if (first < 0 || last <= first) throw new Error('The approved original function cannot be located.');
+    const preimage = lines.slice(first, last + 1).join('\n');
+    checkFunctionReplacement(preimage, addition.source);
+    const combined = applyAnchoredEdits(earlier, [{ before: preimage, after: addition.source }]);
+    const patch = preparePatch(scope.repo, scope.source, scope.revision, frozenHash, [
+      { path, ...narrowSourceEdit(original, earlier, 1) }, { path, ...narrowSourceEdit(preimage, addition.source, first + 1) },
+    ]);
+    const analysis = identifierCheck(original);
+    try {
+      if (patch.changes[0].after !== combined || syntaxIssue(combined) || analysis.compare(combined).length) {
+        throw new Error('The combined repair failed the independent source checks.');
+      }
+    } finally { analysis.close(); }
+    this.check();
+    budget.attempts++;
+    this.phase('REPAIR_RUNNING', { attempt: budget.attempts });
+    this.state.patch = patch;
+    this.event('Static Validator', 'COMPOSED_RUNTIME_EDITS', { keyboardMission: this.state.id, keyboardStage: stage.seq,
+      keyboardModel, previousMission: previous.id, previousPatchHash: hash,
+      previousModels: [...new Set(previous.models.map(item => item.model))],
+      previousChecks: oldChecks.map(({ kind, status }) => ({ kind, status })), combinedHash: digestJSON(patch) });
+    await this.reviewProposedPatch(patch, 'Combine the validated runtime keyboard edit with the separately browser-tested runtime opener edit.', frozen.evidenceIds);
+  }
+
+  private async reviewProposedPatch(patch: Patch, rationale: string, evidenceIds: string[]) {
+    const preview = previewPatch(patch);
+    const { frozen, scope } = this.state;
+    this.state.proposal = { rationale, evidenceIds };
     this.event('Repair', 'PATCH_PROPOSED', { hash: preview.hash, ...this.state.proposal });
     this.state.critic = await this.model('Critic',
       'Review the proposed source edits independently. Check valid API calls, both keyboard directions, screen-reader semantics, and unrelated behavior. Report caution if any concern could block execution or verification. Use ready only when your concerns are nonblocking. You cannot approve the patch.',
-      { objective: scope.objective, changes: preview.changes, proposal: this.state.proposal, contract: this.state.frozen?.expected },
+      { objective: scope.objective, changes: preview.changes, proposal: this.state.proposal, contract: frozen?.expected },
       criticOutput, 440);
     this.event('Critic', 'PATCH_REVIEW', this.state.critic);
     this.phase('PATCH_REVIEW', { patchHash: preview.hash });

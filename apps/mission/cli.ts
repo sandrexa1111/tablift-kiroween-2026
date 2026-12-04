@@ -20,7 +20,7 @@ async function main() {
   const [command, ...args] = process.argv.slice(2);
   const { values } = parseArgs({ args, options: {
     expected: { type: 'string' }, reason: { type: 'string' }, state: { type: 'string' }, scope: { type: 'string' }, approve: { type: 'string' },
-    'confirm-cloud': { type: 'boolean' }, out: { type: 'string' },
+    'confirm-cloud': { type: 'boolean' }, out: { type: 'string' }, from: { type: 'string' },
   } });
   if (command === 'scope') {
     const scope = readScope(values.scope);
@@ -73,6 +73,10 @@ async function main() {
       case 'review-contract': control.reviseExpected(values.approve ?? '', values.expected ?? ''); break;
       case 'approve-contract': await control.approveContract(values.approve ?? ''); break;
       case 'repair': await control.repair(); break;
+      case 'compose-partial':
+        if (!values.from) throw new Error('Supply the earlier mission directory with --from and the exact inspected prior patch using --approve.');
+        await control.composePartial(resolve(values.from), values.approve ?? '');
+        break;
       case 'reject-patch': control.rejectPatch(values.approve ?? '', values.reason ?? ''); break;
       case 'approve-patch': await control.approvePatch(values.approve ?? ''); break;
       case 'recover': control.recover(); break;
@@ -90,7 +94,7 @@ async function main() {
       case 'status':
       case 'export':
       case 'export-proof': break;
-      default: throw new Error('Use mission scope, init, investigate, show-contract, review-contract, approve-contract, repair, show-patch, approve-patch, reject-patch, status, export, export-proof, cancel, or recover.');
+      default: throw new Error('Use mission scope, init, investigate, show-contract, review-contract, approve-contract, repair, compose-partial, show-patch, approve-patch, reject-patch, status, export, export-proof, cancel, or recover.');
     }
     const receipt = command === 'export-proof' ? control.proof() : control.receipt();
     if (values.out) writeFileSync(values.out, JSON.stringify(receipt, null, 2) + '\n', { mode: 0o600 });

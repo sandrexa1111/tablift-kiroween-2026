@@ -21,16 +21,26 @@ export function checkFunctionReplacement(original: string, replacement: string) 
 
 export function extractSourceFunctions(source: string) {
   const tree = parse(source, { ecmaVersion: 'latest', sourceType: 'module' });
-  const result = new Map<string,string>();
+  const functions = new Map<string,string>();
+  let state: string | undefined;
   for (const statement of tree.body) {
-    const node = statement.type === 'ExportNamedDeclaration' ? statement.declaration : statement;
-    if (node?.type !== 'FunctionDeclaration' || !node.id || result.has(node.id.name)) {
-      throw new Error('Return only one complete declaration per requested source function.');
+    if (statement.type === 'VariableDeclaration' && !state && statement.kind !== 'var' && statement.declarations.length === 1) {
+      const { id, init } = statement.declarations[0];
+      const container = init?.type === 'NewExpression' && init.callee.type === 'Identifier' &&
+        ['Map', 'WeakMap', 'Set', 'WeakSet'].includes(init.callee.name) && init.arguments.length === 0;
+      if (id.type === 'Identifier' && (init?.type === 'Literal' && init.value === null || container)) {
+        state = source.slice(statement.start, statement.end);
+        continue;
+      }
     }
-    result.set(node.id.name,source.slice(statement.start,statement.end));
+    const node = statement.type === 'ExportNamedDeclaration' ? statement.declaration : statement;
+    if (node?.type !== 'FunctionDeclaration' || !node.id || functions.has(node.id.name)) {
+      throw new Error('Return one complete declaration per requested function and at most one simple private state declaration.');
+    }
+    functions.set(node.id.name,source.slice(statement.start,statement.end));
   }
-  if (!result.size) throw new Error('The model returned no JavaScript functions.');
-  return result;
+  if (!functions.size) throw new Error('The model returned no JavaScript functions.');
+  return { functions, state };
 }
 
 export function narrowSourceEdit(before: string, after: string, firstLine: number) {

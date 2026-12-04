@@ -5,6 +5,8 @@ import runtimeV4 from '../../../../docs/cases/codeorbit/runtime-v4.json';
 import runtimeV5 from '../../../../docs/cases/codeorbit/runtime-v5.json';
 import capture from '../../../../docs/evaluation/codeorbit-capture.json';
 import patch from '../../../../docs/cases/codeorbit/focus-repair.patch?raw';
+import runtimePatch from '../../../../docs/cases/codeorbit/runtime-generated.patch?raw';
+import orbitProof from '../../../../docs/cases/codeorbit/runtime-generated.proof.json';
 import workshop from '../../../../docs/cases/controlled/guardian.json';
 import { button, checkName, download, focusJourneyMap, node, outcome, type BrowserReceipt } from './journey-map.ts';
 
@@ -12,7 +14,10 @@ export const repo = 'https://github.com/sandrexa1111/tablift-kiroween-2026';
 export const upstream = 'https://github.com/LetsCook-Organization/CodeOrbit';
 export const pinned = 'b1357bf77b60bbadde00f6c21ee68f98bdc55ea9';
 const casesPath = repo + '/tree/main/docs/cases/codeorbit';
-export const recordedOrbitRuns = orbit.receipts.map((receipt,index) => ({ label: index ? 'Repaired source' : 'Original source', receipt }));
+export const recordedOrbitRuns = [
+  { label: 'Original source', receipt: orbitProof.receipt.baseline },
+  { label: 'Repaired source', receipt: orbitProof.receipt.latest },
+];
 export const workshopRuns = workshop.receipts.map((receipt, index) => ({
   label: ['Original source', 'Repaired source', 'Reintroduced regression', 'Harmless focus stop'][index], receipt,
 }));
@@ -23,6 +28,11 @@ function link(text: string, href: string) {
   return element;
 }
 
+export function orbitProofDownload() {
+  return button('Download CodeOrbit proof', () =>
+    download('tablift-codeorbit-repair-proof.json', JSON.stringify(orbitProof, null, 2)), 'primary');
+}
+
 export function caseLibrary() {
   const root = node('section', undefined, 'work-card case-detail');
   const top = node('div', undefined, 'work-card-head');
@@ -30,23 +40,25 @@ export function caseLibrary() {
   const specs = node('dl', undefined, 'case-facts');
   for(const [key,value] of [
     ['Issue','Shift+Tab leaves the “Add a skill” dialog. Escape returns focus to the document body.'],
-    ['Expected','Keep focus within the open dialog. After Escape, return focus to the actual opener.'],
+    ['Expected','Reach ten distinct controls with native keyboard navigation in each direction. After Escape, return focus to the actual opener.'],
     ['Unrelated check','The sample-data control remains reachable.'],
     ['Pinned source', pinned],
-    ['Patch attribution','Separately authored local correction based on Kiro’s bugfix design.'],
-    ['Scope','Chromium, one dialog, and one pinned revision. The correction was verified locally.'],
+    ['Patch attribution','Two Qwen 3.5 9B edits composed by TABLIFT from the mission journal. An operator approved the exact combination.'],
+    ['Scope','One Chromium dialog on the pinned revision. The candidate passed locally.'],
   ]) specs.append(node('dt',key),node('dd',value));
   const actions = node('div', undefined, 'work-actions');
-  actions.append(button('Export case dossier', () => download('codeorbit-dossier.json', JSON.stringify({
+  actions.append(orbitProofDownload(), button('Export case history', () => download('codeorbit-dossier.json', JSON.stringify({
     schemaVersion: 1, project: 'CodeOrbit', revision: pinned, upstream: upstream + '/issues/14',
-    attribution: 'Separately authored local patch based on Kiro bugfix design',
-    contract, receipts: orbit.receipts, earlierModelMission: orbitMission,
-    runtimeEvaluation: { v4:runtimeV4, v5:runtimeV5 }, capture, patch,
+    runtimeProof: orbitProof, earlierModelMission: orbitMission,
+    separateControl: { attribution: 'Separately authored local patch based on Kiro bugfix design', contract, receipts: orbit.receipts, patch },
+    runtimeEvaluation: { v4:runtimeV4, v5:runtimeV5 }, capture,
     reproduction: casesPath + '#reproduce',
     limits: ['One dialog and pinned revision in Chromium', 'Local correction only'],
-  }, null, 2)), 'primary'), link('Upstream issue', upstream + '/issues/14'), link('Reproduce the case', casesPath + '#reproduce'));
+  }, null, 2))), link('Upstream issue', upstream + '/issues/14'), link('Reproduce the runtime repair', casesPath + '#reproduce-the-runtime-repair'));
   const correction = node('details', undefined, 'patch-expander');
-  correction.append(node('summary','Inspect the verified source correction'), node('pre', patch, 'code-diff'));
+  correction.append(node('summary','Inspect the exact Qwen source changes'), node('pre', runtimePatch, 'code-diff'));
+  const control = node('details', undefined, 'patch-expander');
+  control.append(node('summary','Inspect the separately authored Kiro-guided correction'), node('pre', patch, 'code-diff'));
   const trials = node('details',undefined,'patch-expander');
   trials.append(node('summary','Inspect the runtime repair experiments'));
   for (const run of runtimeV4.runs) {
@@ -67,7 +79,7 @@ export function caseLibrary() {
     row.append(summary,outcome(run.phase));
     trials.append(row);
   }
-  root.append(top, specs, actions, correction, trials, focusJourneyMap(recordedOrbitRuns,'Add your first skill','modalContainsFocus'));
+  root.append(top, specs, actions, focusJourneyMap(recordedOrbitRuns,'Add your first skill','modalContainsFocus'), correction, trials, control);
   return root;
 }
 
@@ -109,23 +121,23 @@ export function guardianPanel() {
 export function repairArchive() {
   const root = node('section', undefined, 'work-card');
   root.append(node('h2','CodeOrbit focus correction'),
-    node('p','The separately authored local patch keeps focus inside the modal and returns it to the opener.'),
-    node('p','The earlier runtime proposals were rejected by validation before any source write.','work-meta'),
-    node('pre',patch,'code-diff'));
+    node('p','The approved patch combines a Qwen keyboard edit with a Qwen edit that already restored the opener in independent Chromium testing.'),
+    node('code',orbitProof.receipt.latest.appRevision,'digest'),
+    node('pre',runtimePatch,'code-diff'));
   return root;
 }
 export function orbitContract() {
   const root = node('section',undefined,'work-card');
   const names = node('ol',undefined,'contract-checks');
-  for (const check of contract.checks) {
+  for (const check of orbitProof.contract.checks) {
     const target = 'target' in check ? check.target?.value : undefined;
     names.append(node('li',checkName(check.kind) + (target ? ' · ' + target : '') +
       ('maxSteps' in check ? ' · ' + check.maxSteps + ' initial Tab steps' : '')));
   }
-  root.append(node('h2','Reviewed CodeOrbit contract'),node('p',contract.expected),names,
+  root.append(node('h2','Reviewed CodeOrbit contract'),node('p',orbitProof.contract.expected),names,
     node('p','Pinned original source · ' + pinned,'work-meta'),
-    node('p','Contract SHA-256 · ' + orbit.receipts[0].contractHash,'work-meta'),
-    button('Download CodeOrbit contract',()=>download('codeorbit-journey.json',JSON.stringify(contract,null,2)),'primary'));
+    node('p','Contract SHA-256 · ' + orbitProof.receipt.contractHash,'work-meta'),
+    button('Download CodeOrbit contract',()=>download('codeorbit-journey.json',JSON.stringify(orbitProof.contract,null,2)),'primary'));
   return root;
 }
 export function verificationSummary(runs: readonly { label:string; receipt: { assertions: { kind:string; status:string; reason:string }[] } }[]) {

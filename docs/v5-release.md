@@ -4,8 +4,10 @@ The submission fallback is the publicly deployed V4 checkpoint at commit `4535d6
 
 ## Product evidence
 
+- The pinned CodeOrbit original failed Tab containment and Escape restoration. The runtime composed two genuine Qwen 3.5 9B source edits and an operator approved their exact combined hash. The isolated candidate passed ten distinct native focus stops in each direction, Escape restoration and unrelated sample-data reachability. A second independent browser run reproduced all three passes. [Runtime proof](cases/codeorbit/runtime-generated.proof.json) · [Exact patch and reproduction](cases/codeorbit/README.md#reproduce-the-runtime-repair)
 - The public guided walkthrough links an observed keyboard failure, the recorded Qwen source proposal, approved contract, separate Chromium outcomes and downloadable Guardian protection. Desktop and mobile use the same accessible interactions.
 - The portable Workshop proof contains the approved Journey Contract, exact before and after source, pinned original revision, model identity, actual tool events, operator approvals and individual browser assertions. Guardian reproduced the binding and both statuses with `npm run guardian -- check-dossier docs/cases/controlled/repair-proof.json`. The integrity check does not attest who produced a copied artifact. Run Guardian against the pinned source and the reviewed candidate to independently observe the behavior.
+- A fresh V5 Workshop mission generated a distinct native-button patch with Qwen 3.5 4B. It passed reachability, Enter activation and the unrelated Schedule help assertion. The original failed the first two. Guardian checked the [fresh dossier](evaluation/v5/workshop-rerun.proof.json), which recorded six model calls, two tools and one repair attempt.
 - The public demo runs without inference credentials. Local Mission Control starts with `npm run workspace` and uses an approved model scope. Capture 0.2.0 retains its original distributed package and native toolbar evidence.
 - Guardian reproduced the controlled sequence **FAIL → PASS → FAIL → PASS**, with the independent Schedule help assertion still passing.
 
@@ -17,7 +19,7 @@ The submission fallback is the publicly deployed V4 checkpoint at commit `4535d6
 | Technological implementation | The model remains sensitive to source scope and syntax. Exact preimages, parse checks, named-function structure, undefined-name checks and independent browser execution limit how a model error can turn into a published outcome. |
 | Design | Local setup still requires Node, Chromium and a local provider before a new project can run. The public walkthrough shows the full verified sequence immediately and works with native keyboard controls. |
 | Innovation | Deque already documents agent-assisted remediation and a verify loop. The publishable distinction is the exact reviewed source proposal bound to an independently rerunnable contract and its evidence. |
-| Presentation | The fallback video presents a controlled model repair and the separately authored external correction. Their provenance must stay explicit. |
+| Presentation | The 2:32 edition opens with the verified external repair. It then uses the earlier Workshop demo and separately credits the Kiro-guided comparison. |
 
 [Official judging dimensions](https://kiroween.devpost.com/rules) · [Earlier competitive analysis](v4-competitive-assessment.md)
 

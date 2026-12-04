@@ -83,20 +83,26 @@ async function executeCheck(page: Page, journey: Journey, check: JourneyCheck, a
   steps.push(await trace(page, 'Enter', opened));
   if (!opened) return result('FAIL', 'Opening the dialog did not move focus into it.');
   if (check.kind === 'modalContainsFocus') {
+    const minimumStops = check.minimumDistinctStops ?? (check.requireTraversal ? 2 : 1);
     for (const key of ['Shift+Tab', 'Tab']) {
-      const initial = check.requireTraversal ? await page.evaluateHandle(() => document.activeElement) : undefined;
-      let changed = !initial;
+      const visited = minimumStops > 1 ? await page.evaluateHandle(() => new Set([document.activeElement])) : undefined;
+      let stops = 1;
       try {
         for (let i = 0; i < check.steps; i++) {
           await page.keyboard.press(key);
           const match = await inside();
           steps.push(await trace(page, key, match));
           if (!match) return result('FAIL', 'Keyboard focus left the still-open dialog.');
-          if (initial && !changed) changed = await initial.evaluate(element => element !== document.activeElement);
+          if (visited && stops < minimumStops) stops = await visited.evaluate(elements => {
+            elements.add(document.activeElement);
+            return elements.size;
+          });
         }
-        if (!changed) return result('FAIL', key + ' stayed on the same dialog control for all reviewed steps.');
+        if (stops < minimumStops) return result('FAIL', stops === 1
+          ? key + ' stayed on the same dialog control for all reviewed steps.'
+          : `${key} reached ${stops} distinct dialog controls. The contract requires at least ${minimumStops}.`);
       } finally {
-        await initial?.dispose();
+        await visited?.dispose();
       }
     }
     await page.keyboard.press('Escape');
@@ -105,7 +111,7 @@ async function executeCheck(page: Page, journey: Journey, check: JourneyCheck, a
     } catch {
       return result('FAIL', 'Keyboard focus stayed inside, but Escape could not exit the dialog.');
     }
-    return result('PASS', check.requireTraversal
+    return result('PASS', minimumStops > 1
       ? 'Focus moved between controls within the dialog in both directions and Escape exited.'
       : 'Focus stayed within the dialog in both directions and Escape exited.');
   }

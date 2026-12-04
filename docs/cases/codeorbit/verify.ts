@@ -4,9 +4,9 @@ import { resolve } from 'node:path';
 import { executeJourney } from '../../../packages/runner/journey.js';
 import { serveStaticTarget } from '../../../packages/runner/static-target.js';
 
-const [original, repaired] = process.argv.slice(2);
+const [original, repaired, contractFile] = process.argv.slice(2);
 if (!original || !repaired) throw new Error('Supply the pinned original and repaired CodeOrbit checkouts.');
-const contract = JSON.parse(await readFile(new URL('./journey.json', import.meta.url), 'utf8'));
+const contract = JSON.parse(await readFile(contractFile ?? new URL('./journey.json', import.meta.url), 'utf8'));
 const bases = [original, repaired];
 const receipts = [];
 for (const [index, root] of bases.entries()) {

@@ -1,9 +1,7 @@
 import proof from '../../../../docs/cases/controlled/repair-proof.json';
 import archived from '../../../../docs/cases/controlled/live-workspace.json';
-import { guardianPack, verificationSummary } from './cases.ts';
+import { guardianPack, orbitProofDownload, recordedOrbitRuns, verificationSummary } from './cases.ts';
 import { button, download, focusJourneyMap, node, outcome } from './journey-map.ts';
-
-export const workshopProof = proof;
 
 function link(label: string, url: string, primary = false) {
   const anchor = node('a',label,'btn btn-sm btn-' + (primary ? 'primary' : 'ghost'));
@@ -18,6 +16,22 @@ export function proofDownload() {
 
 export function walkthrough() {
   const root = node('div', undefined, 'judge-walkthrough');
+  const flagship = node('section',undefined,'walkthrough-summary');
+  const intro = node('div');
+  intro.append(node('p','RECORDED RUNTIME REPAIR · CODEORBIT','work-context'),
+    node('h2','A real dialog let keyboard focus escape'),
+    node('p','TABLIFT composed two genuine Qwen source edits for this independently reported issue. The same browser contract failed on the pinned original and passed on the approved isolated candidate.'));
+  const flagshipActions = node('div',undefined,'work-actions');
+  flagshipActions.append(link('Inspect the CodeOrbit repair','#cases'), orbitProofDownload());
+  intro.append(flagshipActions);
+  const externalResults = node('div',undefined,'walkthrough-result');
+  for (const run of recordedOrbitRuns) {
+    const row = node('div',undefined,'proof-line');
+    row.append(node('strong',run.label),outcome(run.receipt.status));
+    externalResults.append(row);
+  }
+  flagship.append(intro,externalResults);
+  root.append(flagship);
   const top = node('section',undefined,'walkthrough-summary');
   const copy = node('div');
   copy.append(node('p','RECORDED MODEL REPAIR · WORKSHOP','work-context'),

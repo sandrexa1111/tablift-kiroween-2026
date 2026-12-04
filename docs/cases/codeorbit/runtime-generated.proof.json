@@ -1,0 +1,1761 @@
+{
+  "schema": "tablift-repair-proof/1",
+  "contract": {
+    "schemaVersion": 1,
+    "id": "mission-fa71f896-0629-44a8-94b7-3c43ede1835f",
+    "title": "Add a skill dialog keyboard cycle and focus restoration",
+    "evidenceIds": [
+      "focus-structure"
+    ],
+    "review": {
+      "state": "approved",
+      "reviewedFields": [
+        "goal",
+        "target",
+        "route",
+        "bound",
+        "effects"
+      ],
+      "reviewedAt": "2026-12-04T19:40:23.470Z"
+    },
+    "route": "/",
+    "setup": {
+      "kind": "fresh-page"
+    },
+    "target": {
+      "kind": "domId",
+      "value": "home-add-first-skill"
+    },
+    "checks": [
+      {
+        "kind": "modalContainsFocus",
+        "dialog": {
+          "kind": "domId",
+          "value": "skill-modal"
+        },
+        "requireTraversal": true,
+        "minimumDistinctStops": 10,
+        "maxSteps": 32,
+        "steps": 12
+      },
+      {
+        "kind": "focusRestoredOnClose",
+        "dialog": {
+          "kind": "domId",
+          "value": "skill-modal"
+        },
+        "maxSteps": 32,
+        "closeKey": "Escape"
+      },
+      {
+        "kind": "reachableByTab",
+        "maxSteps": 32,
+        "target": {
+          "kind": "domId",
+          "value": "home-load-sample"
+        }
+      }
+    ],
+    "limits": {
+      "timeoutMs": 18000
+    },
+    "expected": "The Add a skill dialog contains a full forward and reverse keyboard cycle after native opening, reaching ten distinct controls in each direction. Escape closes and restores focus to the actual opener. The unrelated sample-data control is keyboard reachable.",
+    "limitations": [
+      "The hypothesis assumes the native Enter event corresponds to the problematic cycle path, but without runtime state confirmation, this mapping cannot be verified."
+    ]
+  },
+  "patch": {
+    "baseRevision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+    "contractHash": "3ed94b139b33a3e63c3739a2a62ee7a37621a34da977896a1bd1ffd2e3ca5847",
+    "changes": [
+      {
+        "path": "assets/js/components.js",
+        "before": "/**\n * CODEORBIT — SHARED UI PIECES\n * Toasts (pop-up messages), modals (dialogs), the \"Are you sure?\" dialog, and\n * search (Ctrl+K).\n */\n\nimport { icon } from './icons.js';\nimport {\n  escapeHTML,\n  sounds,\n  formatDate,\n  formatDuration,\n  statusLabel,\n  projectStatusLabel,\n  skillLabel\n} from './utils.js';\nimport { storage } from './storage.js';\n\n/* ==========================================================================\n   TOAST NOTIFICATION ENGINE\n   ========================================================================== */\nclass ToastManager {\n  constructor() {\n    this.container = null;\n  }\n\n  ensureContainer() {\n    if (!this.container) {\n      let el = document.getElementById('toast-container');\n      if (!el) {\n        el = document.createElement('div');\n        el.id = 'toast-container';\n        el.className = 'toast-container';\n        el.setAttribute('aria-live', 'polite');\n        document.body.appendChild(el);\n      }\n      this.container = el;\n    }\n  }\n\n  show({ type = 'info', title, message, duration = 4000 }) {\n    this.ensureContainer();\n\n    const toast = document.createElement('div');\n    toast.className = `toast toast-${type}`;\n    toast.setAttribute('role', 'alert');\n\n    let iconSvg;\n    if (type === 'success') {\n      iconSvg = `<svg class=\"toast-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"></path><polyline points=\"22 4 12 14.01 9 11.01\"></polyline></svg>`;\n    } else if (type === 'error') {\n      iconSvg = `<svg class=\"toast-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><line x1=\"15\" y1=\"9\" x2=\"9\" y2=\"15\"></line><line x1=\"9\" y1=\"9\" x2=\"15\" y2=\"15\"></line></svg>`;\n    } else if (type === 'warning') {\n      iconSvg = `<svg class=\"toast-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg>`;\n    } else if (type === 'achievement') {\n      iconSvg = `<svg class=\"toast-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"></polygon></svg>`;\n      sounds.achievement(); // the only sound in CodeOrbit (Settings → Sounds)\n    } else {\n      iconSvg = `<svg class=\"toast-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><line x1=\"12\" y1=\"16\" x2=\"12\" y2=\"12\"></line><line x1=\"12\" y1=\"8\" x2=\"12.01\" y2=\"8\"></line></svg>`;\n    }\n\n    toast.innerHTML = `\n      ${iconSvg}\n      <div class=\"toast-content\">\n        <div class=\"toast-title\">${escapeHTML(title)}</div>\n        ${message ? `<div class=\"toast-message\">${escapeHTML(message)}</div>` : ''}\n      </div>\n      <button class=\"toast-close\" aria-label=\"Close notification\">&times;</button>\n    `;\n\n    const close = () => {\n      toast.classList.add('hiding');\n      setTimeout(() => {\n        if (toast.remove) toast.remove();\n      }, 250);\n    };\n\n    const closeBtn = toast.querySelector ? toast.querySelector('.toast-close') : null;\n    if (closeBtn && closeBtn.addEventListener) {\n      closeBtn.addEventListener('click', close);\n    }\n    if (this.container && this.container.appendChild) {\n      this.container.appendChild(toast);\n    }\n\n    if (duration > 0) {\n      setTimeout(close, duration);\n    }\n  }\n\n  success(title, message) {\n    this.show({ type: 'success', title, message });\n  }\n\n  error(title, message) {\n    this.show({ type: 'error', title, message });\n  }\n\n  warning(title, message) {\n    this.show({ type: 'warning', title, message });\n  }\n\n  info(title, message) {\n    this.show({ type: 'info', title, message });\n  }\n\n  achievement(title, message) {\n    this.show({ type: 'achievement', title, message, duration: 6000 });\n  }\n}\n\nexport const toast = new ToastManager();\n\n/* ==========================================================================\n   MODAL CONTROLLER\n   ========================================================================== */\nexport function openModal(modalId) {\n  const modal = document.getElementById(modalId);\n  if (!modal) return;\n  modal.classList.remove('closing');\n  modal.classList.add('active');\n  modal.setAttribute('aria-hidden', 'false');\n  document.body.style.overflow = 'hidden';\n\n  // Auto focus first interactive element\n  const focusable = modal.querySelectorAll(\n    'input:not([type=\"hidden\"]), select, textarea, button:not(.modal-close-btn)'\n  );\n  if (focusable.length > 0) {\n    setTimeout(() => focusable[0].focus(), 50);\n  }\n}\n\nexport function closeModal(modalId) {\n  const modal = document.getElementById(modalId);\n  if (!modal || !modal.classList.contains('active')) return;\n  modal.setAttribute('aria-hidden', 'true');\n  document.body.style.overflow = '';\n\n  // Play the short closing animation, then hide. The timer is a fallback in\n  // case animationend never fires (e.g. the element is detached).\n  modal.classList.add('closing');\n  let done = false;\n  const finish = () => {\n    if (done) return;\n    done = true;\n    // Re-opened while closing? openModal() removed 'closing'; keep it open.\n    if (!modal.classList.contains('closing')) return;\n    modal.classList.remove('closing', 'active');\n  };\n  modal.addEventListener('animationend', finish, { once: true });\n  setTimeout(finish, 250);\n}\n\n/**\n * Initializes generic modal close handlers (ESC key and backdrop click).\n */\nexport function setupModalDismissHandlers() {\n  document.addEventListener('keydown', e => {\n    if (e.key === 'Escape') {\n      const activeModal = document.querySelector('.modal-backdrop.active:not(.closing)');\n      if (activeModal) {\n        closeModal(activeModal.id);\n      }\n      closeCommandPalette();\n    }\n  });\n\n  document.addEventListener('click', e => {\n    if (e.target.classList.contains('modal-backdrop')) {\n      closeModal(e.target.id);\n    }\n    if (e.target.closest('.modal-close-btn') || e.target.closest('[data-modal-close]')) {\n      const modal = e.target.closest('.modal-backdrop');\n      if (modal) closeModal(modal.id);\n    }\n  });\n}\n\n/**\n * Reusable Confirmation Dialog\n */\nexport function showConfirmDialog({\n  title = 'Are you sure?',\n  message = 'Please confirm to continue.',\n  confirmText = 'Confirm',\n  confirmClass = 'btn-danger',\n  onConfirm = () => {}\n}) {\n  let modal = document.getElementById('confirm-action-modal');\n  if (!modal) {\n    modal = document.createElement('div');\n    modal.id = 'confirm-action-modal';\n    modal.className = 'modal-backdrop';\n    modal.setAttribute('role', 'dialog');\n    modal.setAttribute('aria-modal', 'true');\n    modal.setAttribute('aria-labelledby', 'confirm-title');\n    modal.innerHTML = `\n      <div class=\"modal-container modal-sm\">\n        <div class=\"modal-header\">\n          <div class=\"modal-title-wrap\">\n            <div class=\"modal-icon-badge\" style=\"border-color: var(--accent-text); color: var(--accent-text);\">\n              <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg>\n            </div>\n            <h3 class=\"modal-title\" id=\"confirm-title\">Are you sure?</h3>\n          </div>\n          <button type=\"button\" class=\"modal-close-btn\" aria-label=\"Close\">&times;</button>\n        </div>\n        <div class=\"modal-body\">\n          <p id=\"confirm-message\" style=\"font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5;\"></p>\n        </div>\n        <div class=\"modal-footer\">\n          <button type=\"button\" class=\"btn btn-secondary\" data-modal-close>Cancel</button>\n          <button type=\"button\" class=\"btn ${confirmClass}\" id=\"confirm-proceed-btn\">Proceed</button>\n        </div>\n      </div>\n    `;\n    document.body.appendChild(modal);\n  }\n\n  document.getElementById('confirm-title').textContent = title;\n  document.getElementById('confirm-message').textContent = message;\n\n  const proceedBtn = document.getElementById('confirm-proceed-btn');\n  proceedBtn.className = `btn ${confirmClass}`;\n  proceedBtn.textContent = confirmText;\n\n  // Clone button to remove previous listeners\n  const newProceedBtn = proceedBtn.cloneNode(true);\n  proceedBtn.parentNode.replaceChild(newProceedBtn, proceedBtn);\n\n  newProceedBtn.addEventListener('click', () => {\n    closeModal('confirm-action-modal');\n    onConfirm();\n  });\n\n  openModal('confirm-action-modal');\n}\n\n/* ==========================================================================\n   SEARCH (Ctrl+K, \"/\" or the search button)\n   ========================================================================== */\nexport function openCommandPalette() {\n  const modal = document.getElementById('command-palette-modal');\n  if (!modal) return;\n  modal.classList.remove('closing');\n  modal.classList.add('active');\n  modal.setAttribute('aria-hidden', 'false');\n  document.body.style.overflow = 'hidden';\n\n  const input = document.getElementById('palette-search-input');\n  if (input) {\n    input.value = '';\n    setTimeout(() => input.focus(), 50);\n    renderPaletteResults('');\n  }\n}\n\nfunction closeCommandPalette() {\n  closeModal('command-palette-modal');\n}\n\nexport function renderPaletteResults(query) {\n  const container = document.getElementById('palette-results-list');\n  if (!container) return;\n\n  const q = query.trim().toLowerCase();\n  const data = storage.getUniverse();\n  const results = [];\n\n  // Skills\n  (data.skills || []).forEach(s => {\n    const nameMatch = s.name && s.name.toLowerCase().includes(q);\n    const catMatch = s.category && s.category.toLowerCase().includes(q);\n    const descMatch = s.description && s.description.toLowerCase().includes(q);\n    if (!q || nameMatch || catMatch || descMatch) {\n      results.push({\n        type: 'Skill',\n        icon: 'planet',\n        title: s.name,\n        subtitle: `${s.category || 'Other'} · ${statusLabel(s.status)} · ${Number(s.progress) || 0}%`,\n        action: () => {\n          window.location.hash = '#skills';\n          closeCommandPalette();\n        }\n      });\n    }\n  });\n\n  // Projects\n  (data.projects || []).forEach(p => {\n    const nameMatch = p.name && p.name.toLowerCase().includes(q);\n    const descMatch = p.description && p.description.toLowerCase().includes(q);\n    const techMatch = p.technologies && p.technologies.some(t => t && t.toLowerCase().includes(q));\n    if (!q || nameMatch || descMatch || techMatch) {\n      results.push({\n        type: 'Project',\n        icon: 'folder',\n        title: p.name,\n        subtitle: [projectStatusLabel(p.status), ...(p.technologies || []).slice(0, 3)].join(' · '),\n        action: () => {\n          window.location.hash = '#projects';\n          closeCommandPalette();\n        }\n      });\n    }\n  });\n\n  // Study sessions\n  (data.activities || []).forEach(a => {\n    const titleMatch = a.title && a.title.toLowerCase().includes(q);\n    const skillMatch = a.skill && a.skill.toLowerCase().includes(q);\n    const notesMatch = a.notes && a.notes.toLowerCase().includes(q);\n    if (!q || titleMatch || skillMatch || notesMatch) {\n      results.push({\n        type: 'Study session',\n        icon: 'clock',\n        title: a.title,\n        subtitle: `${skillLabel(a.skill)} · ${formatDuration(a.duration)} · ${formatDate(a.date)}`,\n        action: () => {\n          window.location.hash = '#progress';\n          closeCommandPalette();\n        }\n      });\n    }\n  });\n\n  // Goals\n  (data.goals || []).forEach(g => {\n    const titleMatch = g.title && g.title.toLowerCase().includes(q);\n    const catMatch = g.category && g.category.toLowerCase().includes(q);\n    if (!q || titleMatch || catMatch) {\n      results.push({\n        type: 'Goal',\n        icon: 'flag',\n        title: g.title,\n        subtitle: `${g.priority || 'Medium'} priority · ${g.deadline ? `due ${formatDate(g.deadline)}` : 'no due date'}`,\n        action: () => {\n          window.location.hash = '#goals';\n          closeCommandPalette();\n        }\n      });\n    }\n  });\n\n  if (results.length === 0) {\n    container.innerHTML = `\n      <div style=\"padding: 24px; text-align: center; color: var(--text-muted); font-size: var(--text-sm);\">\n        Nothing found for \"${escapeHTML(query)}\".\n      </div>\n    `;\n    return;\n  }\n\n  container.innerHTML = results\n    .slice(0, 10)\n    .map(\n      (r, i) => `\n    <button type=\"button\" class=\"palette-result-item\" data-index=\"${i}\" style=\"width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer; transition: background 0.15s; margin-bottom: 2px;\">\n      <span style=\"display: flex; align-items: center; gap: 12px; overflow: hidden;\">\n        <span style=\"color: var(--text-muted); display: flex;\">${icon(r.icon)}</span>\n        <span style=\"display: flex; flex-direction: column; overflow: hidden;\">\n          <span style=\"font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap; overflow: hidden;\">${escapeHTML(r.title)}</span>\n          <span style=\"font-size: var(--text-xs); color: var(--text-muted);\">${escapeHTML(r.subtitle)}</span>\n        </span>\n      </span>\n      <span class=\"badge badge-muted\" style=\"flex-shrink: 0;\">${escapeHTML(r.type)}</span>\n    </button>\n  `\n    )\n    .join('');\n\n  container.querySelectorAll('.palette-result-item').forEach((item, idx) => {\n    const highlight = () => {\n      container\n        .querySelectorAll('.palette-result-item')\n        .forEach(el => (el.style.background = 'transparent'));\n      item.style.background = 'var(--bg-card-elevated)';\n    };\n    item.addEventListener('mouseenter', highlight);\n    item.addEventListener('focus', highlight);\n    item.addEventListener('click', () => {\n      results[idx].action();\n    });\n  });\n}\n",
+        "after": "/**\n * CODEORBIT — SHARED UI PIECES\n * Toasts (pop-up messages), modals (dialogs), the \"Are you sure?\" dialog, and\n * search (Ctrl+K).\n */\n\nimport { icon } from './icons.js';\nimport {\n  escapeHTML,\n  sounds,\n  formatDate,\n  formatDuration,\n  statusLabel,\n  projectStatusLabel,\n  skillLabel\n} from './utils.js';\nimport { storage } from './storage.js';\n\n/* ==========================================================================\n   TOAST NOTIFICATION ENGINE\n   ========================================================================== */\nclass ToastManager {\n  constructor() {\n    this.container = null;\n  }\n\n  ensureContainer() {\n    if (!this.container) {\n      let el = document.getElementById('toast-container');\n      if (!el) {\n        el = document.createElement('div');\n        el.id = 'toast-container';\n        el.className = 'toast-container';\n        el.setAttribute('aria-live', 'polite');\n        document.body.appendChild(el);\n      }\n      this.container = el;\n    }\n  }\n\n  show({ type = 'info', title, message, duration = 4000 }) {\n    this.ensureContainer();\n\n    const toast = document.createElement('div');\n    toast.className = `toast toast-${type}`;\n    toast.setAttribute('role', 'alert');\n\n    let iconSvg;\n    if (type === 'success') {\n      iconSvg = `<svg class=\"toast-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"></path><polyline points=\"22 4 12 14.01 9 11.01\"></polyline></svg>`;\n    } else if (type === 'error') {\n      iconSvg = `<svg class=\"toast-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><line x1=\"15\" y1=\"9\" x2=\"9\" y2=\"15\"></line><line x1=\"9\" y1=\"9\" x2=\"15\" y2=\"15\"></line></svg>`;\n    } else if (type === 'warning') {\n      iconSvg = `<svg class=\"toast-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg>`;\n    } else if (type === 'achievement') {\n      iconSvg = `<svg class=\"toast-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"></polygon></svg>`;\n      sounds.achievement(); // the only sound in CodeOrbit (Settings → Sounds)\n    } else {\n      iconSvg = `<svg class=\"toast-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><line x1=\"12\" y1=\"16\" x2=\"12\" y2=\"12\"></line><line x1=\"12\" y1=\"8\" x2=\"12.01\" y2=\"8\"></line></svg>`;\n    }\n\n    toast.innerHTML = `\n      ${iconSvg}\n      <div class=\"toast-content\">\n        <div class=\"toast-title\">${escapeHTML(title)}</div>\n        ${message ? `<div class=\"toast-message\">${escapeHTML(message)}</div>` : ''}\n      </div>\n      <button class=\"toast-close\" aria-label=\"Close notification\">&times;</button>\n    `;\n\n    const close = () => {\n      toast.classList.add('hiding');\n      setTimeout(() => {\n        if (toast.remove) toast.remove();\n      }, 250);\n    };\n\n    const closeBtn = toast.querySelector ? toast.querySelector('.toast-close') : null;\n    if (closeBtn && closeBtn.addEventListener) {\n      closeBtn.addEventListener('click', close);\n    }\n    if (this.container && this.container.appendChild) {\n      this.container.appendChild(toast);\n    }\n\n    if (duration > 0) {\n      setTimeout(close, duration);\n    }\n  }\n\n  success(title, message) {\n    this.show({ type: 'success', title, message });\n  }\n\n  error(title, message) {\n    this.show({ type: 'error', title, message });\n  }\n\n  warning(title, message) {\n    this.show({ type: 'warning', title, message });\n  }\n\n  info(title, message) {\n    this.show({ type: 'info', title, message });\n  }\n\n  achievement(title, message) {\n    this.show({ type: 'achievement', title, message, duration: 6000 });\n  }\n}\n\nexport const toast = new ToastManager();\n\n/* ==========================================================================\n   MODAL CONTROLLER\n   ========================================================================== */\nlet lastFocusedElement = null;\n\nexport function openModal(modalId) {\n  const modal = document.getElementById(modalId);\n  if (!modal) return;\n  \n  // Store the currently focused element before opening the modal\n  lastFocusedElement = document.activeElement;\n  \n  modal.classList.remove('closing');\n  modal.classList.add('active');\n  modal.setAttribute('aria-hidden', 'false');\n  document.body.style.overflow = 'hidden';\n\n  // Auto focus first interactive element\n  const focusable = modal.querySelectorAll(\n    'input:not([type=\"hidden\"]), select, textarea, button:not(.modal-close-btn)'\n  );\n  if (focusable.length > 0) {\n    setTimeout(() => focusable[0].focus(), 50);\n  }\n}\n\nexport function closeModal(modalId) {\n  const modal = document.getElementById(modalId);\n  if (!modal || !modal.classList.contains('active')) return;\n  \n  modal.setAttribute('aria-hidden', 'true');\n  document.body.style.overflow = '';\n\n  // Play the short closing animation, then hide. The timer is a fallback in\n  // case animationend never fires (e.g. the element is detached).\n  modal.classList.add('closing');\n  let done = false;\n  const finish = () => {\n    if (done) return;\n    done = true;\n    // Re-opened while closing? openModal() removed 'closing'; keep it open.\n    if (!modal.classList.contains('closing')) return;\n    modal.classList.remove('closing', 'active');\n    \n    // Restore focus to the previously stored element\n    if (lastFocusedElement) {\n      lastFocusedElement.focus();\n    }\n  };\n  modal.addEventListener('animationend', finish, { once: true });\n  setTimeout(finish, 250);\n}\n\n/**\n * Initializes generic modal close handlers (ESC key and backdrop click).\n */\nexport function setupModalDismissHandlers() {\n  document.addEventListener('keydown', e => {\nif (e.key === 'Tab') {\n  const dialog = e.target.closest('.modal-backdrop.active');\n  if (dialog) {\n    const controls = Array.from(dialog.querySelectorAll('button:not([disabled]), input:not([disabled]):not([type=\"hidden\"]), select:not([disabled]), textarea:not([disabled])'));\n    const currentIndex = controls.indexOf(e.target);\n    if (e.shiftKey && currentIndex === 0) {\n      e.preventDefault();\n      controls[controls.length - 1].focus();\n    } else if (!e.shiftKey && currentIndex === controls.length - 1) {\n      e.preventDefault();\n      controls[0].focus();\n    }\n  }\n}\n    if (e.key === 'Escape') {\n      const activeModal = document.querySelector('.modal-backdrop.active:not(.closing)');\n      if (activeModal) {\n        closeModal(activeModal.id);\n      }\n      closeCommandPalette();\n    }\n  });\n\n  document.addEventListener('click', e => {\n    if (e.target.classList.contains('modal-backdrop')) {\n      closeModal(e.target.id);\n    }\n    if (e.target.closest('.modal-close-btn') || e.target.closest('[data-modal-close]')) {\n      const modal = e.target.closest('.modal-backdrop');\n      if (modal) closeModal(modal.id);\n    }\n  });\n}\n\n/**\n * Reusable Confirmation Dialog\n */\nexport function showConfirmDialog({\n  title = 'Are you sure?',\n  message = 'Please confirm to continue.',\n  confirmText = 'Confirm',\n  confirmClass = 'btn-danger',\n  onConfirm = () => {}\n}) {\n  let modal = document.getElementById('confirm-action-modal');\n  if (!modal) {\n    modal = document.createElement('div');\n    modal.id = 'confirm-action-modal';\n    modal.className = 'modal-backdrop';\n    modal.setAttribute('role', 'dialog');\n    modal.setAttribute('aria-modal', 'true');\n    modal.setAttribute('aria-labelledby', 'confirm-title');\n    modal.innerHTML = `\n      <div class=\"modal-container modal-sm\">\n        <div class=\"modal-header\">\n          <div class=\"modal-title-wrap\">\n            <div class=\"modal-icon-badge\" style=\"border-color: var(--accent-text); color: var(--accent-text);\">\n              <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg>\n            </div>\n            <h3 class=\"modal-title\" id=\"confirm-title\">Are you sure?</h3>\n          </div>\n          <button type=\"button\" class=\"modal-close-btn\" aria-label=\"Close\">&times;</button>\n        </div>\n        <div class=\"modal-body\">\n          <p id=\"confirm-message\" style=\"font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5;\"></p>\n        </div>\n        <div class=\"modal-footer\">\n          <button type=\"button\" class=\"btn btn-secondary\" data-modal-close>Cancel</button>\n          <button type=\"button\" class=\"btn ${confirmClass}\" id=\"confirm-proceed-btn\">Proceed</button>\n        </div>\n      </div>\n    `;\n    document.body.appendChild(modal);\n  }\n\n  document.getElementById('confirm-title').textContent = title;\n  document.getElementById('confirm-message').textContent = message;\n\n  const proceedBtn = document.getElementById('confirm-proceed-btn');\n  proceedBtn.className = `btn ${confirmClass}`;\n  proceedBtn.textContent = confirmText;\n\n  // Clone button to remove previous listeners\n  const newProceedBtn = proceedBtn.cloneNode(true);\n  proceedBtn.parentNode.replaceChild(newProceedBtn, proceedBtn);\n\n  newProceedBtn.addEventListener('click', () => {\n    closeModal('confirm-action-modal');\n    onConfirm();\n  });\n\n  openModal('confirm-action-modal');\n}\n\n/* ==========================================================================\n   SEARCH (Ctrl+K, \"/\" or the search button)\n   ========================================================================== */\nexport function openCommandPalette() {\n  const modal = document.getElementById('command-palette-modal');\n  if (!modal) return;\n  modal.classList.remove('closing');\n  modal.classList.add('active');\n  modal.setAttribute('aria-hidden', 'false');\n  document.body.style.overflow = 'hidden';\n\n  const input = document.getElementById('palette-search-input');\n  if (input) {\n    input.value = '';\n    setTimeout(() => input.focus(), 50);\n    renderPaletteResults('');\n  }\n}\n\nfunction closeCommandPalette() {\n  closeModal('command-palette-modal');\n}\n\nexport function renderPaletteResults(query) {\n  const container = document.getElementById('palette-results-list');\n  if (!container) return;\n\n  const q = query.trim().toLowerCase();\n  const data = storage.getUniverse();\n  const results = [];\n\n  // Skills\n  (data.skills || []).forEach(s => {\n    const nameMatch = s.name && s.name.toLowerCase().includes(q);\n    const catMatch = s.category && s.category.toLowerCase().includes(q);\n    const descMatch = s.description && s.description.toLowerCase().includes(q);\n    if (!q || nameMatch || catMatch || descMatch) {\n      results.push({\n        type: 'Skill',\n        icon: 'planet',\n        title: s.name,\n        subtitle: `${s.category || 'Other'} · ${statusLabel(s.status)} · ${Number(s.progress) || 0}%`,\n        action: () => {\n          window.location.hash = '#skills';\n          closeCommandPalette();\n        }\n      });\n    }\n  });\n\n  // Projects\n  (data.projects || []).forEach(p => {\n    const nameMatch = p.name && p.name.toLowerCase().includes(q);\n    const descMatch = p.description && p.description.toLowerCase().includes(q);\n    const techMatch = p.technologies && p.technologies.some(t => t && t.toLowerCase().includes(q));\n    if (!q || nameMatch || descMatch || techMatch) {\n      results.push({\n        type: 'Project',\n        icon: 'folder',\n        title: p.name,\n        subtitle: [projectStatusLabel(p.status), ...(p.technologies || []).slice(0, 3)].join(' · '),\n        action: () => {\n          window.location.hash = '#projects';\n          closeCommandPalette();\n        }\n      });\n    }\n  });\n\n  // Study sessions\n  (data.activities || []).forEach(a => {\n    const titleMatch = a.title && a.title.toLowerCase().includes(q);\n    const skillMatch = a.skill && a.skill.toLowerCase().includes(q);\n    const notesMatch = a.notes && a.notes.toLowerCase().includes(q);\n    if (!q || titleMatch || skillMatch || notesMatch) {\n      results.push({\n        type: 'Study session',\n        icon: 'clock',\n        title: a.title,\n        subtitle: `${skillLabel(a.skill)} · ${formatDuration(a.duration)} · ${formatDate(a.date)}`,\n        action: () => {\n          window.location.hash = '#progress';\n          closeCommandPalette();\n        }\n      });\n    }\n  });\n\n  // Goals\n  (data.goals || []).forEach(g => {\n    const titleMatch = g.title && g.title.toLowerCase().includes(q);\n    const catMatch = g.category && g.category.toLowerCase().includes(q);\n    if (!q || titleMatch || catMatch) {\n      results.push({\n        type: 'Goal',\n        icon: 'flag',\n        title: g.title,\n        subtitle: `${g.priority || 'Medium'} priority · ${g.deadline ? `due ${formatDate(g.deadline)}` : 'no due date'}`,\n        action: () => {\n          window.location.hash = '#goals';\n          closeCommandPalette();\n        }\n      });\n    }\n  });\n\n  if (results.length === 0) {\n    container.innerHTML = `\n      <div style=\"padding: 24px; text-align: center; color: var(--text-muted); font-size: var(--text-sm);\">\n        Nothing found for \"${escapeHTML(query)}\".\n      </div>\n    `;\n    return;\n  }\n\n  container.innerHTML = results\n    .slice(0, 10)\n    .map(\n      (r, i) => `\n    <button type=\"button\" class=\"palette-result-item\" data-index=\"${i}\" style=\"width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer; transition: background 0.15s; margin-bottom: 2px;\">\n      <span style=\"display: flex; align-items: center; gap: 12px; overflow: hidden;\">\n        <span style=\"color: var(--text-muted); display: flex;\">${icon(r.icon)}</span>\n        <span style=\"display: flex; flex-direction: column; overflow: hidden;\">\n          <span style=\"font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap; overflow: hidden;\">${escapeHTML(r.title)}</span>\n          <span style=\"font-size: var(--text-xs); color: var(--text-muted);\">${escapeHTML(r.subtitle)}</span>\n        </span>\n      </span>\n      <span class=\"badge badge-muted\" style=\"flex-shrink: 0;\">${escapeHTML(r.type)}</span>\n    </button>\n  `\n    )\n    .join('');\n\n  container.querySelectorAll('.palette-result-item').forEach((item, idx) => {\n    const highlight = () => {\n      container\n        .querySelectorAll('.palette-result-item')\n        .forEach(el => (el.style.background = 'transparent'));\n      item.style.background = 'var(--bg-card-elevated)';\n    };\n    item.addEventListener('mouseenter', highlight);\n    item.addEventListener('focus', highlight);\n    item.addEventListener('click', () => {\n      results[idx].action();\n    });\n  });\n}\n"
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "independent-escape",
+      "observation": "Shift+Tab leaves the open Add a skill dialog and reaches a background button. Escape closes the dialog and leaves keyboard focus on the document body."
+    },
+    {
+      "id": "independent-open",
+      "observation": "Native Tab reaches the opener. Enter opens the dialog and moves focus to the name input."
+    },
+    {
+      "id": "pinned-call-site",
+      "observation": "In the pinned assets/js/skills.js, the original call is openModal('skill-modal'). Its sole argument identifies the modal. The native Enter evidence shows the actual opener had focus before it opened."
+    },
+    {
+      "id": "focus-structure",
+      "observation": "Native Enter opened the original div[role=dialog] with classes modal-backdrop and active. Chromium observed ten visible enabled controls in DOM order: close button, name, category, proficiency, status, target date, progress, description, cancel, submit. The hidden input is not a keyboard stop."
+    },
+    {
+      "id": "focus-edge-sequence",
+      "observation": "Chromium Shift+Tab moved from the name input to the dialog close button, then to the external home-load-sample button. In the native forward sequence, Tab returned to the close button, then name, category, proficiency, status and target date."
+    },
+    {
+      "id": "candidate-keyboard-diagnostic",
+      "observation": "An exact prior runtime patch tried wrapping only when e.target was already outside, then compared that target to internal first or last controls. The real original trace shows the problematic key starts while focus is inside the visible dialog."
+    },
+    {
+      "id": "candidate-close-diagnostic",
+      "observation": "The previous model used window.opener. MDN defines it as a different Window. It is unrelated to the originally focused DOM trigger. The original close path and animation must be kept."
+    },
+    {
+      "id": "browser-structure",
+      "observation": "Observed semantic elements {\"buttons\":68,\"links\":12,\"fields\":55,\"dialogs\":7}"
+    },
+    {
+      "id": "browser-focus",
+      "observation": "Tab → a, Tab → a, Tab → a"
+    }
+  ],
+  "receipt": {
+    "phase": "VERIFIED",
+    "sourceRevision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+    "contractHash": "3ed94b139b33a3e63c3739a2a62ee7a37621a34da977896a1bd1ffd2e3ca5847",
+    "models": [
+      {
+        "model": "qwen3.5:9b",
+        "inputTokens": 550,
+        "outputTokens": 27,
+        "durationMs": 1813
+      },
+      {
+        "model": "qwen3.5:9b",
+        "inputTokens": 546,
+        "outputTokens": 152,
+        "durationMs": 6470
+      },
+      {
+        "model": "qwen3.5:9b",
+        "inputTokens": 822,
+        "outputTokens": 127,
+        "durationMs": 5363
+      },
+      {
+        "model": "qwen3.5:9b",
+        "inputTokens": 194,
+        "outputTokens": 15,
+        "durationMs": 906
+      },
+      {
+        "model": "qwen3.5:9b",
+        "inputTokens": 1361,
+        "outputTokens": 285,
+        "durationMs": 11897
+      },
+      {
+        "model": "qwen3.5:9b",
+        "inputTokens": 792,
+        "outputTokens": 153,
+        "durationMs": 6327
+      },
+      {
+        "model": "qwen3.5:9b",
+        "inputTokens": 964,
+        "outputTokens": 344,
+        "durationMs": 9029
+      },
+      {
+        "model": "qwen3.5:9b",
+        "inputTokens": 975,
+        "outputTokens": 344,
+        "durationMs": 9376
+      },
+      {
+        "model": "qwen3.5:9b",
+        "inputTokens": 1238,
+        "outputTokens": 180,
+        "durationMs": 9797
+      }
+    ],
+    "approvals": [
+      {
+        "subject": "scope",
+        "approvedHash": "22398933a09cb28525d8c074786a6e5ed336fe771472833bb334e5bdcd6c0970",
+        "revision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+        "displayedHash": "22398933a09cb28525d8c074786a6e5ed336fe771472833bb334e5bdcd6c0970",
+        "at": "2026-12-04T19:40:07.253Z"
+      },
+      {
+        "subject": "contract",
+        "approvedHash": "3ed94b139b33a3e63c3739a2a62ee7a37621a34da977896a1bd1ffd2e3ca5847",
+        "revision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+        "displayedHash": "d374a1456e49fb6286a297d40231739e3aafb8d1f9821eb0f55852b9b5bc1554",
+        "at": "2026-12-04T19:40:23.471Z"
+      },
+      {
+        "subject": "patch",
+        "approvedHash": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06",
+        "revision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+        "displayedHash": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06",
+        "at": "2026-12-04T19:42:55.189Z"
+      }
+    ],
+    "events": [
+      {
+        "role": "Operator",
+        "kind": "APPROVAL",
+        "seq": 1,
+        "timestamp": "2026-12-04T19:40:07.254Z",
+        "detail": {
+          "subject": "scope",
+          "displayedHash": "22398933a09cb28525d8c074786a6e5ed336fe771472833bb334e5bdcd6c0970",
+          "approvedHash": "22398933a09cb28525d8c074786a6e5ed336fe771472833bb334e5bdcd6c0970"
+        }
+      },
+      {
+        "role": "Supervisor",
+        "kind": "INVESTIGATING",
+        "seq": 2,
+        "timestamp": "2026-12-04T19:40:07.641Z",
+        "detail": {}
+      },
+      {
+        "role": "Explorer",
+        "kind": "BROWSER_OBSERVATION",
+        "seq": 3,
+        "timestamp": "2026-12-04T19:40:08.196Z",
+        "detail": {
+          "id": "browser-structure",
+          "observation": "Observed semantic elements {\"buttons\":68,\"links\":12,\"fields\":55,\"dialogs\":7}"
+        }
+      },
+      {
+        "role": "Explorer",
+        "kind": "MODEL_REQUEST",
+        "seq": 4,
+        "timestamp": "2026-12-04T19:40:08.197Z",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 2142,
+          "outputLimit": 220
+        }
+      },
+      {
+        "role": "Explorer",
+        "kind": "MODEL_RESPONSE",
+        "seq": 5,
+        "timestamp": "2026-12-04T19:40:10.011Z",
+        "detail": {
+          "model": "qwen3.5:9b",
+          "inputTokens": 550,
+          "outputTokens": 27,
+          "durationMs": 1813,
+          "valid": true,
+          "stopReason": "stop"
+        }
+      },
+      {
+        "role": "Explorer",
+        "kind": "TOOL_REQUEST",
+        "seq": 6,
+        "timestamp": "2026-12-04T19:40:10.011Z",
+        "detail": {
+          "tool": "press_navigation",
+          "key": "Tab",
+          "steps": 3
+        }
+      },
+      {
+        "role": "Explorer",
+        "kind": "TOOL_RESULT",
+        "seq": 7,
+        "timestamp": "2026-12-04T19:40:10.049Z",
+        "detail": {
+          "tool": "press_navigation",
+          "durationMs": 38,
+          "observationHash": "7a83645e41c3184a20809b26a1c4dfd3efc2574ce12d3c0bf3bf9ee725a69ac0"
+        }
+      },
+      {
+        "role": "Explorer",
+        "kind": "BROWSER_OBSERVATION",
+        "seq": 8,
+        "timestamp": "2026-12-04T19:40:10.050Z",
+        "detail": {
+          "id": "browser-focus",
+          "observation": "Tab → a, Tab → a, Tab → a"
+        }
+      },
+      {
+        "role": "Investigator",
+        "kind": "MODEL_REQUEST",
+        "seq": 9,
+        "timestamp": "2026-12-04T19:40:10.072Z",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 2213,
+          "outputLimit": 330
+        }
+      },
+      {
+        "role": "Investigator",
+        "kind": "MODEL_RESPONSE",
+        "seq": 10,
+        "timestamp": "2026-12-04T19:40:16.543Z",
+        "detail": {
+          "model": "qwen3.5:9b",
+          "inputTokens": 546,
+          "outputTokens": 152,
+          "durationMs": 6470,
+          "valid": true,
+          "stopReason": "stop"
+        }
+      },
+      {
+        "role": "Investigator",
+        "kind": "FINDING",
+        "seq": 11,
+        "timestamp": "2026-12-04T19:40:16.543Z",
+        "detail": {
+          "hypothesis": "The keyboard cycle anomaly is caused by the modal's focus trap logic failing to correctly identify the initial focus origin when the dialog opens via a native Enter key press on an external trigger, resulting in an incomplete or misaligned forward/reverse traversal sequence that exposes internal controls prematurely.",
+          "evidenceId": "focus-structure",
+          "limitation": "The hypothesis relies on the assumption that the 'native Enter' event observed in evidence 'independent-open' corresponds to the same execution path as the problematic cycle, but without access to the specific runtime state or DOM snapshot at the exact moment of the anomaly, it is impossible to confirm if the focus origin was correctly captured during the opening event.",
+          "evidenceIds": [
+            "focus-structure"
+          ]
+        }
+      },
+      {
+        "role": "Contract",
+        "kind": "MODEL_REQUEST",
+        "seq": 12,
+        "timestamp": "2026-12-04T19:40:16.545Z",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 3439,
+          "outputLimit": 460
+        }
+      },
+      {
+        "role": "Contract",
+        "kind": "MODEL_RESPONSE",
+        "seq": 13,
+        "timestamp": "2026-12-04T19:40:21.910Z",
+        "detail": {
+          "model": "qwen3.5:9b",
+          "inputTokens": 822,
+          "outputTokens": 127,
+          "durationMs": 5363,
+          "valid": true,
+          "stopReason": "stop"
+        }
+      },
+      {
+        "role": "Supervisor",
+        "kind": "CONTRACT_DRAFT",
+        "seq": 14,
+        "timestamp": "2026-12-04T19:40:21.912Z",
+        "detail": {
+          "hash": "2ed8948446819637add298f0c8ddb02330bd81140c722a33ed89197234ba3ad7"
+        }
+      },
+      {
+        "role": "Operator",
+        "kind": "CONTRACT_DRAFT_REVIEWED",
+        "seq": 15,
+        "timestamp": "2026-12-04T19:40:22.701Z",
+        "detail": {
+          "previousHash": "2ed8948446819637add298f0c8ddb02330bd81140c722a33ed89197234ba3ad7",
+          "revisedHash": "d374a1456e49fb6286a297d40231739e3aafb8d1f9821eb0f55852b9b5bc1554"
+        }
+      },
+      {
+        "role": "Operator",
+        "kind": "APPROVAL",
+        "seq": 16,
+        "timestamp": "2026-12-04T19:40:23.471Z",
+        "detail": {
+          "subject": "contract",
+          "displayedHash": "d374a1456e49fb6286a297d40231739e3aafb8d1f9821eb0f55852b9b5bc1554",
+          "approvedHash": "3ed94b139b33a3e63c3739a2a62ee7a37621a34da977896a1bd1ffd2e3ca5847"
+        }
+      },
+      {
+        "role": "Supervisor",
+        "kind": "BASELINE_RUNNING",
+        "seq": 17,
+        "timestamp": "2026-12-04T19:40:23.471Z",
+        "detail": {}
+      },
+      {
+        "role": "Verifier",
+        "kind": "BROWSER_TEST",
+        "seq": 18,
+        "timestamp": "2026-12-04T19:40:24.198Z",
+        "detail": {
+          "revision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+          "status": "FAIL",
+          "contractHash": "3ed94b139b33a3e63c3739a2a62ee7a37621a34da977896a1bd1ffd2e3ca5847",
+          "durationMs": 710
+        }
+      },
+      {
+        "role": "Supervisor",
+        "kind": "BASELINE_FAILED",
+        "seq": 19,
+        "timestamp": "2026-12-04T19:40:24.199Z",
+        "detail": {
+          "baselineStatus": "FAIL"
+        }
+      },
+      {
+        "role": "Supervisor",
+        "kind": "REPAIR_RUNNING",
+        "seq": 20,
+        "timestamp": "2026-12-04T19:40:24.580Z",
+        "detail": {
+          "attempt": 1
+        }
+      },
+      {
+        "role": "Repair",
+        "kind": "MODEL_REQUEST",
+        "seq": 21,
+        "timestamp": "2026-12-04T19:40:24.582Z",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 448,
+          "outputLimit": 170
+        }
+      },
+      {
+        "role": "Repair",
+        "kind": "MODEL_RESPONSE",
+        "seq": 22,
+        "timestamp": "2026-12-04T19:40:25.489Z",
+        "detail": {
+          "model": "qwen3.5:9b",
+          "inputTokens": 194,
+          "outputTokens": 15,
+          "durationMs": 906,
+          "valid": true,
+          "stopReason": "stop"
+        }
+      },
+      {
+        "role": "Repair",
+        "kind": "TOOL_REQUEST",
+        "seq": 23,
+        "timestamp": "2026-12-04T19:40:25.489Z",
+        "detail": {
+          "tool": "read_source",
+          "path": "assets/js/components.js",
+          "startLine": 114,
+          "endLine": 182
+        }
+      },
+      {
+        "role": "Repair",
+        "kind": "TOOL_RESULT",
+        "seq": 24,
+        "timestamp": "2026-12-04T19:40:25.490Z",
+        "detail": {
+          "tool": "read_source",
+          "durationMs": 1,
+          "observationHash": "274afe2322716931bd6a846b21fda8dd4dca4a94272610f0ab3453adbad699ca"
+        }
+      },
+      {
+        "role": "Planner",
+        "kind": "MODEL_REQUEST",
+        "seq": 25,
+        "timestamp": "2026-12-04T19:40:25.491Z",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 5310,
+          "outputLimit": 750
+        }
+      },
+      {
+        "role": "Planner",
+        "kind": "MODEL_RESPONSE",
+        "seq": 26,
+        "timestamp": "2026-12-04T19:40:37.390Z",
+        "detail": {
+          "model": "qwen3.5:9b",
+          "inputTokens": 1361,
+          "outputTokens": 285,
+          "durationMs": 11897,
+          "valid": true,
+          "stopReason": "stop"
+        }
+      },
+      {
+        "role": "Planner",
+        "kind": "REPAIR_PLAN",
+        "seq": 27,
+        "timestamp": "2026-12-04T19:40:37.391Z",
+        "detail": {
+          "cause": "The current implementation lacks keyboard trap logic. Focus escapes the dialog on Shift+Tab (reaching external controls) and Escape closes without restoring focus to the opener element that triggered the open.",
+          "evidenceId": "independent-escape",
+          "preservation": "Existing declarations, argument lists, callers, unrelated behavior, and animation logic are immutable. Modal keyboard containment must still let users reach different controls with native Tab and Shift+Tab once closed.",
+          "coordination": {
+            "storage": "private module state",
+            "writer": "openModal",
+            "reader": "setupModalDismissHandlers (keydown)",
+            "sharedName": "lastFocusedElementBeforeOpen",
+            "dataSource": "document.activeElement at open time"
+          },
+          "changes": {
+            "openModal": "Store the currently focused element in a private variable before focusing the first input. Return this value for restoration.",
+            "closeModal": "Accept an optional 'restoreFocus' argument (default false). If true, restore focus to the stored opener element after closing animation completes.",
+            "setupModalDismissHandlers": "In the Escape keydown handler, capture the current focused element before calling closeModal. Pass this element as the 'restoreFocus' argument to closeModal."
+          }
+        }
+      },
+      {
+        "role": "Keyboard Navigation",
+        "kind": "MODEL_REQUEST",
+        "seq": 28,
+        "timestamp": "2026-12-04T19:40:37.477Z",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 2682,
+          "outputLimit": 1300,
+          "outputFormat": "source-fragment"
+        }
+      },
+      {
+        "role": "Keyboard Navigation",
+        "kind": "MODEL_RESPONSE",
+        "seq": 29,
+        "timestamp": "2026-12-04T19:40:43.809Z",
+        "detail": {
+          "model": "qwen3.5:9b",
+          "inputTokens": 792,
+          "outputTokens": 153,
+          "durationMs": 6327,
+          "valid": true,
+          "stopReason": "stop"
+        }
+      },
+      {
+        "role": "Static Validator",
+        "kind": "SOURCE_VALIDATED",
+        "seq": 30,
+        "timestamp": "2026-12-04T19:40:43.963Z",
+        "detail": {
+          "stage": "Keyboard Navigation",
+          "symbols": [
+            "setupModalDismissHandlers"
+          ],
+          "privateState": false,
+          "replacementHash": "7e81c5ca446a868c655d5f9f18c51a0db4e5ad39bd251f5fc7b1427c12a6bc7b",
+          "stageEdits": [
+            {
+              "symbol": "setupModalDismissHandlers",
+              "source": "export function setupModalDismissHandlers() {\n  document.addEventListener('keydown', e => {\nif (e.key === 'Tab') {\n  const dialog = e.target.closest('.modal-backdrop.active');\n  if (dialog) {\n    const controls = Array.from(dialog.querySelectorAll('button:not([disabled]), input:not([disabled]):not([type=\"hidden\"]), select:not([disabled]), textarea:not([disabled])'));\n    const currentIndex = controls.indexOf(e.target);\n    if (e.shiftKey && currentIndex === 0) {\n      e.preventDefault();\n      controls[controls.length - 1].focus();\n    } else if (!e.shiftKey && currentIndex === controls.length - 1) {\n      e.preventDefault();\n      controls[0].focus();\n    }\n  }\n}\n    if (e.key === 'Escape') {\n      const activeModal = document.querySelector('.modal-backdrop.active:not(.closing)');\n      if (activeModal) {\n        closeModal(activeModal.id);\n      }\n      closeCommandPalette();\n    }\n  });\n\n  document.addEventListener('click', e => {\n    if (e.target.classList.contains('modal-backdrop')) {\n      closeModal(e.target.id);\n    }\n    if (e.target.closest('.modal-close-btn') || e.target.closest('[data-modal-close]')) {\n      const modal = e.target.closest('.modal-backdrop');\n      if (modal) closeModal(modal.id);\n    }\n  });\n}"
+            }
+          ]
+        }
+      },
+      {
+        "role": "Focus Lifecycle",
+        "kind": "MODEL_REQUEST",
+        "seq": 31,
+        "timestamp": "2026-12-04T19:40:43.965Z",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 3331,
+          "outputLimit": 1650,
+          "outputFormat": "source-fragment"
+        }
+      },
+      {
+        "role": "Focus Lifecycle",
+        "kind": "MODEL_RESPONSE",
+        "seq": 32,
+        "timestamp": "2026-12-04T19:40:52.995Z",
+        "detail": {
+          "model": "qwen3.5:9b",
+          "inputTokens": 964,
+          "outputTokens": 344,
+          "durationMs": 9029,
+          "valid": true,
+          "stopReason": "stop"
+        }
+      },
+      {
+        "role": "Static Validator",
+        "kind": "SOURCE_VALIDATION_FAILED",
+        "seq": 33,
+        "timestamp": "2026-12-04T19:40:53.000Z",
+        "detail": {
+          "stage": "Focus Lifecycle",
+          "reason": "The specialist made no source changes."
+        }
+      },
+      {
+        "role": "Focus Lifecycle",
+        "kind": "MODEL_REQUEST",
+        "seq": 34,
+        "timestamp": "2026-12-04T19:40:53.002Z",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 3389,
+          "outputLimit": 1650,
+          "outputFormat": "source-fragment",
+          "samplingVariation": true
+        }
+      },
+      {
+        "role": "Focus Lifecycle",
+        "kind": "MODEL_RESPONSE",
+        "seq": 35,
+        "timestamp": "2026-12-04T19:41:02.379Z",
+        "detail": {
+          "model": "qwen3.5:9b",
+          "inputTokens": 975,
+          "outputTokens": 344,
+          "durationMs": 9376,
+          "valid": true,
+          "stopReason": "stop"
+        }
+      },
+      {
+        "role": "Static Validator",
+        "kind": "SOURCE_VALIDATION_FAILED",
+        "seq": 36,
+        "timestamp": "2026-12-04T19:41:02.382Z",
+        "detail": {
+          "stage": "Focus Lifecycle",
+          "reason": "The specialist made no source changes."
+        }
+      },
+      {
+        "role": "Supervisor",
+        "kind": "REPAIR_FAILED",
+        "seq": 37,
+        "timestamp": "2026-12-04T19:41:02.386Z",
+        "detail": {
+          "reason": "Focus Lifecycle could not produce a valid edit: The specialist made no source changes."
+        }
+      },
+      {
+        "role": "Supervisor",
+        "kind": "REPAIR_RUNNING",
+        "seq": 38,
+        "timestamp": "2026-12-04T19:42:33.635Z",
+        "detail": {
+          "attempt": 2
+        }
+      },
+      {
+        "role": "Static Validator",
+        "kind": "COMPOSED_RUNTIME_EDITS",
+        "seq": 39,
+        "timestamp": "2026-12-04T19:42:33.636Z",
+        "detail": {
+          "keyboardMission": "fa71f896-0629-44a8-94b7-3c43ede1835f",
+          "keyboardStage": 30,
+          "keyboardModel": "qwen3.5:9b",
+          "previousMission": "e82252ea-0d2c-423d-95c7-e355f5b7c495",
+          "previousPatchHash": "c7940f57060c81e3e0299f10a1ed32b69849c6502129c1e6300a01ffeb47ef78",
+          "previousModels": [
+            "qwen3.5:9b"
+          ],
+          "previousChecks": [
+            {
+              "kind": "modalContainsFocus",
+              "status": "FAIL"
+            },
+            {
+              "kind": "focusRestoredOnClose",
+              "status": "PASS"
+            },
+            {
+              "kind": "reachableByTab",
+              "status": "PASS"
+            }
+          ],
+          "combinedHash": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06"
+        }
+      },
+      {
+        "role": "Repair",
+        "kind": "PATCH_PROPOSED",
+        "seq": 40,
+        "timestamp": "2026-12-04T19:42:33.637Z",
+        "detail": {
+          "hash": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06",
+          "rationale": "Combine the validated runtime keyboard edit with the separately browser-tested runtime opener edit.",
+          "evidenceIds": [
+            "focus-structure"
+          ]
+        }
+      },
+      {
+        "role": "Critic",
+        "kind": "MODEL_REQUEST",
+        "seq": 41,
+        "timestamp": "2026-12-04T19:42:33.640Z",
+        "detail": {
+          "provider": "ollama",
+          "inputBytes": 4833,
+          "outputLimit": 440
+        }
+      },
+      {
+        "role": "Critic",
+        "kind": "MODEL_RESPONSE",
+        "seq": 42,
+        "timestamp": "2026-12-04T19:42:43.439Z",
+        "detail": {
+          "model": "qwen3.5:9b",
+          "inputTokens": 1238,
+          "outputTokens": 180,
+          "durationMs": 9797,
+          "valid": true,
+          "stopReason": "stop"
+        }
+      },
+      {
+        "role": "Critic",
+        "kind": "PATCH_REVIEW",
+        "seq": 43,
+        "timestamp": "2026-12-04T19:42:43.440Z",
+        "detail": {
+          "verdict": "ready",
+          "concerns": [
+            "The proposed patch introduces `lastFocusedElement` tracking and restoration logic in `openModal` and `closeModal`. While this addresses the requirement to restore focus to the opener, it relies on `document.activeElement` at the moment of opening. If the user has already tabbed away from the opener before the modal opens (e.g., clicking a link or button that triggers navigation), `lastFocusedElement` may not be the intended 'actual opener' but rather the last focused element in the document. The",
+            "The keyboard trap logic in `setupModalDismissHandlers` correctly identifies the `.modal-backdrop.active` container and cycles focus among interactive elements within it. However, the selector `button:not([disabled]), input:not([disabled]):not([type="
+          ]
+        }
+      },
+      {
+        "role": "Supervisor",
+        "kind": "PATCH_REVIEW",
+        "seq": 44,
+        "timestamp": "2026-12-04T19:42:43.440Z",
+        "detail": {
+          "patchHash": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06"
+        }
+      },
+      {
+        "role": "Operator",
+        "kind": "APPROVAL",
+        "seq": 45,
+        "timestamp": "2026-12-04T19:42:55.189Z",
+        "detail": {
+          "subject": "patch",
+          "displayedHash": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06",
+          "approvedHash": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06"
+        }
+      },
+      {
+        "role": "Supervisor",
+        "kind": "PATCH_APPLYING",
+        "seq": 46,
+        "timestamp": "2026-12-04T19:42:55.190Z",
+        "detail": {
+          "patchHash": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06"
+        }
+      },
+      {
+        "role": "Supervisor",
+        "kind": "VERIFYING",
+        "seq": 47,
+        "timestamp": "2026-12-04T19:42:55.312Z",
+        "detail": {
+          "patchHash": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06"
+        }
+      },
+      {
+        "role": "Verifier",
+        "kind": "BROWSER_TEST",
+        "seq": 48,
+        "timestamp": "2026-12-04T19:42:56.341Z",
+        "detail": {
+          "revision": "patch-010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06",
+          "status": "PASS",
+          "contractHash": "3ed94b139b33a3e63c3739a2a62ee7a37621a34da977896a1bd1ffd2e3ca5847",
+          "durationMs": 1008
+        }
+      },
+      {
+        "role": "Supervisor",
+        "kind": "VERIFIED",
+        "seq": 49,
+        "timestamp": "2026-12-04T19:42:56.342Z",
+        "detail": {
+          "status": "PASS",
+          "patchHash": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06"
+        }
+      }
+    ],
+    "baseline": {
+      "schemaVersion": 1,
+      "provenance": "local-runner",
+      "contractHash": "3ed94b139b33a3e63c3739a2a62ee7a37621a34da977896a1bd1ffd2e3ca5847",
+      "appRevision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+      "status": "FAIL",
+      "assertions": [
+        {
+          "kind": "modalContainsFocus",
+          "status": "FAIL",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "button",
+              "match": false
+            }
+          ],
+          "reason": "Keyboard focus left the still-open dialog."
+        },
+        {
+          "kind": "focusRestoredOnClose",
+          "status": "FAIL",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Escape",
+              "tag": "body",
+              "match": false
+            }
+          ],
+          "reason": "Escape closed the dialog without restoring focus to the opener."
+        },
+        {
+          "kind": "reachableByTab",
+          "status": "PASS",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            }
+          ],
+          "reason": "The target received focus through native keyboard navigation."
+        }
+      ],
+      "contractId": "mission-fa71f896-0629-44a8-94b7-3c43ede1835f",
+      "runnerVersion": "journey-1.0.0",
+      "browserVersion": "159.0.8154.6",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "timestamp": "2026-12-04T19:40:23.477Z",
+      "durationMs": 710,
+      "targetScope": "/",
+      "detail": "At least one independently executed requirement failed."
+    },
+    "latest": {
+      "schemaVersion": 1,
+      "provenance": "local-runner",
+      "contractHash": "3ed94b139b33a3e63c3739a2a62ee7a37621a34da977896a1bd1ffd2e3ca5847",
+      "appRevision": "patch-010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06",
+      "status": "PASS",
+      "assertions": [
+        {
+          "kind": "modalContainsFocus",
+          "status": "PASS",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "textarea",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "select",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "select",
+              "match": true
+            },
+            {
+              "key": "Shift+Tab",
+              "tag": "select",
+              "match": true
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": true
+            },
+            {
+              "key": "Tab",
+              "tag": "select",
+              "match": true
+            },
+            {
+              "key": "Tab",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Tab",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Tab",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Tab",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Tab",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Tab",
+              "tag": "textarea",
+              "match": true
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Tab",
+              "tag": "input",
+              "match": true
+            }
+          ],
+          "reason": "Focus moved between controls within the dialog in both directions and Escape exited."
+        },
+        {
+          "kind": "focusRestoredOnClose",
+          "status": "PASS",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            },
+            {
+              "key": "Enter",
+              "tag": "input",
+              "match": true
+            },
+            {
+              "key": "Escape",
+              "tag": "button",
+              "match": true
+            }
+          ],
+          "reason": "Closing returned focus to the actual opener."
+        },
+        {
+          "kind": "reachableByTab",
+          "status": "PASS",
+          "steps": [
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "a",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": false
+            },
+            {
+              "key": "Tab",
+              "tag": "button",
+              "match": true
+            }
+          ],
+          "reason": "The target received focus through native keyboard navigation."
+        }
+      ],
+      "contractId": "mission-fa71f896-0629-44a8-94b7-3c43ede1835f",
+      "runnerVersion": "journey-1.0.0",
+      "browserVersion": "159.0.8154.6",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "timestamp": "2026-12-04T19:42:55.317Z",
+      "durationMs": 1008,
+      "targetScope": "/",
+      "detail": "Every reviewed requirement passed in this browser run."
+    },
+    "limitations": [
+      "Recorded local run. Approval identity is operator-supplied. Scope is limited to the reviewed static application."
+    ],
+    "schemaVersion": 1,
+    "missionId": "fa71f896-0629-44a8-94b7-3c43ede1835f",
+    "scopeHash": "22398933a09cb28525d8c074786a6e5ed336fe771472833bb334e5bdcd6c0970",
+    "provider": "ollama",
+    "budget": {
+      "modelCalls": 9,
+      "toolCalls": 2,
+      "attempts": 2,
+      "inputTokens": 7442,
+      "outputTokens": 1627,
+      "activeMs": 62769
+    },
+    "limits": {
+      "modelCalls": 12,
+      "toolCalls": 18,
+      "attempts": 2,
+      "activeMs": 420000,
+      "inputTokens": 24000,
+      "outputTokens": 7000
+    },
+    "critic": {
+      "verdict": "ready",
+      "concerns": [
+        "The proposed patch introduces `lastFocusedElement` tracking and restoration logic in `openModal` and `closeModal`. While this addresses the requirement to restore focus to the opener, it relies on `document.activeElement` at the moment of opening. If the user has already tabbed away from the opener before the modal opens (e.g., clicking a link or button that triggers navigation), `lastFocusedElement` may not be the intended 'actual opener' but rather the last focused element in the document. The",
+        "The keyboard trap logic in `setupModalDismissHandlers` correctly identifies the `.modal-backdrop.active` container and cycles focus among interactive elements within it. However, the selector `button:not([disabled]), input:not([disabled]):not([type="
+      ]
+    },
+    "attemptResults": [
+      {
+        "patchHash": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06",
+        "receipt": {
+          "schemaVersion": 1,
+          "provenance": "local-runner",
+          "contractHash": "3ed94b139b33a3e63c3739a2a62ee7a37621a34da977896a1bd1ffd2e3ca5847",
+          "contractId": "mission-fa71f896-0629-44a8-94b7-3c43ede1835f",
+          "runnerVersion": "journey-1.0.0",
+          "appRevision": "patch-010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06",
+          "browserVersion": "159.0.8154.6",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "timestamp": "2026-12-04T19:42:55.317Z",
+          "durationMs": 1008,
+          "targetScope": "/",
+          "status": "PASS",
+          "detail": "Every reviewed requirement passed in this browser run.",
+          "assertions": [
+            {
+              "kind": "modalContainsFocus",
+              "status": "PASS",
+              "reason": "Focus moved between controls within the dialog in both directions and Escape exited.",
+              "steps": [
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": true
+                },
+                {
+                  "key": "Enter",
+                  "tag": "input",
+                  "match": true
+                },
+                {
+                  "key": "Shift+Tab",
+                  "tag": "button",
+                  "match": true
+                },
+                {
+                  "key": "Shift+Tab",
+                  "tag": "button",
+                  "match": true
+                },
+                {
+                  "key": "Shift+Tab",
+                  "tag": "button",
+                  "match": true
+                },
+                {
+                  "key": "Shift+Tab",
+                  "tag": "textarea",
+                  "match": true
+                },
+                {
+                  "key": "Shift+Tab",
+                  "tag": "input",
+                  "match": true
+                },
+                {
+                  "key": "Shift+Tab",
+                  "tag": "input",
+                  "match": true
+                },
+                {
+                  "key": "Shift+Tab",
+                  "tag": "input",
+                  "match": true
+                },
+                {
+                  "key": "Shift+Tab",
+                  "tag": "input",
+                  "match": true
+                },
+                {
+                  "key": "Shift+Tab",
+                  "tag": "input",
+                  "match": true
+                },
+                {
+                  "key": "Shift+Tab",
+                  "tag": "select",
+                  "match": true
+                },
+                {
+                  "key": "Shift+Tab",
+                  "tag": "select",
+                  "match": true
+                },
+                {
+                  "key": "Shift+Tab",
+                  "tag": "select",
+                  "match": true
+                },
+                {
+                  "key": "Tab",
+                  "tag": "select",
+                  "match": true
+                },
+                {
+                  "key": "Tab",
+                  "tag": "select",
+                  "match": true
+                },
+                {
+                  "key": "Tab",
+                  "tag": "input",
+                  "match": true
+                },
+                {
+                  "key": "Tab",
+                  "tag": "input",
+                  "match": true
+                },
+                {
+                  "key": "Tab",
+                  "tag": "input",
+                  "match": true
+                },
+                {
+                  "key": "Tab",
+                  "tag": "input",
+                  "match": true
+                },
+                {
+                  "key": "Tab",
+                  "tag": "input",
+                  "match": true
+                },
+                {
+                  "key": "Tab",
+                  "tag": "textarea",
+                  "match": true
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": true
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": true
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": true
+                },
+                {
+                  "key": "Tab",
+                  "tag": "input",
+                  "match": true
+                }
+              ]
+            },
+            {
+              "kind": "focusRestoredOnClose",
+              "status": "PASS",
+              "reason": "Closing returned focus to the actual opener.",
+              "steps": [
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": true
+                },
+                {
+                  "key": "Enter",
+                  "tag": "input",
+                  "match": true
+                },
+                {
+                  "key": "Escape",
+                  "tag": "button",
+                  "match": true
+                }
+              ]
+            },
+            {
+              "kind": "reachableByTab",
+              "status": "PASS",
+              "reason": "The target received focus through native keyboard navigation.",
+              "steps": [
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "a",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": false
+                },
+                {
+                  "key": "Tab",
+                  "tag": "button",
+                  "match": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "guardian": {
+    "verification": "npm run guardian -- check-dossier DOSSIER.json",
+    "instructions": "Save the approved contract to contract.json. Run npm run guardian -- verify contract.json --origin http://127.0.0.1:PORT --revision REVISION --allow-local-activation after reviewing the local test effect. Run it against each reviewed local source copy."
+  },
+  "digest": "a3ca1ef6d5e898709e540051d808f7481b4eba73694bd143d21de8007d6d4f69"
+}

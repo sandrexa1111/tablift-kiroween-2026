@@ -85,7 +85,7 @@ The CLI supports Ollama, compatible loopback inference, Gemini and Anthropic. Cl
 - The local workspace and mission CLI share a controller that runs role-specific structured model requests and scoped browser and source tools. It pauses for exact-hash contract and patch review. It checks the Git revision and preimages before applying source in a detached worktree.
 - Guardian performs the actual pass/fail decision. It starts a fresh browser, restricts network to the authorized local origin and never loads credentials from a browser profile.
 - The public surface is a static local-in-browser workspace. Live inference runs in the restricted loopback workspace or developer CLI. Recorded public receipts show actual past runs.
-- [Controlled fixture results](docs/cases/controlled/README.md) · [CodeOrbit repair dossier](docs/cases/codeorbit/README.md) · [Evaluation](docs/evaluation/README.md) · [V4 release evidence](docs/v4-release-report.md) · [Kiro usage](docs/kiro-usage.md)
+- [V5 release evidence](docs/v5-release.md) · [Controlled fixture results](docs/cases/controlled/README.md) · [CodeOrbit repair dossier](docs/cases/codeorbit/README.md) · [Evaluation](docs/evaluation/v5/README.md) · [Kiro usage](docs/kiro-usage.md)
 
 ## Supported scope
 

@@ -34,6 +34,14 @@ try {
   const dossierDownload = page.waitForEvent('download');
   await page.getByRole('button',{name:'Download repair dossier',exact:true}).click();
   assert.equal((await dossierDownload).suggestedFilename(), 'tablift-workshop-repair-proof.json');
+  const orbitCase = page.getByRole('link', {name:'Inspect the CodeOrbit repair',exact:true});
+  await orbitCase.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', {name:'Case Library',exact:true}).waitFor();
+  const orbitDownload = page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download CodeOrbit proof',exact:true}).click();
+  assert.equal((await orbitDownload).suggestedFilename(), 'tablift-codeorbit-repair-proof.json');
+  assert.match(await page.locator('[data-route=cases] .case-facts').innerText(),/Two Qwen 3.5 9B edits/);
   await page.getByRole('link', {name:'Browser Capture',exact:true}).click();
   await page.getByRole('heading', {name:'Browser Capture',exact:true}).waitFor();
   await page.locator('#btn-start').click();
@@ -76,6 +84,9 @@ try {
   }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } })).violations.map(rule =>
     ({ id: rule.id, nodes: rule.nodes.map(node => node.target) })));
   const scan = await runAxe();
+  await page.getByRole('link',{name:'Case Library',exact:true}).click();
+  await page.getByRole('heading',{name:'Case Library',exact:true}).waitFor();
+  const caseScan = await runAxe();
   await page.getByRole('link',{name:'Verified Walkthrough',exact:true}).click();
   await page.getByRole('heading',{name:'Verified Walkthrough',exact:true}).waitFor();
   const walkthroughScan = await runAxe();
@@ -89,10 +100,11 @@ try {
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
   assert.deepEqual(scan,[]);
+  assert.deepEqual(caseScan,[]);
   assert.deepEqual(walkthroughScan,[]);
   console.log(JSON.stringify({ nativeKeyboard: 'Tab skipped original and activated repaired Continue after Enter', reportImport: 'Recorded report loaded',
     extensionDownload: 'tablift-capture.zip', mobileWidth: 390, focusRing: 'visible', reducedMotion: true,
-    proofDownload: 'tablift-workshop-repair-proof.json', keyboardWalkthrough: true,
+    proofDownload: 'tablift-workshop-repair-proof.json', externalProofDownload: 'tablift-codeorbit-repair-proof.json', keyboardWalkthrough: true,
     externalRequests: external.length, jsErrors: errors.length, axeWorkspaceViolations: scan,
-    axeWalkthroughViolations: walkthroughScan }, null, 2));
+    axeCaseViolations: caseScan, axeWalkthroughViolations: walkthroughScan }, null, 2));
 } finally { await browser.close(); }

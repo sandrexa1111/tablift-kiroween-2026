@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "mission-fa71f896-0629-44a8-94b7-3c43ede1835f",
+  "title": "Add a skill dialog keyboard cycle and focus restoration",
+  "evidenceIds": [
+    "focus-structure"
+  ],
+  "review": {
+    "state": "approved",
+    "reviewedFields": [
+      "goal",
+      "target",
+      "route",
+      "bound",
+      "effects"
+    ],
+    "reviewedAt": "2026-12-04T19:40:23.470Z"
+  },
+  "route": "/",
+  "setup": {
+    "kind": "fresh-page"
+  },
+  "target": {
+    "kind": "domId",
+    "value": "home-add-first-skill"
+  },
+  "checks": [
+    {
+      "kind": "modalContainsFocus",
+      "dialog": {
+        "kind": "domId",
+        "value": "skill-modal"
+      },
+      "requireTraversal": true,
+      "minimumDistinctStops": 10,
+      "maxSteps": 32,
+      "steps": 12
+    },
+    {
+      "kind": "focusRestoredOnClose",
+      "dialog": {
+        "kind": "domId",
+        "value": "skill-modal"
+      },
+      "maxSteps": 32,
+      "closeKey": "Escape"
+    },
+    {
+      "kind": "reachableByTab",
+      "maxSteps": 32,
+      "target": {
+        "kind": "domId",
+        "value": "home-load-sample"
+      }
+    }
+  ],
+  "limits": {
+    "timeoutMs": 18000
+  },
+  "expected": "The Add a skill dialog contains a full forward and reverse keyboard cycle after native opening, reaching ten distinct controls in each direction. Escape closes and restores focus to the actual opener. The unrelated sample-data control is keyboard reachable.",
+  "limitations": [
+    "The hypothesis assumes the native Enter event corresponds to the problematic cycle path, but without runtime state confirmation, this mapping cannot be verified."
+  ]
+}

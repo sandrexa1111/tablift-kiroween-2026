@@ -23,6 +23,7 @@ export type Generation = {
   inputTokens: number | null;
   outputTokens: number | null;
   durationMs: number;
+  stopReason?: 'stop' | 'length';
 };
 
 type Json = Record<string, unknown>;
@@ -82,7 +83,10 @@ export function createHttpProvider(config: ProviderConfig) {
           endpoint = base + '/api/chat';
           body = { model, messages: standard, stream: false, think: request.reasoning ?? false,
             ...(request.sourceText ? {} : { format: request.schema }),
-            options: { num_ctx: 8192, num_predict: request.outputTokens, temperature: request.variation ? 0.2 : 0 } };
+            options: { num_ctx: 8192, num_predict: request.outputTokens,
+              ...(request.reasoning && /^qwen3\.5(?::|$)/i.test(model)
+                ? { temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0, presence_penalty: 0, repeat_penalty: 1 }
+                : { temperature: request.variation ? 0.2 : 0 }) } };
           break;
         case 'compatible-local':
           endpoint = base + '/v1/chat/completions';
@@ -128,6 +132,7 @@ export function createHttpProvider(config: ProviderConfig) {
         parts.push(value);
       }
       const data = object(JSON.parse(Buffer.concat(parts).toString('utf8')));
+      const stopReason = kind === 'ollama' && (data.done_reason === 'stop' || data.done_reason === 'length') ? data.done_reason : undefined;
       let actual: string;
       let value: unknown;
       let inputTokens: number | null;
@@ -168,7 +173,8 @@ export function createHttpProvider(config: ProviderConfig) {
         }
       }
       if (!actual || actual.length > 200 || value === undefined) throw new Error('The provider did not return model identity and a structured response.');
-      return { model: actual, output: value, inputTokens, outputTokens, durationMs: Math.round(performance.now() - start) };
+      return { model: actual, output: value, inputTokens, outputTokens,
+        durationMs: Math.round(performance.now() - start), ...(stopReason ? { stopReason } : {}) };
     },
   };
 }

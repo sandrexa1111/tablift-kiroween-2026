@@ -20,8 +20,11 @@ test('repair functions keep the exact declaration and cannot insert sibling code
 
 test('coordinated source edits use only declared functions and the changed line envelope', () => {
   const source = 'export function first() {}\nfunction later() {}';
-  assert.deepEqual([...extractSourceFunctions(source).keys()], ['first','later']);
+  assert.deepEqual([...extractSourceFunctions(source).functions.keys()], ['first','later']);
   assert.throws(() => extractSourceFunctions(source + '\nlater();'), /complete declaration/);
+  assert.equal(extractSourceFunctions('const openers = new WeakMap();\n' + source).state, 'const openers = new WeakMap();');
+  assert.throws(() => extractSourceFunctions('let shared = later();\n' + source), /complete declaration/);
+  assert.throws(() => extractSourceFunctions('export let shared = null;\n' + source), /complete declaration/);
   const original = 'function first() {\n  const one = 1;\n  return one;\n}';
   const revised = original.replace('  return','  const two = 2;\n  return');
   const edit = narrowSourceEdit(original,revised,10);

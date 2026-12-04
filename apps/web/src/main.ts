@@ -6,7 +6,7 @@ import { contractStudio, engineeringEvidence, evidenceLab, observatory } from '.
 import { caseLibrary, guardianPanel, orbitContract, recordedOrbitRuns, repairArchive, repo, verificationSummary } from './sections/cases.ts';
 import { focusJourneyMap, node, outcome } from './sections/journey-map.ts';
 import { localMission, readLiveSession } from './sections/live.ts';
-import { walkthrough, workshopProof } from './sections/walkthrough.ts';
+import { walkthrough } from './sections/walkthrough.ts';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const zip = import.meta.env.BASE_URL + 'tablift-capture.zip';
@@ -103,8 +103,8 @@ function publicMission() {
   actions.append(routeLink('Experience a verified repair','walkthrough','primary'),routeLink('Try browser capture','capture'));
   intro.append(actions);
   const status = node('div',undefined,'feature-proof');
-  status.append(node('p','RECORDED WORKSHOP RUN','work-context'));
-  for (const [name,result] of [['Original source',workshopProof.receipt.baseline.status],['Approved Qwen patch',workshopProof.receipt.latest.status]]) {
+  status.append(node('p','VERIFIED CODEORBIT REPAIR','work-context'));
+  for (const [name,result] of recordedOrbitRuns.map(run => [run.label,run.receipt.status])) {
     const row = node('div',undefined,'proof-line');
     row.append(node('span',name),outcome(result));
     status.append(row);
@@ -119,7 +119,7 @@ function publicMission() {
   guide.append(node('summary','Open local setup'),setup,node('p','Start Ollama with qwen3.5:4b for the included Workshop project. Open the private address printed by the command.','work-meta'));
   start.append(guide);
   const protectedCard = node('section',undefined,'work-card launch-card');
-  protectedCard.append(node('h2','Inspect a real-world case'),node('p','Follow the independently reported CodeOrbit dialog defect, exact source revision and confirmed local correction.'),
+  protectedCard.append(node('h2','Inspect a real-world repair'),node('p','TABLIFT combined Qwen source edits for the reported CodeOrbit dialog defect. Chromium verified all three keyboard assertions.'),
     routeLink('Open CodeOrbit dossier','cases'));
   lower.append(start,protectedCard);
   const preview = node('section',undefined,'work-card mission-preview');
@@ -156,7 +156,7 @@ if (capability) {
   put('mission',publicMission());
   put('walkthrough',walkthrough());
   const journey = node('section',undefined,'work-card');
-  journey.append(node('h2','CodeOrbit · Add a skill'),node('p','Observed Chromium focus events for the original source and the verified local correction.'),
+  journey.append(node('h2','CodeOrbit · Add a skill'),node('p','Observed Chromium focus events for the original source and the approved runtime repair.'),
     focusJourneyMap(recordedOrbitRuns,'Add your first skill','modalContainsFocus'));
   put('journey',journey);
   put('contract',orbitContract(),contractStudio());

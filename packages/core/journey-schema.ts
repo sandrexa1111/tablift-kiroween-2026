@@ -24,7 +24,10 @@ export const checkSchema = z.discriminatedUnion('kind', [
     maxSteps: bound, closeKey: z.literal('Escape') }),
   z.strictObject({ kind: z.literal('modalContainsFocus'), opener: targetSchema.optional(), dialog: targetSchema,
     requireTraversal: z.literal(true).optional(),
-    maxSteps: bound, steps: z.number().int().min(2).max(12) }),
+    minimumDistinctStops: z.number().int().min(2).max(13).optional(),
+    maxSteps: bound, steps: z.number().int().min(2).max(12) }).refine(
+    check => (check.minimumDistinctStops ?? 1) <= check.steps + 1,
+    { path: ['minimumDistinctStops'], message: 'The distinct stop count cannot exceed the number of observable stops.' }),
 ]);
 
 export const reviewedFields = ['goal', 'target', 'route', 'bound', 'effects'] as const;

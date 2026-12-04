@@ -1,6 +1,6 @@
 # Kiroween 2026 release checklist
 
-Rules checked on December 2, 2026. Category selected for the draft is **Frankenstein**. The official deadline is December 4 at 22:00 UTC, or December 5 at 00:00 in Vilnius. The internal deadline is December 4 at 20:00 Vilnius time. The submission period started October 30. Judging runs December 16 through January 29. [Official rules](https://kiroween.devpost.com/rules) · [Event overview](https://kiroween.devpost.com/)
+Rules rechecked on December 4, 2026. The draft category is **Frankenstein**. The official registration and submission deadline is December 4 at 22:00 UTC, or December 5 at 00:00 in Vilnius. The sprint targets submission by 23:00 Vilnius time. Judging runs December 16 through January 29. [Official rules](https://kiroween.devpost.com/rules) · [Event overview](https://kiroween.devpost.com/)
 
 | Requirement | Release check |
 | --- | --- |
@@ -21,13 +21,13 @@ Microsoft Accessibility Insights FastPass already combines axe-core checks, assi
 
 Several 2026 entrants already have individual pages, although the official competition gallery remains unpublished. Nine Lives addresses accessible input, Tokk maps sound to actions, and The Haunted Clause presents contract analysis. These examples inform positioning and carry no comparative performance claim. [Nine Lives](https://devpost.com/software/nine-lives-0xh73g) · [Tokk](https://devpost.com/software/tokk) · [The Haunted Clause](https://devpost.com/software/the-haunted-clause)
 
-## V4 submission readiness
+## Submission readiness
 
-The entry is prepared for the Frankenstein category. The finished entry text lives in [Devpost copy](devpost.md). The competition requires a public YouTube demo shorter than three minutes, a public MIT-licensed repository with tracked root `.kiro` artifacts, and the Kiro usage write-up. The official deadline is December 4 at 22:00 UTC, which is December 5 at 00:00 in Vilnius. The internal deadline is December 4 at 20:00 Vilnius time. [Official rules](https://kiroween.devpost.com/rules)
+The entry is prepared for the Frankenstein category. The competition requires a public YouTube demo shorter than three minutes, a public MIT-licensed repository with tracked root `.kiro` artifacts, and the Kiro usage write-up. [Devpost copy](devpost.md) · [Official rules](https://kiroween.devpost.com/rules)
 
 Public YouTube upload and Devpost delivery are separate publication actions. The final project owner must confirm eligibility and control any account declarations.
 
-The prepared local demonstration is approximately 2 minutes 12 seconds. It contains actual browser footage, narrated with a local synthetic voice, and a caption track. [V4 release report](v4-release-report.md)
+The CodeOrbit edition runs 2 minutes 32 seconds. It opens with actual original and repaired browser footage and includes narration and English captions. The verified 2-minute-12-second Workshop edition remains the fallback. [V5 release report](v5-release.md)
 
 ## Submission checklist for December 4
 
@@ -36,7 +36,7 @@ The prepared local demonstration is approximately 2 minutes 12 seconds. It conta
 - Select Frankenstein. Overall consideration and Best Demo are judged automatically for eligible entries. Best Demo depends on the Presentation score and placement in the overall top 10%.
 - Claim Best Student only if every teammate is currently attending a recognized academic institution and can supply their current school, degree and year, student email and LinkedIn details. Use the actual Devpost fields. Other bonus eligibility depends on the stated rules and entrant evidence.
 - Enter the public project, MIT GitHub, extension, case and Kiro links from [the submission copy](devpost.md).
-- Upload the 2:12 fallback as **Public** on YouTube. Confirm it plays without signing in and enter the actual URL. The video and English captions are in the release bundle. A local MP4 or GitHub asset alone does not satisfy this requirement.
+- Upload the 2:32 CodeOrbit edition or the 2:12 fallback as **Public** on YouTube. Confirm it plays without signing in and enter the actual URL. Both videos and their English captions are in the release bundle.
 - Review Devpost’s final declarations and submit the entry. Confirm that Devpost records a submitted entry. A saved draft does not meet the deadline. Keep the public assets accessible through January 29.
 
 [Official dates, submission requirements and prize rules](https://kiroween.devpost.com/rules)
