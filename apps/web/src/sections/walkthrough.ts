@@ -21,7 +21,7 @@ export function walkthrough() {
   const copy = node('div');
   copy.append(node('p','RECORDED MODEL REPAIR · WORKSHOP','work-context'),
     node('h2','Tab skipped Continue'),
-    node('p','The user could reach the form fields, then Tab moved straight to Cancel. A local Qwen mission proposed the exact source change below. Independent Chromium runs measured the result.'));
+    node('p','In the pinned Workshop source, Tab reached the workshop field and Schedule help. Continue remained out of reach. A local Qwen mission proposed the exact source change below, and Chromium independently measured the result.'));
   const comparison = node('div',undefined,'walkthrough-result');
   for (const [label, result] of [['Original source',proof.receipt.baseline.status],['Model-proposed repair',proof.receipt.latest.status]]) {
     const row = node('div',undefined,'proof-line');
@@ -44,7 +44,7 @@ export function walkthrough() {
   const path = accordion('See the captured focus journey',
     node('p','Compare actual native Tab steps from the two recorded Chromium sessions.'),
     focusJourneyMap(runs,'Continue','reachableByTab'),
-    link('Try it with your keyboard','#capture'));
+    link('Try the interactive keyboard exercise','#capture'));
   path.open = true;
   const contract = accordion('Read the reviewed behavior',
     node('p',proof.contract.expected),

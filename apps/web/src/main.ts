@@ -114,7 +114,7 @@ function publicMission() {
   const start = node('section',undefined,'work-card launch-card');
   start.append(node('h2','Start a live mission'),node('p','Run Mission Control on your machine to authorize a pinned project, see genuine agent activity, and review source changes.'));
   const guide = node('details',undefined,'patch-expander');
-  const setup = node('pre','git clone ' + repo + '.git\ncd tablift-kiroween-2026\nnpm ci\nnpm run workspace','code-diff');
+  const setup = node('pre','git clone ' + repo + '.git\ncd tablift-kiroween-2026\nnpm ci\nnpx playwright install chromium\nnpm run workspace','code-diff');
   guide.append(node('summary','Open local setup'),setup,node('p','Start Ollama with qwen3.5:4b for the included Workshop project. Open the private address printed by the command.','work-meta'));
   start.append(guide);
   const protectedCard = node('section',undefined,'work-card launch-card');

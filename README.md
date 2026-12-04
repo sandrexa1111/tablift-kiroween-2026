@@ -8,6 +8,8 @@ TABLIFT records real keyboard barriers, turns reviewed intent into a portable Jo
 
 ## Try it
 
+Choose **Experience a verified repair** to see a genuine recorded Qwen proposal and the independent Chromium outcomes. Download its proof-carrying repair dossier, then run `npm run guardian -- check-dossier tablift-workshop-repair-proof.json` to validate the recorded artifact bindings. Use a fresh browser rerun to reproduce the behavior.
+
 1. Open **Browser Capture**, start recording, and press Tab through the workshop. The original skips Continue. The repaired variant accepts Tab and Enter.
 2. Open **Focus Journey Map** for the independently reported CodeOrbit dialog. Compare the observed focus paths and review the exact source correction and browser assertions.
 3. Open **Guardian** to see four regression outcomes. **Agent Observatory** contains a recorded, genuinely executed local model mission.

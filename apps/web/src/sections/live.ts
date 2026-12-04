@@ -33,6 +33,8 @@ const readable: Record<string, string> = {
   MODEL_REQUEST: 'Model request sent', MODEL_RESPONSE: 'Model response recorded', MODEL_ERROR: 'Provider error',
   TOOL_REQUEST: 'Tool called', TOOL_RESULT: 'Tool completed', TOOL_DENIED: 'Tool request rejected',
   BROWSER_OBSERVATION: 'Browser observation', FINDING: 'Evidence-backed hypothesis',
+  REPAIR_PLAN: 'Source repair plan recorded', SOURCE_VALIDATED: 'Source fragment passed static checks',
+  SOURCE_VALIDATION_FAILED: 'Source fragment failed static checks', SOURCE_UNCHANGED: 'Source function preserved',
   PATCH_PROPOSED: 'Source candidate proposed', PATCH_REJECTED: 'Candidate declined', APPROVAL: 'Operator approved exact revision',
   CONTRACT_DRAFT_REVIEWED: 'Expected behavior revised',
 };
