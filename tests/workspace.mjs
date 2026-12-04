@@ -43,6 +43,13 @@ try {
   await activeWalkthrough.getByRole('heading',{name:'Keyboard boundaries'}).waitFor();
   await activeWalkthrough.getByRole('heading',{name:'Exact patch approval'}).waitFor();
   assert.equal(await composition.evaluate(element => element.parentElement.open), true);
+  for (const text of ['Read the earlier exact patch','Read setupModalDismissHandlers','Inspect the exact composed diff']) {
+    const diff = activeWalkthrough.getByText(text,{exact:true});
+    await tabTo(page, diff);
+    await page.keyboard.press('Enter');
+    assert.equal(await diff.evaluate(element=>element.parentElement.open), true);
+  }
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   const adversary = activeWalkthrough.locator('summary').filter({hasText:'See what the validator and browser rejected'});
   await tabTo(page, adversary);
   await page.keyboard.press('Enter');
@@ -130,6 +137,7 @@ try {
   await mobile.keyboard.press('Enter');
   await mobile.getByRole('heading',{name:'Verified Walkthrough',exact:true}).waitFor();
   await mobile.locator('[data-route=walkthrough] summary').filter({hasText:'See how TABLIFT composed two Qwen edits'}).click();
+  await mobile.locator('[data-route=walkthrough]').getByText('Inspect the exact composed diff',{exact:true}).click();
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);

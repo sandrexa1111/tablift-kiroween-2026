@@ -82,10 +82,11 @@ export function repairComposition() {
   const composed = node('li');
   composed.append(node('h3','Exact patch approval'),node('p','TABLIFT validated the original source anchors and combined the nonoverlapping edits. A separate model critique and operator review preceded the exact-hash approval and isolated browser test.'),
     node('p','Approved ' + patchApproval.at + ' · recorded UTC','work-meta'),
-    node('code',patchApproval.approvedHash,'digest'),disclosure('Inspect the exact composed diff',diffView(runtimePatch)));
+    node('code',patchApproval.approvedHash,'digest'));
   parts.append(opener,keyboard,composed);
   section.append(parts,node('p',compositionReplay.composed.exactPublishedBytes
-    ? 'An independent replay rebuilt the approved patch byte for byte from the recorded model edits.' : 'The composition replay needs review.','work-meta'));
+    ? 'An independent replay rebuilt the approved patch byte for byte from the recorded model edits.' : 'The composition replay needs review.','work-meta'),
+    disclosure('Inspect the exact composed diff',diffView(runtimePatch)));
   return section;
 }
 

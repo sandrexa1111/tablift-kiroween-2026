@@ -171,8 +171,9 @@ html { scroll-behavior: auto; }
 .guided-stage summary { color:#182bba; cursor:pointer; font-weight:750; font-size:1rem; }
 .guided-stage > :not(summary) { margin-top:.8rem; }
 .judge-walkthrough .journey-traces { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.composition-report { display:grid; grid-template-columns:minmax(0,1fr); gap:.7rem; }
 .composition-parts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; list-style:none; padding:0; margin:0; }
-.composition-parts > li { display:grid; align-content:start; gap:.55rem; min-width:0; padding:1rem; background:var(--paper); border:1px solid var(--rule); border-radius:8px; }
+.composition-parts > li { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:.55rem; min-width:0; padding:1rem; background:var(--paper); border:1px solid var(--rule); border-radius:8px; }
 .composition-parts h3 { margin:0; }
 .composition-parts .proof-line { padding:.35rem 0; }
 .composition-parts .digest { overflow-wrap:anywhere; }
