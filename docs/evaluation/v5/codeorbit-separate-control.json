@@ -1,0 +1,607 @@
+{
+  "contract": {
+    "schemaVersion": 1,
+    "id": "mission-43161b64-34c9-4a25-9ac2-10cb93765920",
+    "title": "Add a skill dialog keyboard navigation and focus restoration",
+    "evidenceIds": [
+      "independent-escape"
+    ],
+    "review": {
+      "state": "approved",
+      "reviewedFields": [
+        "goal",
+        "target",
+        "route",
+        "bound",
+        "effects"
+      ],
+      "reviewedAt": "2026-12-04T19:09:29.548Z"
+    },
+    "route": "/",
+    "setup": {
+      "kind": "fresh-page"
+    },
+    "target": {
+      "kind": "domId",
+      "value": "home-add-first-skill"
+    },
+    "checks": [
+      {
+        "kind": "modalContainsFocus",
+        "dialog": {
+          "kind": "domId",
+          "value": "skill-modal"
+        },
+        "requireTraversal": true,
+        "maxSteps": 32,
+        "steps": 8
+      },
+      {
+        "kind": "focusRestoredOnClose",
+        "dialog": {
+          "kind": "domId",
+          "value": "skill-modal"
+        },
+        "maxSteps": 32,
+        "closeKey": "Escape"
+      },
+      {
+        "kind": "reachableByTab",
+        "maxSteps": 32,
+        "target": {
+          "kind": "domId",
+          "value": "home-load-sample"
+        }
+      }
+    ],
+    "limits": {
+      "timeoutMs": 18000
+    },
+    "expected": "Keep Tab and Shift+Tab inside the open Add a skill dialog. Escape closes the dialog and restores focus to its actual opener. Keep the sample-data control reachable in its normal page context.",
+    "limitations": [
+      "The evidence 'browser-focus' shows a repetitive pattern ('Tab → a') which suggests the current state is trapped on a single element type, but it does not definitively prove whether the trap is failing to move focus forward or if the DOM structure itself lacks distinct interactive elements for traversal."
+    ]
+  },
+  "original": {
+    "schemaVersion": 1,
+    "provenance": "local-runner",
+    "contractHash": "d903870fa2dd203abbacf2594f28186f12fc588522789fd005d2b64f0cddff20",
+    "contractId": "mission-43161b64-34c9-4a25-9ac2-10cb93765920",
+    "runnerVersion": "journey-1.0.0",
+    "appRevision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+    "browserVersion": "159.0.8154.6",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "timestamp": "2026-12-04T19:09:29.568Z",
+    "durationMs": 1429,
+    "targetScope": "/",
+    "status": "FAIL",
+    "detail": "At least one independently executed requirement failed.",
+    "assertions": [
+      {
+        "kind": "modalContainsFocus",
+        "status": "FAIL",
+        "reason": "Keyboard focus left the still-open dialog.",
+        "steps": [
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Enter",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Shift+Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Shift+Tab",
+            "tag": "button",
+            "match": false
+          }
+        ]
+      },
+      {
+        "kind": "focusRestoredOnClose",
+        "status": "FAIL",
+        "reason": "Escape closed the dialog without restoring focus to the opener.",
+        "steps": [
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Enter",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Escape",
+            "tag": "body",
+            "match": false
+          }
+        ]
+      },
+      {
+        "kind": "reachableByTab",
+        "status": "PASS",
+        "reason": "The target received focus through native keyboard navigation.",
+        "steps": [
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": true
+          }
+        ]
+      }
+    ]
+  },
+  "control": {
+    "schemaVersion": 1,
+    "provenance": "local-runner",
+    "contractHash": "d903870fa2dd203abbacf2594f28186f12fc588522789fd005d2b64f0cddff20",
+    "contractId": "mission-43161b64-34c9-4a25-9ac2-10cb93765920",
+    "runnerVersion": "journey-1.0.0",
+    "appRevision": "separately-authored-kiro-guided-local-control",
+    "browserVersion": "159.0.8154.6",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "timestamp": "2026-12-04T19:10:21.327Z",
+    "durationMs": 8433,
+    "targetScope": "/",
+    "status": "PASS",
+    "detail": "Every reviewed requirement passed in this browser run.",
+    "assertions": [
+      {
+        "kind": "modalContainsFocus",
+        "status": "PASS",
+        "reason": "Focus moved between controls within the dialog in both directions and Escape exited.",
+        "steps": [
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Enter",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Shift+Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Shift+Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Shift+Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Shift+Tab",
+            "tag": "textarea",
+            "match": true
+          },
+          {
+            "key": "Shift+Tab",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Shift+Tab",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Shift+Tab",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Shift+Tab",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Tab",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Tab",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Tab",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Tab",
+            "tag": "textarea",
+            "match": true
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Tab",
+            "tag": "input",
+            "match": true
+          }
+        ]
+      },
+      {
+        "kind": "focusRestoredOnClose",
+        "status": "PASS",
+        "reason": "Closing returned focus to the actual opener.",
+        "steps": [
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": true
+          },
+          {
+            "key": "Enter",
+            "tag": "input",
+            "match": true
+          },
+          {
+            "key": "Escape",
+            "tag": "button",
+            "match": true
+          }
+        ]
+      },
+      {
+        "kind": "reachableByTab",
+        "status": "PASS",
+        "reason": "The target received focus through native keyboard navigation.",
+        "steps": [
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "a",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": false
+          },
+          {
+            "key": "Tab",
+            "tag": "button",
+            "match": true
+          }
+        ]
+      }
+    ]
+  }
+}

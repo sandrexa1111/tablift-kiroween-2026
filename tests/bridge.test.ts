@@ -37,6 +37,7 @@ test('loopback workspace enforces its session, origin, project and approval boun
     assert.equal(page.headers.get('access-control-allow-origin'),null);
     assert.equal((await get('/assets/outside.txt')).status,404);
     assert.equal((await fetch(origin + '/api/projects')).status,401);
+    assert.equal((await fetch(origin + '/api/proof?project=workshop')).status,401);
     assert.equal((await get('/api/projects',{ Authorization:'Bearer ' + 'E'.repeat(43) })).status,401);
     assert.equal((await get('/api/projects',{ Origin:'https://example.invalid' })).status,403);
     assert.equal((await get('/api/projects',{ 'Sec-Fetch-Site':'cross-site' })).status,403);
@@ -61,6 +62,7 @@ test('loopback workspace enforces its session, origin, project and approval boun
     assert.equal((await post({...init,repo:starter})).status,400);
     assert.equal((await post({...init,hash:'0'.repeat(64)})).status,409);
     assert.equal((await post(init)).status,201);
+    assert.equal((await get('/api/proof?project=workshop')).status,409);
     assert.equal((await post(init)).status,409);
     assert.equal((await post({kind:'approve-patch',hash:'1'.repeat(64)})).status,202);
     await new Promise(resolve=>setTimeout(resolve,150));

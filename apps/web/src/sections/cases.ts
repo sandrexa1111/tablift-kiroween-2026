@@ -2,6 +2,7 @@ import orbit from '../../../../docs/cases/codeorbit/browser-receipts.json';
 import contract from '../../../../docs/cases/codeorbit/journey.json';
 import orbitMission from '../../../../docs/cases/codeorbit/mission-public.json';
 import runtimeV4 from '../../../../docs/cases/codeorbit/runtime-v4.json';
+import runtimeV5 from '../../../../docs/cases/codeorbit/runtime-v5.json';
 import capture from '../../../../docs/evaluation/codeorbit-capture.json';
 import patch from '../../../../docs/cases/codeorbit/focus-repair.patch?raw';
 import workshop from '../../../../docs/cases/controlled/guardian.json';
@@ -39,7 +40,8 @@ export function caseLibrary() {
   actions.append(button('Export case dossier', () => download('codeorbit-dossier.json', JSON.stringify({
     schemaVersion: 1, project: 'CodeOrbit', revision: pinned, upstream: upstream + '/issues/14',
     attribution: 'Separately authored local patch based on Kiro bugfix design',
-    contract, receipts: orbit.receipts, earlierModelMission: orbitMission, runtimeEvaluation: runtimeV4, capture, patch,
+    contract, receipts: orbit.receipts, earlierModelMission: orbitMission,
+    runtimeEvaluation: { v4:runtimeV4, v5:runtimeV5 }, capture, patch,
     reproduction: casesPath + '#reproduce',
     limits: ['One dialog and pinned revision in Chromium', 'Local correction only'],
   }, null, 2)), 'primary'), link('Upstream issue', upstream + '/issues/14'), link('Reproduce the case', casesPath + '#reproduce'));
@@ -52,6 +54,16 @@ export function caseLibrary() {
     const summary = node('div');
     summary.append(node('strong',run.model + ' · ' + run.method),
       node('p',run.repairAttempts + ' source attempts · ' + run.modelCalls + ' model calls · ' + run.toolCalls + ' tool calls','work-meta'));
+    row.append(summary,outcome(run.phase));
+    trials.append(row);
+  }
+  for (const run of runtimeV5.runs) {
+    const row = node('div',undefined,'proof-line');
+    const summary = node('div');
+    const receipt = run.candidate as { status: string } | null;
+    const candidate = receipt ? ' · candidate ' + receipt.status : '';
+    summary.append(node('strong','V5 · ' + run.method),
+      node('p',run.model + ' · ' + run.budget.attempts + ' source attempts · original ' + run.original.status + candidate,'work-meta'));
     row.append(summary,outcome(run.phase));
     trials.append(row);
   }

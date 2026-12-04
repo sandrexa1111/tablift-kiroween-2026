@@ -23,6 +23,7 @@ export const checkSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('focusRestoredOnClose'), opener: targetSchema.optional(), dialog: targetSchema,
     maxSteps: bound, closeKey: z.literal('Escape') }),
   z.strictObject({ kind: z.literal('modalContainsFocus'), opener: targetSchema.optional(), dialog: targetSchema,
+    requireTraversal: z.literal(true).optional(),
     maxSteps: bound, steps: z.number().int().min(2).max(12) }),
 ]);
 

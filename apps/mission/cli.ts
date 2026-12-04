@@ -46,7 +46,7 @@ async function main() {
     output({ result: 'Cancellation requested.' });
     return;
   }
-  const inspection = ['status', 'export', 'show-contract', 'show-patch'].includes(command);
+  const inspection = ['status', 'export', 'export-proof', 'show-contract', 'show-patch'].includes(command);
   const signal = new AbortController();
   if (command === 'recover' && existsSync(lock)) {
     const pid = Number(readFileSync(lock, 'utf8'));
@@ -88,10 +88,11 @@ async function main() {
         output({ ...previewPatch(control.state.patch), proposal: control.state.proposal, critic: control.state.critic });
         return;
       case 'status':
-      case 'export': break;
-      default: throw new Error('Use mission scope, init, investigate, show-contract, approve-contract, repair, show-patch, approve-patch, status, export, cancel, or recover.');
+      case 'export':
+      case 'export-proof': break;
+      default: throw new Error('Use mission scope, init, investigate, show-contract, review-contract, approve-contract, repair, show-patch, approve-patch, reject-patch, status, export, export-proof, cancel, or recover.');
     }
-    const receipt = control.receipt();
+    const receipt = command === 'export-proof' ? control.proof() : control.receipt();
     if (values.out) writeFileSync(values.out, JSON.stringify(receipt, null, 2) + '\n', { mode: 0o600 });
     output(receipt);
   } catch (error) {

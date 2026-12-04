@@ -7,9 +7,9 @@ import { verifyRepairProof } from '../../packages/core/repair-proof.js';
 import { executeJourney, type JourneyReceipt } from '../../packages/runner/journey.js';
 import { serveStaticTarget } from '../../packages/runner/static-target.js';
 
-async function readJson(path: string) {
+async function readJson(path: string, maximumBytes = 256 * 1024) {
   const bytes = await readFile(path);
-  if (bytes.length > 256 * 1024) throw new Error('Artifact exceeds 256 KiB.');
+  if (bytes.length > maximumBytes) throw new Error('Artifact exceeds ' + maximumBytes / 1024 + ' KiB.');
   return JSON.parse(bytes.toString('utf8'));
 }
 
@@ -49,7 +49,7 @@ async function main() {
     out: { type: 'string' }, 'allow-local-activation': { type: 'boolean' },
   } });
   if (command === 'check-dossier' && positionals.length === 1) {
-    print(verifyRepairProof(await readJson(positionals[0])));
+    print(verifyRepairProof(await readJson(positionals[0], 1024 * 1024)));
     return 0;
   }
   if (command === 'validate' && positionals.length === 1) {

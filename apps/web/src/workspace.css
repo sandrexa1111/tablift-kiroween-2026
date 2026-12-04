@@ -178,8 +178,8 @@ html { scroll-behavior: auto; }
 @media(max-width:690px) {
   .v4-sidebar { display:none; }
   .mobile-workspace-nav {
-    display:flex; align-items:center; gap:.68rem; padding:.55rem .82rem;
+    display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:center; gap:.3rem .6rem; padding:.55rem .82rem;
     border-bottom:1px solid var(--rule); background:#f2efe7;
   }
-  .mobile-workspace-nav label { white-space:nowrap; font-size:.8rem; font-weight:700; }
+  .mobile-workspace-nav label { grid-column:1/-1; font-size:.77rem; font-weight:700; }
 }

@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { z } from 'zod';
@@ -9,6 +8,9 @@ import { executeJourney, type JourneyReceipt } from '../../runner/journey.js';
 import { serveStaticTarget } from '../../runner/static-target.js';
 import { createHttpProvider, type Generation, type ProviderConfig } from './provider-http.js';
 import { repairRegions } from './repair-context.js';
+import { planRepair } from './repair-planner.js';
+import { syntaxIssue } from './repair-validation.js';
+import { createRepairProof } from '../../core/repair-proof.js';
 import { applyInWorktree, assertPinnedRepo, editSchema, preparePatch, previewPatch, readApprovedSource,
   revisionSchema, safeSourcePath, sourcePathSchema, staticRoot, type Patch } from './approved-source.js';
 
@@ -96,14 +98,6 @@ function atomicJson(filename: string, value: unknown) {
   renameSync(temp, filename);
 }
 
-function syntaxIssue(source: string) {
-  const result = spawnSync(process.execPath, ['--check', '--input-type=module'], { input: source, timeout: 3000, encoding: 'utf8' });
-  if (result.status === 0) return undefined;
-  const error = /^SyntaxError: (.{1,140})$/m.exec(result.stderr ?? '')?.[1] ?? 'JavaScript source did not parse.';
-  const line = /\]:(\d+)\r?\n([^\r\n]*)/.exec(result.stderr ?? '');
-  return line ? error + ' on line ' + line[1] + ' near ' + line[2].trim().slice(0, 100) : error;
-}
-
 export function readMission(directory: string): MissionState {
   const bytes = readFileSync(artifactPath(directory));
   if (bytes.length > 3 * 1024 * 1024) throw new Error('Mission journal exceeds its limit.');
@@ -170,26 +164,28 @@ export class MissionController {
     if (this.state.budget.activeMs >= this.state.scope.budgets.activeMs) throw new Error('The active-time budget is exhausted.');
   }
 
-  private async model<T>(role: string, instruction: string, data: unknown, schema: z.ZodType<T>, outputTokens: number): Promise<T> {
+  private async model<T>(role: string, instruction: string, data: unknown, schema: z.ZodType<T>, outputTokens: number, sourceText = false, variation = false): Promise<T> {
     this.check();
     const { scope, budget } = this.state;
     const provider = createHttpProvider(scope.provider as ProviderConfig);
     const payload = JSON.stringify(data);
     const outputSchema = z.toJSONSchema(schema, { target: 'draft-07' });
-    const inputBound = Buffer.byteLength(payload + commonPolicy + instruction + JSON.stringify(outputSchema));
+    const policy = sourceText ? commonPolicy.replace('Only return the requested structured JSON.', 'Return only the requested source fragment.') : commonPolicy;
+    const inputBound = Buffer.byteLength(payload + policy + instruction + JSON.stringify(outputSchema));
     if (budget.modelCalls >= scope.budgets.modelCalls || inputBound > 20_000
       || budget.inputTokens + inputBound > scope.budgets.inputTokens || outputTokens + budget.outputTokens > scope.budgets.outputTokens) {
       throw new Error('The model-call or token budget is exhausted.');
     }
     const start = Date.now();
     budget.modelCalls++;
-    const reasoning = scope.provider.ollamaReasoning === true && role === 'Repair' && outputTokens >= 1400;
+    const reasoning = scope.provider.ollamaReasoning === true && ['Repair','Source Engineer'].includes(role) && outputTokens >= 1400;
     this.event(role, 'MODEL_REQUEST', { provider: provider.kind, inputBytes: Buffer.byteLength(payload), outputLimit: outputTokens,
-      ...(reasoning ? { reasoning: true } : {}) });
+      ...(reasoning ? { reasoning: true } : {}), ...(sourceText ? { outputFormat: 'source-fragment' } : {}),
+      ...(variation ? { samplingVariation: true } : {}) });
     let generation: Generation;
     try {
       generation = await provider.generate({
-        instructions: commonPolicy + '\n' + instruction, data: payload, schema: outputSchema, outputTokens, reasoning,
+        instructions: policy + '\n' + instruction, data: payload, schema: outputSchema, outputTokens, reasoning, sourceText, variation,
         signal: AbortSignal.any([this.signal, AbortSignal.timeout(Math.max(1000, scope.budgets.activeMs - budget.activeMs))]),
       });
     } catch (error) {
@@ -381,44 +377,18 @@ export class MissionController {
     });
     const repairOutput = z.strictObject({ edits: z.array(edit).min(1).max(4), rationale: label,
       evidenceId: z.enum(evidenceIds) });
-    const problem = { objective: scope.objective, path, evidence: this.state.evidence,
+    const problem = { objective: scope.objective, contract: this.state.frozen?.expected, path, evidence: this.state.evidence,
+      requireTraversal: scope.checks.some(check=>check.kind === 'modalContainsFocus' && check.requireTraversal),
       baseline: baseline.assertions.map(item => ({ kind: item.kind, status: item.status, reason: item.reason })),
       ...(typeof previousFailure === 'string' ? { previousRejection: previousFailure } : {}),
       ...(latest ? { lastCandidateFailed: latest.assertions.filter(item => item.status !== 'PASS').map(item =>
         ({ kind: item.kind, reason: item.reason, steps: item.steps.slice(-8) })) } : {}) };
     const lifecycle = modal ? blocks.filter(block => /modal|dialog/i.test(block.name)).slice(0, 3) : [];
-    const proposal = lifecycle.length >= 2 && /\.m?js$/.test(path) ? await (async () => {
-      const bodySchema = z.array(z.string().max(750)).min(1).max(65);
-      const properties = Object.fromEntries(lifecycle.map(block => [block.name, bodySchema]));
-      const replacementSchema = z.strictObject({
-        rationale: label, evidenceId: z.enum(evidenceIds), bodies: z.strictObject(properties),
-      });
-      const instruction = 'Repair the modal focus lifecycle together. Return JavaScript body lines for each named function, with one source line per array entry. The controller supplies the unchanged declaration and final closing brace. Do not include declarations or outer braces. Keep the existing dismissal paths, timing, and visible interaction. Use standard DOM APIs to remember the actual opener, wrap keyboard focus for both Tab directions within the open dialog, and restore the opener on close. Use one consistent, narrowly scoped way to store the opener across these functions. Copy the original body of any function that needs no change.';
-      const context = { ...problem, originalSource: excerpt, symbols: lifecycle.map(block => block.name),
-        requirements: scope.checks.map(check => check.kind) };
-      const prepare = (bodies: Record<string, string[]>) => lifecycle.map(block => {
-        const original = excerpts.slice(block.startLine - startLine, block.endLine - startLine + 1);
-        const replacement = [original[0], ...bodies[block.name], original.at(-1)!].join('\n');
-        return { symbol: block.name, issue: syntaxIssue(replacement), changed: replacement !== original.join('\n'),
-          edit: { startLine: block.startLine, endLine: block.endLine, replacement } };
-      });
-      let decision = await this.model('Repair', instruction, context, replacementSchema, scope.provider.ollamaReasoning ? 3400 : 2400);
-      let prepared = prepare(decision.bodies);
-      const failures = prepared.flatMap(({ symbol, issue }) => issue ? [{ symbol, reason: issue }] : []);
-      if (failures.length) {
-        this.event('Repair', 'SOURCE_VALIDATION_FAILED', { failures });
-        decision = await this.model('Repair', instruction + ' Correct each recorded syntax failure in your draft. Return all three complete bodies.',
-          { ...context, validationFailures: failures, previousDraft: decision.bodies }, replacementSchema, 2400);
-        prepared = prepare(decision.bodies);
-      }
-      const invalid = prepared.find(item => item.issue);
-      if (invalid) {
-        this.event('Repair', 'SOURCE_VALIDATION_FAILED', { symbol: invalid.symbol, reason: invalid.issue });
-        throw new Error('JavaScript body validation rejected ' + invalid.symbol + ': ' + invalid.issue);
-      }
-      const edits = prepared.filter(item => item.changed).map(item => item.edit);
-      return { rationale: decision.rationale, evidenceId: decision.evidenceId, edits };
-    })() : await this.model('Repair',
+    const proposal = lifecycle.length >= 2 && /\.m?js$/.test(path) ? await planRepair({
+      excerpt, startLine, lifecycle, evidenceIds, problem, original: readApprovedSource(scope.repo, scope.source, path),
+      model: this.model.bind(this), record: this.event.bind(this), nativeSource: scope.provider.kind === 'ollama',
+      nativeReasoning: scope.provider.ollamaReasoning === true,
+    }) : await this.model('Repair',
       'Propose a minimal accessibility source repair. Each edit replaces an inclusive line range. Copy no unrelated functions. For native activation, keep the current event outcome. Use valid standard browser APIs. Do not edit tests, network, or verification code.',
       { ...problem, sourceLines: excerpts.map((code, index) => (startLine + index) + ' | ' + code).join('\n') },
       repairOutput, 1400);
@@ -489,5 +459,10 @@ export class MissionController {
       models, approvals, events, critic, baseline, latest, attemptResults,
       limitations: ['Recorded local run. Approval identity is operator-supplied. Scope is limited to the reviewed static application.'],
     };
+  }
+
+  proof() {
+    const { frozen, patch, evidence } = this.state;
+    return createRepairProof({ contract: frozen, patch, evidence, receipt: this.receipt() });
   }
 }

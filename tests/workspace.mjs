@@ -71,21 +71,28 @@ try {
   assert.ok(await map.locator('details[open] ol li').count() > 0);
 
   await page.addScriptTag({ content: axeSource.source });
-  const scan = await page.evaluate(async () => (await globalThis.axe.run({
+  const runAxe = async () => page.evaluate(async () => (await globalThis.axe.run({
     exclude: [['#demo-form-mount']],
   }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } })).violations.map(rule =>
     ({ id: rule.id, nodes: rule.nodes.map(node => node.target) })));
+  const scan = await runAxe();
+  await page.getByRole('link',{name:'Verified Walkthrough',exact:true}).click();
+  await page.getByRole('heading',{name:'Verified Walkthrough',exact:true}).waitFor();
+  const walkthroughScan = await runAxe();
   const mobile = await context.newPage();
   await mobile.setViewportSize({ width: 390, height: 844 });
   await mobile.goto(origin);
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   await mobile.getByLabel('Workspace view').selectOption('walkthrough');
+  await mobile.getByRole('button',{name:'Open view'}).click();
   await mobile.getByRole('heading',{name:'Verified Walkthrough',exact:true}).waitFor();
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
   assert.deepEqual(scan,[]);
+  assert.deepEqual(walkthroughScan,[]);
   console.log(JSON.stringify({ nativeKeyboard: 'Tab skipped original and activated repaired Continue after Enter', reportImport: 'Recorded report loaded',
     extensionDownload: 'tablift-capture.zip', mobileWidth: 390, focusRing: 'visible', reducedMotion: true,
     proofDownload: 'tablift-workshop-repair-proof.json', keyboardWalkthrough: true,
-    externalRequests: external.length, jsErrors: errors.length, axeWorkspaceViolations: scan }, null, 2));
+    externalRequests: external.length, jsErrors: errors.length, axeWorkspaceViolations: scan,
+    axeWalkthroughViolations: walkthroughScan }, null, 2));
 } finally { await browser.close(); }

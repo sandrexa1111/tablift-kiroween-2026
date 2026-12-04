@@ -23,7 +23,7 @@ TABLIFT turns that behavior into an engineering artifact. Capture records real T
 
 ## Why Frankenstein
 
-TABLIFT joins human interaction evidence, native browser automation, model reasoning, exact source editing, cryptographic artifact identity and deterministic regression testing. The agent proposes the repair. The browser earns the result. A team can inspect and rerun the evidence after the next release.
+TABLIFT joins human interaction evidence, native browser automation, model reasoning, exact source editing, cryptographic artifact identity and deterministic regression testing. The agent proposes the repair. The browser earns the result. A team can inspect and rerun the evidence after the next release. A university maintaining a registration flow, a public agency maintaining a service portal, or a software company maintaining a shared component can keep the same reviewed requirement in its repository and see when a release breaks it.
 
 ## How Kiro helped
 
@@ -31,7 +31,7 @@ Kiro authored native feature and bugfix specifications, built parts of Capture a
 
 ## How to try it
 
-Open the public app. Try the keyboard fixture, compare the focus journey, inspect recorded browser outcomes, and download Guardian’s contract. To run live, install the pinned Node dependencies with `npm ci`, install Chromium with `npx playwright install chromium`, start Ollama with `qwen3.5:4b`, then run `npm run workspace` and open its private URL.
+Open the public app and select **Experience a verified repair**. Inspect the focus journey, exact AI-produced change and independent browser outcomes. Download the proof dossier or the Guardian contract. To run live, install the pinned Node dependencies with `npm ci`, install Chromium with `npx playwright install chromium`, start Ollama with `qwen3.5:4b`, then run `npm run workspace` and open its private URL.
 
 Live source repair covers explicitly scoped, clean local static Git projects. The published results cover specific keyboard interactions in Chromium. They do not establish full accessibility coverage or independent user adoption.
 

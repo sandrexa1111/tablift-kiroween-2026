@@ -37,10 +37,11 @@ app.innerHTML = `
       <a class="btn btn-ghost btn-sm install-top" href="${zip}" download>Get Capture <span aria-hidden="true">↓</span></a>
     </div>
   </header>
-  <div class="mobile-workspace-nav">
+  <nav class="mobile-workspace-nav" aria-label="Mobile workspace">
     <label for="mobile-route">Workspace view</label>
     <select class="field-input" id="mobile-route"></select>
-  </div>
+    <button class="btn btn-ghost btn-sm" id="mobile-open-route" type="button">Open view</button>
+  </nav>
   <div class="v4-shell">
     <aside class="v4-sidebar">
       <nav class="v4-nav" aria-label="Engineering workspace"></nav>
@@ -58,12 +59,12 @@ app.innerHTML = `
 `;
 
 const main = app.querySelector<HTMLElement>('main')!;
-const nav = app.querySelector<HTMLElement>('nav')!;
+const nav = app.querySelector<HTMLElement>('.v4-nav')!;
 const pages = app.querySelector<HTMLElement>('.v4-panels')!;
 const heading = app.querySelector('h1')!;
 const description = app.querySelector<HTMLElement>('.route-description')!;
 const mobileRoute = app.querySelector<HTMLSelectElement>('#mobile-route')!;
-mobileRoute.addEventListener('change',()=> { location.hash = mobileRoute.value; });
+app.querySelector('#mobile-open-route')?.addEventListener('click',()=> { location.hash = mobileRoute.value; });
 const panels = new Map<string,HTMLElement>();
 const links = new Map<string,HTMLAnchorElement>();
 for (const [id,label,icon] of routes) {

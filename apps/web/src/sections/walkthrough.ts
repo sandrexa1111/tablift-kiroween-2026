@@ -1,4 +1,5 @@
 import proof from '../../../../docs/cases/controlled/repair-proof.json';
+import archived from '../../../../docs/cases/controlled/live-workspace.json';
 import { guardianPack, verificationSummary } from './cases.ts';
 import { button, download, focusJourneyMap, node, outcome } from './journey-map.ts';
 
@@ -50,16 +51,17 @@ export function walkthrough() {
     node('p',proof.contract.expected),
     node('p','Guardian also checks that Schedule help still works independently.'),
     node('code',proof.receipt.contractHash,'digest'));
-  const patch = proof.patch.changes[0];
+  const patch = archived.patch.changes[0];
   const preview = node('pre', [
-    ...patch.before.split('\n').filter(line => !patch.after.split('\n').includes(line)).map(line => '- ' + line),
-    ...patch.after.split('\n').filter(line => !patch.before.split('\n').includes(line)).map(line => '+ ' + line),
+    ...patch.removed.map(line => '- ' + line),
+    ...patch.added.map(line => '+ ' + line),
   ].join('\n'),'code-diff');
   preview.tabIndex = 0;
   const repair = accordion('Inspect the exact source change',
     node('p','Qwen 3.5 4B replaced the mouse-only control with a native button. The operator approved the exact patch and the controller applied it to an isolated Git checkout.'),
     preview,
-    node('p', 'Original Git revision · ' + proof.receipt.sourceRevision, 'work-meta'));
+    node('p', 'Original Git revision · ' + proof.receipt.sourceRevision, 'work-meta'),
+    node('p', 'Patch SHA-256 · ' + archived.patch.hash, 'work-meta'));
   const lab = accordion('Inspect independent verification', verificationSummary(runs),
     node('p','Both browser runs were bound to the same approved contract. The repaired checkout passed all three assertions.'));
   const actions = node('div',undefined,'work-actions');
@@ -67,9 +69,10 @@ export function walkthrough() {
   actions.append(proofDownload(),button('Download Guardian contract',()=>download('contract.json',JSON.stringify(proof.contract,null,2))),
     button('Download CI step',()=>download('guardian-step.yml',bundle.ci.step,'text/yaml')),link('See the regression catch','#guardian'));
   const protection = node('section',undefined,'work-card proof-download');
-  protection.append(node('h2','Carry the proof into the next release'),
+  protection.append(node('h2','Proof-Carrying Repair'),
     node('p','Take the exact patch, source revision, model calls, operator approvals and before‑and‑after Chromium receipts. Verify the artifact identities locally and use Guardian to rerun the behavior.'),
-    actions,node('code',proof.guardian.verification,'digest'));
+    actions,node('code',proof.guardian.verification,'digest'),
+    node('p','The hashes bind the recorded artifacts. Independent browser reruns establish the behavior on a specific checkout.','work-meta'));
   root.append(path,contract,repair,lab,protection,
     link('Explore the independent CodeOrbit case','#cases'));
   return root;

@@ -12,6 +12,8 @@ export type GenerationRequest = {
   schema: Record<string, unknown>;
   outputTokens: number;
   reasoning?: boolean;
+  sourceText?: boolean;
+  variation?: boolean;
   signal: AbortSignal;
 };
 
@@ -78,8 +80,9 @@ export function createHttpProvider(config: ProviderConfig) {
       switch (kind) {
         case 'ollama':
           endpoint = base + '/api/chat';
-          body = { model, messages: standard, stream: false, think: request.reasoning ?? false, format: request.schema,
-            options: { num_ctx: 8192, num_predict: request.outputTokens, temperature: 0 } };
+          body = { model, messages: standard, stream: false, think: request.reasoning ?? false,
+            ...(request.sourceText ? {} : { format: request.schema }),
+            options: { num_ctx: 8192, num_predict: request.outputTokens, temperature: request.variation ? 0.2 : 0 } };
           break;
         case 'compatible-local':
           endpoint = base + '/v1/chat/completions';
@@ -132,7 +135,7 @@ export function createHttpProvider(config: ProviderConfig) {
       switch (kind) {
         case 'ollama':
           actual = text(data.model);
-          value = JSON.parse(text(object(data.message).content));
+          value = request.sourceText ? text(object(data.message).content).trim() : JSON.parse(text(object(data.message).content));
           inputTokens = tokens(data.prompt_eval_count);
           outputTokens = tokens(data.eval_count);
           break;

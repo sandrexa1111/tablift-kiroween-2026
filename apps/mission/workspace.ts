@@ -6,7 +6,6 @@ import { z } from 'zod';
 import { digestJSON } from '../../packages/core/journey-schema.js';
 import { initializeMission, MissionController, readMission, scopeSchema } from '../../packages/agent/src/mission-controller.js';
 import { previewPatch } from '../../packages/agent/src/approved-source.js';
-import { createRepairProof } from '../../packages/core/repair-proof.js';
 
 const projectId = z.string().regex(/^[a-z0-9][a-z0-9-]{0,49}$/);
 const hash = z.string().regex(/^[0-9a-f]{64}$/);
@@ -153,8 +152,7 @@ export async function createWorkspace(options: {
       if (!existsSync(directory)) return send(res, 409, { error: 'Verify an approved repair before exporting proof.' });
       const state = readMission(directory);
       if (state.phase !== 'VERIFIED') return send(res, 409, { error: 'Verify an approved repair before exporting proof.' });
-      const receipt = new MissionController(directory, state, new AbortController().signal).receipt();
-      return send(res, 200, createRepairProof({ contract: state.frozen, patch: state.patch, evidence: state.evidence, receipt }));
+      return send(res, 200, new MissionController(directory, state, new AbortController().signal).proof());
     }
     if (route !== '/api/actions' || req.method !== 'POST') return send(res, 404, { error: 'Action route not found.' });
     if (req.headers['content-type']?.split(';')[0] !== 'application/json') {

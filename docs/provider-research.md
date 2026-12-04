@@ -12,3 +12,5 @@ For a public Gemini API client in the EEA, UK or Switzerland, Google requires Pa
 
 
 The V4 experiment uses actual local `qwen3.5:4b` and `qwen3.5:9b` models. An approved Ollama scope can opt into `provider.ollamaReasoning` for larger repair requests. The controller displays the configured mode, records actual model calls and token totals, and uses the structured final response. The reasoning trace is not retained. [Ollama reasoning controls](https://docs.ollama.com/capabilities/thinking) · [Qwen 3.5 9B listing](https://ollama.com/library/qwen3.5:9b)
+
+On December 4 the local runtime reported `qwen3.5:9b` and `qwen3.5:4b`. The workspace had no configured Google, Gemini or Anthropic API credential. The stronger already-installed 9B model was used for external repairs, and the 4B model remains the Workshop fallback. No new provider subscription, model download or billable API usage was incurred during this sprint.

@@ -84,11 +84,19 @@ async function executeCheck(page: Page, journey: Journey, check: JourneyCheck, a
   if (!opened) return result('FAIL', 'Opening the dialog did not move focus into it.');
   if (check.kind === 'modalContainsFocus') {
     for (const key of ['Shift+Tab', 'Tab']) {
-      for (let i = 0; i < check.steps; i++) {
-        await page.keyboard.press(key);
-        const match = await inside();
-        steps.push(await trace(page, key, match));
-        if (!match) return result('FAIL', 'Keyboard focus left the still-open dialog.');
+      const initial = check.requireTraversal ? await page.evaluateHandle(() => document.activeElement) : undefined;
+      let changed = !initial;
+      try {
+        for (let i = 0; i < check.steps; i++) {
+          await page.keyboard.press(key);
+          const match = await inside();
+          steps.push(await trace(page, key, match));
+          if (!match) return result('FAIL', 'Keyboard focus left the still-open dialog.');
+          if (initial && !changed) changed = await initial.evaluate(element => element !== document.activeElement);
+        }
+        if (!changed) return result('FAIL', key + ' stayed on the same dialog control for all reviewed steps.');
+      } finally {
+        await initial?.dispose();
       }
     }
     await page.keyboard.press('Escape');
@@ -97,7 +105,9 @@ async function executeCheck(page: Page, journey: Journey, check: JourneyCheck, a
     } catch {
       return result('FAIL', 'Keyboard focus stayed inside, but Escape could not exit the dialog.');
     }
-    return result('PASS', 'Focus stayed within the dialog in both directions and Escape exited.');
+    return result('PASS', check.requireTraversal
+      ? 'Focus moved between controls within the dialog in both directions and Escape exited.'
+      : 'Focus stayed within the dialog in both directions and Escape exited.');
   }
   await page.keyboard.press(check.closeKey);
   try {
