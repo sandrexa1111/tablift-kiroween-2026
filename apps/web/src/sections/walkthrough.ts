@@ -3,6 +3,7 @@ import archived from '../../../../docs/cases/controlled/live-workspace.json';
 import { adversaryEvidence, guardianPack, orbitContract, orbitProofDownload, orbitRepairContract, orbitVerificationReplay,
   recordedOrbitRuns, repairComposition, repo, verificationSummary } from './cases.ts';
 import { button, download, focusJourneyMap, node, outcome } from './journey-map.ts';
+import { checksRatio, stages } from './apex-evidence.ts';
 
 function link(label: string, url: string, primary = false) {
   const anchor = node('a',label,'btn btn-sm btn-' + (primary ? 'primary' : 'ghost'));
@@ -29,12 +30,12 @@ export function walkthrough() {
     node('h2','Focus escaped the “Add a skill” dialog'),
     node('p','Shift+Tab reached a control behind the open dialog. Escape left focus on the page body. TABLIFT combined Qwen edits from two missions to repair the reviewed keyboard journey.'));
   const flagshipActions = node('div',undefined,'work-actions');
-  flagshipActions.append(orbitProofDownload(),link('Inspect the CodeOrbit repair','#cases'));
+  flagshipActions.append(orbitProofDownload(),link('Open the repair canvas','#engineering'),link('Inspect the CodeOrbit repair','#cases'));
   intro.append(flagshipActions);
   const externalResults = node('div',undefined,'walkthrough-result');
-  for (const run of recordedOrbitRuns) {
+  for (const stage of stages) {
     const row = node('div',undefined,'proof-line');
-    row.append(node('strong',run.label),outcome(run.receipt.status));
+    row.append(node('strong',stage.label),node('code',`${checksRatio(stage)} assertions`),outcome(stage.state==='partial'?'PARTIAL':stage.result.status));
     externalResults.append(row);
   }
   externalResults.append(node('p','Same frozen contract · Independent Chromium','work-meta'));

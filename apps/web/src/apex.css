@@ -1,0 +1,305 @@
+@font-face {
+  font-family: Geist;
+  src: url('./assets/Geist-Variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('./assets/GeistMono-Variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --paper: #f7f7f3;
+  --paper-mid: #f0f2f4;
+  --paper-deep: #e8ebee;
+  --surface: #fff;
+  --ink: #101828;
+  --ink-mid: #344255;
+  --ink-light: #536174;
+  --rule: #e1e5eb;
+  --cobalt: #3155ff;
+  --cobalt-dark: #233ecb;
+  --cobalt-pale: #eff2ff;
+  --verified: #087f5b;
+  --failure: #c43d3d;
+  --partial: #a56812;
+  --technical: #101827;
+  --font-sans: Geist, -apple-system, system-ui, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+}
+body { font-size:.9375rem; line-height:1.55; }
+h1,h2,h3 { font-weight:620; letter-spacing:-.04em; }
+.apex-kicker { color:var(--ink-light); font:650 .67rem/1.35 var(--font-mono); letter-spacing:.075em; }
+.v4-header { min-height:59px; padding:0 clamp(1rem,3vw,2.25rem); background:#fff; }
+.v4-brand { gap:.6rem; font-size:.96rem; letter-spacing:.045em; }
+.v4-mark { width:32px; height:32px; border-radius:7px; background:#253fd5; }
+.environment { gap:.5rem; color:#465268; }
+.environment span { width:7px; height:7px; background:#536cad; }
+.v4-shell { grid-template-columns:197px minmax(0,1fr); min-height:calc(100vh - 59px); }
+.v4-sidebar { background:#f3f4f2; padding:.9rem .65rem; }
+.v4-nav { gap:.1rem; }
+.apex-nav-group { padding:.76rem .6rem .24rem; color:#526076; font:620 .66rem/1.35 var(--font-mono); letter-spacing:.035em; }
+.apex-nav-group:first-child { padding-top:.35rem; }
+.v4-nav-item { min-height:35px; border-radius:6px; padding:.33rem .56rem; gap:.55rem; font-size:.79rem; }
+.v4-nav-item:hover { background:#e9ecf1; }
+.v4-nav-item[aria-current] { background:#e8edff; color:#233eb9; border-color:#dbe2fd; font-weight:640; }
+.rail-icon { color:#405878; font-size:1rem; width:1.1rem; }
+.v4-aside-footer { margin-top:auto; padding:1.4rem .62rem .4rem; }
+.v4-aside-footer a { color:#47566e; text-decoration:none; }
+.v4-main { max-width:1515px; padding:1.8rem clamp(1.1rem,3.2vw,3rem) 3.2rem; }
+.v4-title { margin-bottom:1.3rem; }
+.v4-title h1 { font-size:clamp(1.9rem,3.5vw,2.75rem); margin:.25rem 0 .28rem; }
+.v4-title .work-context, .work-context { font-family:var(--font-mono); letter-spacing:.075em; color:#4b5e78; }
+.v4-title .route-description { font-size:.88rem; }
+[data-apex-view='overview'] .v4-title { margin:0 0 .85rem; }
+.work-card { border-radius:8px; padding:1.15rem; }
+.work-card h2 { font-size:1.38rem; }
+.work-card h3 { letter-spacing:-.015em; }
+.btn { border-radius:6px; font-family:var(--font-sans); }
+.btn-primary { background:var(--cobalt); border-color:var(--cobalt); color:#fff; }
+.btn-primary:hover { background:var(--cobalt-dark); border-color:var(--cobalt-dark); color:#fff; }
+.btn-ghost { border-color:#d5dce7; color:#293750; }
+.btn-ghost:hover { background:#eef2ff; border-color:#cdd7f1; color:#1e369e; }
+.work-pass { background:#e6f4ee; color:#086648; border-color:#c9e6da; }
+.work-fail { background:#fff0ee; color:#9d2c2d; border-color:#f2d1cd; }
+.work-review { background:#fcf1d8; color:#785012; border-color:#eedcb8; }
+.mobile-workspace-nav { background:#eef0ef; }
+:focus-visible { outline:3px solid #3155ff; outline-offset:3px; }
+.apex-intro { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:.6rem 1.5rem; margin-bottom:1rem; }
+.apex-intro > p { max-width:64ch; color:#425068; font-size:.93rem; }
+.apex-intro .work-actions { margin:0; flex-shrink:0; }
+.apex-intro .btn { min-height:41px; }
+.apex-home { display:grid; gap:1.15rem; min-width:0; }
+.apex-home-note { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; border-top:1px solid var(--rule); padding:1rem 0; }
+.apex-home-note > article { display:grid; align-content:start; gap:.38rem; min-width:0; }
+.apex-home-note h2 { font-size:1rem; letter-spacing:-.015em; }
+.apex-home-note p { color:var(--ink-light); font-size:.84rem; }
+.apex-home-note .btn { justify-self:start; }
+.apex-canvas { background:#fff; border:1px solid #dfe4ec; border-radius:9px; min-width:0; overflow:clip; }
+.apex-canvas-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.48rem 1.25rem; padding:.92rem 1.05rem .85rem; }
+.apex-canvas-header h2 { margin:.18rem 0 0; font-size:clamp(1.25rem,2.6vw,1.55rem); }
+.apex-recorded { display:inline-flex; align-items:center; gap:.4rem; color:#52637c; font-size:.73rem; }
+.apex-record-dot { display:inline-block; width:7px; height:7px; border-radius:99px; background:#8a9ab8; }
+.apex-stages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-block:1px solid var(--rule); }
+.apex-stage { appearance:none; border:0; color:var(--ink); background:#fbfcfd; border-right:1px solid var(--rule); cursor:pointer; padding:.6rem .95rem;
+  min-width:0; min-height:54px; display:flex; align-items:center; justify-content:space-between; gap:.5rem; text-align:left; font:inherit; }
+.apex-stage:last-child { border-right:0; }
+.apex-stage:hover { background:#f0f4ff; }
+.apex-stage[aria-pressed='true'] { background:#eef2ff; box-shadow:inset 0 -3px #3155ff; }
+.apex-stage:focus-visible { outline-offset:-4px; }
+.apex-stage-label { font-weight:630; font-size:.79rem; }
+.apex-stage-count { font:650 1.25rem/1 var(--font-mono); color:#445269; }
+.apex-stage[data-state='fail'] .apex-stage-count { color:#a83232; }
+.apex-stage[data-state='partial'] .apex-stage-count { color:#805316; }
+.apex-stage[data-state='pass'] .apex-stage-count { color:#087554; }
+.apex-canvas-frame { display:grid; grid-template-columns:minmax(0,1fr) minmax(235px,27%); }
+.apex-graph-board { min-width:0; position:relative; background:radial-gradient(circle,#283750 .8px,transparent 1.1px),#101827; background-size:17px 17px; color:#eef2fb; padding:.8rem .35rem .7rem; }
+.apex-graph { position:relative; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(3,62px); gap:13px 10px; align-items:center; padding:0 2.7%; min-height:239px; }
+.apex-graph > svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.apex-edge { fill:none; stroke:#647ea7; stroke-width:1.35; vector-effect:non-scaling-stroke; transition:stroke .16s ease; }
+.apex-edge-active { stroke:#a8baff; stroke-width:1.9; }
+.apex-edge-tip { fill:none; stroke:#8ba3da; stroke-width:1.6; }
+.apex-graph-node { display:flex; position:relative; z-index:1; align-items:center; gap:.4rem; color:#edf3ff; font:inherit; text-align:left; width:min(100%,165px); min-width:0;
+  background:#1b263b; border:1px solid #405275; padding:.44rem .49rem; min-height:55px; border-radius:6px; cursor:pointer; justify-self:center;
+  transition:background .16s ease,border-color .16s ease; }
+.apex-graph-node:hover { background:#263754; }
+.apex-graph-node[aria-pressed='true'] { background:#26395f; border-color:#9bb2ff; box-shadow:0 0 0 2px #4368d0; }
+.apex-graph-node:focus-visible { outline-color:#b8caff; }
+.apex-graph-node[data-point='original'] { grid-area:1/1; }
+.apex-graph-node[data-point='defect'] { grid-area:1/2; }
+.apex-graph-node[data-point='opener'] { grid-area:1/3; }
+.apex-graph-node[data-point='keyboard'] { grid-area:2/3; }
+.apex-graph-node[data-point='composition'] { grid-area:1/4/3/5; }
+.apex-graph-node[data-point='approval'] { grid-area:3/4; }
+.apex-graph-node[data-point='verification'] { grid-area:3/3; }
+.apex-graph-node[data-point='verified'] { grid-area:3/2; }
+.apex-node-copy { min-width:0; display:grid; gap:.2rem; }
+.apex-node-copy strong { font-size:.79rem; line-height:1.2; }
+.apex-node-copy small { color:#b5c3dd; font:500 .63rem/1.25 var(--font-mono); overflow-wrap:anywhere; }
+.apex-node-dot { flex:0 0 7px; width:7px; height:7px; border-radius:50%; background:#93adf8; }
+[data-state='fail'] .apex-node-dot { background:#ff9292; }
+[data-state='partial'] .apex-node-dot { background:#f2bd66; }
+[data-state='pass'] .apex-node-dot { background:#61d9a8; }
+.apex-graph-node[data-state='pass'] { border-color:#3a856b; }
+.apex-mobile-inspect { display:none; }
+.apex-linear { padding:.15rem .65rem; color:#b8c6df; font-size:.72rem; }
+.apex-linear summary { width:max-content; max-width:100%; cursor:pointer; }
+.apex-linear ol { padding-left:1.2rem; margin:.45rem 0; }
+.apex-linear li { margin:.2rem 0; }
+.apex-graph-readout { padding:.35rem .65rem 0; color:#c8d4e9; font:500 .67rem/1.35 var(--font-mono); }
+.apex-canvas-inspector { padding:.73rem .85rem; min-width:0; border-left:1px solid var(--rule); align-self:stretch; }
+.apex-inspector-bar { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .4rem; margin:0 0 .46rem; }
+.apex-inspector-bar .apex-kicker { flex-basis:100%; }
+.apex-inspector-heading { font-size:1.15rem; }
+.apex-inspector-body { display:grid; gap:.58rem; justify-items:start; min-width:0; }
+.apex-inspector-body > p { font-size:.78rem; color:var(--ink-light); }
+.apex-inspector-body > :is(ul,dl,details) { width:100%; min-width:0; }
+.apex-assertions { display:grid; gap:0; list-style:none; margin:0; padding:0; }
+.apex-assertions li { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; padding:.36rem 0; border-top:1px solid var(--rule); min-width:0; }
+.apex-assertions strong { font-size:.73rem; }
+.apex-assertions p { color:var(--ink-light); font-size:.69rem; line-height:1.38; }
+.apex-assertions .work-outcome { flex-shrink:0; padding:.14rem .34rem; font-size:.61rem; }
+.apex-meta { display:grid; gap:.23rem; margin:0; }
+.apex-meta dt { font-weight:650; font-size:.71rem; }
+.apex-meta dd { margin:0 0 .23rem; overflow-wrap:anywhere; font:.68rem/1.4 var(--font-mono); color:#44536a; }
+.apex-text { font-size:.73rem; }
+.apex-text summary { color:#2239ad; cursor:pointer; }
+.apex-canvas-footer { display:flex; gap:.5rem; flex-wrap:wrap; padding:.8rem 1rem; border-top:1px solid var(--rule); }
+.apex-engineering { display:grid; gap:1.12rem; min-width:0; }
+.apex-canvas .code-diff { background:var(--technical); }
+@media (max-width:1120px) {
+  .v4-shell { grid-template-columns:169px minmax(0,1fr); }
+  .apex-canvas-frame { grid-template-columns:minmax(0,1fr) minmax(215px,27%); }
+  .apex-graph-node { padding:.35rem; gap:.28rem; }
+}
+@media (max-width:950px) {
+  .apex-canvas-frame { grid-template-columns:minmax(0,1fr); }
+  .apex-canvas-inspector { border-left:0; border-top:1px solid var(--rule); }
+  .apex-mobile-inspect { display:inline-flex; min-height:40px; align-items:center; padding:.3rem .6rem;
+    margin:.4rem .65rem; border:1px solid #617cb1; border-radius:5px; background:#253856; color:#f0f3ff; font:600 .75rem var(--font-sans); cursor:pointer; }
+  .apex-mobile-inspect:focus-visible { outline-color:#b8caff; }
+}
+@media (max-width:760px) {
+  .v4-shell { grid-template-columns:minmax(0,1fr); }
+  .v4-sidebar { display:none; }
+  .mobile-workspace-nav { display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:center; gap:.22rem .6rem; padding:.4rem .82rem; border-bottom:1px solid var(--rule); }
+  .mobile-workspace-nav label { grid-column:1/-1; font-size:.68rem; }
+  .v4-header { min-height:52px; }
+  .v4-main { padding:1.05rem .82rem 2.7rem; }
+  .v4-title { margin-bottom:.8rem; }
+  .v4-title h1 { font-size:clamp(1.8rem,5.2vw,2.35rem); }
+  .apex-intro { margin-bottom:.8rem; }
+  .apex-intro > p { font-size:.82rem; }
+}
+@media(max-width:540px) {
+  .apex-stage { display:grid; gap:.23rem; align-content:start; padding:.5rem .46rem; min-height:65px; }
+  .apex-stage-label { font-size:.68rem; }
+  .apex-stage-count { font-size:.97rem; }
+  .apex-canvas-header { padding:.65rem .62rem; }
+  .apex-graph-board { padding:.5rem .38rem; }
+  .apex-graph { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,47px); gap:1.05rem .95rem; min-height:0; padding:0; }
+  .apex-graph .apex-graph-node { width:100%; min-height:46px; gap:.36rem; padding:.39rem; }
+  .apex-graph-node[data-point='opener'] { grid-area:2/1; }
+  .apex-graph-node[data-point='keyboard'] { grid-area:2/2; }
+  .apex-graph-node[data-point='composition'] { grid-area:3/1; }
+  .apex-graph-node[data-point='approval'] { grid-area:3/2; }
+  .apex-graph-node[data-point='verification'] { grid-area:4/2; }
+  .apex-graph-node[data-point='verified'] { grid-area:4/1; }
+  .apex-inspector-body > p { font-size:.8rem; }
+  .apex-canvas-inspector { padding:.7rem; }
+  .apex-home-note { grid-template-columns:minmax(0,1fr); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .apex-graph-node,.apex-edge { transition:none; }
+}
+.apex-module-header { padding:1.04rem 1.15rem; display:grid; gap:.3rem; }
+.apex-module-header h2 { font-size:clamp(1.3rem,2.4vw,1.72rem); }
+.apex-module-header > :last-child { color:var(--ink-light); font-size:.84rem; }
+.apex-focus,.apex-matrix-module,.apex-studio,.apex-proof { background:#fff; border:1px solid var(--rule); border-radius:8px; min-width:0; overflow:clip; }
+.apex-focus-surface { padding:.85rem 1.06rem; color:#e7eefb; background:radial-gradient(circle,#304058 1px,transparent 1.3px),#101827; background-size:17px 17px; }
+.apex-focus-surface .apex-kicker { color:#b3c2de; }
+.apex-focus-lane { display:grid; grid-template-columns:125px minmax(0,1fr); gap:.68rem; border-top:1px solid #32425e; padding:.65rem 0; align-items:start; }
+.apex-focus-lane:nth-child(2) { border-top:0; }
+.apex-lane-label { display:grid; gap:.2rem; font-size:.78rem; }
+.apex-lane-label kbd { width:max-content; color:#e1e9fa; border-color:#586b8c; background:#25344c; box-shadow:none; }
+.apex-focus-path { display:flex; flex-wrap:wrap; gap:.35rem .78rem; list-style:none; margin:0; padding:0; }
+.apex-focus-path li { position:relative; }
+.apex-focus-path li:not(:last-child)::after { content:'›'; position:absolute; color:#8da4ca; inset-inline-end:-.57rem; top:28%; font-weight:650; }
+.apex-focus-point { background:#21334c;color:#ecf2ff; border:1px solid #4d688f; min-width:58px; min-height:52px; border-radius:5px;
+  padding:.27rem .32rem; font:inherit; line-height:1.1; display:grid; gap:.1rem; text-align:left; cursor:pointer; }
+.apex-focus-point:hover { background:#2e4569; }
+.apex-focus-point[data-match='false'] { border-color:#db7772; background:#492c35; }
+.apex-focus-point[aria-current] { outline:2px solid #aebffc; outline-offset:1px; }
+.apex-focus-point:focus-visible { outline:3px solid #c1ccff; outline-offset:2px; }
+.apex-focus-point strong { font-size:.72rem; white-space:nowrap; }
+.apex-focus-seq,.apex-focus-key { font:500 .585rem/1.26 var(--font-mono); color:#c0cde7; }
+.apex-focus-key { color:#d5dffe; }
+.apex-focus-unobserved { color:#cdd8ee; padding:.3rem 0; font-size:.77rem; }
+.apex-focus-readout { padding:.62rem 1rem; font:.75rem/1.45 var(--font-mono); background:#eef2fb; max-width:none; }
+.apex-focus-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; }
+.apex-focus-check { display:flex; align-items:flex-start; justify-content:space-between; gap:.45rem; padding:.9rem 1rem; border-bottom:1px solid var(--rule); }
+.apex-focus-check + .apex-focus-check { border-left:1px solid var(--rule); }
+.apex-focus-check h3 { font-size:.91rem; letter-spacing:-.02em; }
+.apex-focus-check p,.apex-focus-check code { color:var(--ink-light); font-size:.74rem; }
+.apex-focus-transcript { margin:.85rem 1rem; }
+.apex-focus-transcript ol { margin:.4rem 1.4rem; }
+.apex-focus > .btn { margin:0 1rem 1rem; }
+.apex-matrix { border-collapse:collapse; width:100%; table-layout:fixed; }
+.apex-matrix :is(th,td) { text-align:left; padding:.68rem .85rem; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; }
+.apex-matrix thead th { color:#4e5e75; font-size:.72rem; font-weight:630; background:#edf0f5; }
+.apex-matrix th:first-child { width:32%; }
+.apex-matrix tbody th { font-size:.82rem; font-weight:620; }
+.apex-matrix tbody small { display:block; font-size:.7rem; font-weight:400; margin-top:.14rem; }
+.apex-table-wrap { overflow:auto; max-width:100%; }
+.apex-matrix-module > .apex-text { margin:.8rem 1rem 0; }
+.apex-matrix-module > .work-actions,.apex-proof > .work-actions { margin:.9rem 1rem 1.05rem; }
+.apex-meta-band { max-width:none; display:flex; flex-wrap:wrap; gap:.35rem 1.25rem; padding:.65rem 1rem;
+  font:.7rem/1.35 var(--font-mono); color:#455571; background:#f2f4f8; border-block:1px solid var(--rule); overflow-wrap:anywhere; }
+.apex-guardian-receipts { display:grid; gap:.55rem; margin:.6rem 0; }
+.apex-guardian-receipts section { padding:.5rem .65rem; background:#f5f7fb; border:1px solid var(--rule); border-radius:6px; }
+.apex-guardian-receipts :is(code,p) { font-size:.74rem; overflow-wrap:anywhere; }
+.apex-mode-picker { display:flex; flex-wrap:wrap; min-width:0; gap:.34rem; padding:.58rem 1rem; background:#f0f3f8; border-block:1px solid var(--rule); }
+.apex-mode-picker .apex-mode { background:transparent; min-height:34px; }
+.apex-mode-picker .apex-mode[aria-pressed='true'] { background:#243fd4; border-color:#243fd4; color:#fff; }
+.apex-studio-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(225px,28%); }
+.apex-code-editor { min-width:0; background:#111928; color:#dce7ff; }
+.apex-code-file { max-width:none; border-bottom:1px solid #384970; background:#1b273d; color:#d6e0f6; padding:.72rem .9rem; font:520 .73rem var(--font-mono); }
+.apex-code-content { padding:.45rem 0 .75rem; min-width:0; max-height:430px; overflow:auto; scrollbar-color:#5973a5 #111928; }
+.apex-code-content:focus-visible { outline-offset:-4px; outline-color:#a6b9ff; }
+.apex-code-row { display:grid; grid-template-columns:3rem 3rem 1.4rem minmax(0,max-content); align-items:baseline;
+  min-width:100%; width:max-content; padding:.12rem .65rem .12rem 0; font:500 .735rem/1.45 var(--font-mono); white-space:pre; }
+.apex-code-row code { font:inherit; }
+.apex-code-number { color:#a0aeca; user-select:none; text-align:right; margin-right:.75rem; }
+.apex-code-marker { color:#c7d7f4; font-weight:700; }
+.apex-code-hunk { background:#1b2b48; color:#abbdff; margin:.3rem 0; }
+.apex-code-added { background:#15352e; }
+.apex-code-added .apex-code-marker { color:#91e9ba; }
+.apex-code-removed { background:#442d36; }
+.apex-code-removed .apex-code-marker { color:#ffb5bb; }
+.apex-syntax-keyword { color:#bdabff; }
+.apex-syntax-string { color:#a8e8bc; }
+.apex-syntax-value { color:#f6cb90; }
+.apex-syntax-comment { color:#a1b3d2; }
+.apex-studio-context { min-width:0; display:grid; gap:.66rem; align-content:start; padding:.8rem 1rem; border-left:1px solid var(--rule); }
+.apex-studio-context h3 { font-size:1.1rem; }
+.apex-studio-context > p { font-size:.8rem; color:var(--ink-light); }
+.apex-studio-context .btn { justify-self:start; }
+.apex-proof-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; padding:0 1rem; }
+.apex-proof-grid .apex-meta { margin:.55rem 0; }
+.apex-proof-grid h3 { margin-bottom:.45rem; }
+.apex-proof-grid .btn { margin-top:.55rem; }
+.apex-negative-module,.apex-proof > .apex-text { margin:.85rem 1rem 1rem; }
+.apex-negative-grid { display:grid; gap:.35rem; margin:.75rem 0; }
+.apex-negative-grid details { border:1px solid var(--rule); border-radius:5px; padding:.38rem .58rem; }
+.apex-negative-grid .diagnostic { padding:.45rem .2rem .2rem; }
+.apex-negative-label { display:inline-flex; gap:.65rem; align-items:center; }
+.apex-negative-label .work-outcome { color:#8e2d2f; background:#fff0ee; border-color:#f2d1cd; }
+@media (max-width:950px) {
+  .apex-studio-body { grid-template-columns:minmax(0,1fr); }
+  .apex-studio-context { border-left:0; border-top:1px solid var(--rule); }
+}
+@media (max-width:600px) {
+  .apex-module-header { padding:.75rem .7rem; }
+  .apex-focus-surface { padding:.7rem .55rem; }
+  .apex-focus-lane { grid-template-columns:minmax(0,1fr); }
+  .apex-lane-label { display:flex; align-items:center; justify-content:space-between; }
+  .apex-focus-checks,.apex-proof-grid { grid-template-columns:minmax(0,1fr); }
+  .apex-focus-check + .apex-focus-check { border-left:0; }
+  .apex-focus-check { padding:.65rem .7rem; }
+  .apex-matrix th:first-child { width:34%; }
+  .apex-matrix :is(th,td) { padding:.48rem .3rem; }
+  .apex-matrix :is(th,td) .work-outcome { padding:.12rem .22rem; font-size:.59rem; }
+  .apex-guardian-matrix { table-layout:auto; }
+  .apex-guardian-matrix thead th { font-size:.61rem; }
+  .apex-guardian-matrix tbody th { font-size:.73rem; }
+  .apex-guardian-matrix tbody small { display:none; }
+  .apex-code-row { grid-template-columns:1.8rem 1.8rem 1rem minmax(0,max-content); }
+  .apex-code-number { margin-right:.33rem; }
+  .apex-proof-grid { padding:0 .65rem; }
+  .apex-negative-module,.apex-proof > .apex-text { margin:.7rem .65rem; }
+}
