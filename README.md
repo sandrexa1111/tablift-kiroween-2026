@@ -8,13 +8,25 @@ TABLIFT records real keyboard barriers, turns reviewed intent into a portable Jo
 
 ## Try it
 
-Choose **Experience a verified repair** to see a genuine recorded Qwen proposal and the independent Chromium outcomes. Download its proof-carrying repair dossier, then run `npm run guardian -- check-dossier tablift-workshop-repair-proof.json` to validate the recorded artifact bindings. Use a fresh browser rerun to reproduce the behavior.
+Choose **Experience a verified repair** to see two recorded Qwen edits for CodeOrbit and the independent Chromium outcomes. Download its dossier, then run `npm run guardian -- check-dossier tablift-codeorbit-repair-proof.json` to validate the recorded artifact bindings. Use a fresh browser rerun to reproduce the behavior.
 
 1. Open **Browser Capture**, start recording, and press Tab through the workshop. The original skips Continue. The repaired variant accepts Tab and Enter.
 2. Open **Focus Journey Map** for the independently reported CodeOrbit dialog. Compare the observed focus paths and review the exact source correction and browser assertions.
 3. Open **Guardian** to see four regression outcomes. **Agent Observatory** contains a recorded, genuinely executed local model mission.
 
 Chrome Capture can record your authorized browser page. Extract the ZIP, enable Developer mode at `chrome://extensions`, and choose **Load unpacked**. Open TABLIFT Capture from the toolbar and choose **Start**. Close the popup, use Tab or Shift+Tab on the page, then reopen Capture to stop and export. A page change or tab switch ends the recording. Import the report into **Capture Reports** for the focus map. Capture stores projected focus and Tab metadata locally.
+
+## Verified engineering results
+
+| Check | Observed outcome |
+| --- | --- |
+| CodeOrbit, original / opener-only / composed | **FAIL → FAIL → PASS** on a fresh checkout under the same frozen Chromium contract. The composed candidate reached at least ten distinct controls per direction across 12 key presses, restored the opener on Escape, and kept sample data keyboard reachable. |
+| Exact source composition | Independent artifact replay reconstructed both recorded approved patch hashes and the exact combined bytes without another model call. |
+| Rejection controls | Five deliberate negative controls were rejected, including a changed proof with a recomputed outer digest that disagreed with the approved patch identity. |
+| Workshop and Guardian | A fresh Qwen Workshop repair passed all three assertions. Guardian independently reproduced **FAIL → PASS → FAIL → PASS** across the original, repaired, deliberately regressed and harmless-change fixture. |
+| Testing and runtime scope | 49 automated tests passed, including 26 Kiro-authored source-anchor tests. The external V5 experiment recorded 120 model calls, 32 tool calls and 18 attempts across 15 missions. Many proposals were invalid or incomplete. |
+
+Run the published CodeOrbit patches from fresh isolated copies with `npx --no-install tsx docs/cases/codeorbit/reproduce.ts --include-partial` after installing Chromium. The two Qwen edits came from separate recorded missions, and the final combination required exact operator approval. Behavioral coverage is one Chromium dialog on the pinned revision. Artifact hashes check local consistency. [Receipts and replay commands](docs/evaluation/v6) · [Kiro write-up](docs/kiro-usage.md)
 
 ## Run locally
 

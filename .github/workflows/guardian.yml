@@ -22,6 +22,9 @@ jobs:
       - run: npm run guardian -- check-sample
       - run: npm run guardian -- proof
       - run: npm run guardian -- check-dossier docs/cases/controlled/repair-proof.json
+      - run: npm run guardian -- check-dossier docs/cases/codeorbit/runtime-generated.proof.json
+      - run: npx --no-install tsx docs/evaluation/v6/composition.ts
+      - run: npx --no-install tsx docs/evaluation/v6/adversary.ts
       - run: npm run build
       - name: Test the built workspace with Chromium
         run: |

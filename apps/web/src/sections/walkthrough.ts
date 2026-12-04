@@ -1,6 +1,7 @@
 import proof from '../../../../docs/cases/controlled/repair-proof.json';
 import archived from '../../../../docs/cases/controlled/live-workspace.json';
-import { guardianPack, orbitProofDownload, recordedOrbitRuns, verificationSummary } from './cases.ts';
+import { adversaryEvidence, guardianPack, orbitContract, orbitProofDownload, orbitRepairContract, orbitVerificationReplay,
+  recordedOrbitRuns, repairComposition, repo, verificationSummary } from './cases.ts';
 import { button, download, focusJourneyMap, node, outcome } from './journey-map.ts';
 
 function link(label: string, url: string, primary = false) {
@@ -14,15 +15,21 @@ export function proofDownload() {
     download('tablift-workshop-repair-proof.json', JSON.stringify(proof, null, 2)), 'primary');
 }
 
+function accordion(heading: string, ...content: HTMLElement[]) {
+  const section = node('details',undefined,'work-card guided-stage');
+  section.append(node('summary',heading),...content);
+  return section;
+}
+
 export function walkthrough() {
   const root = node('div', undefined, 'judge-walkthrough');
   const flagship = node('section',undefined,'walkthrough-summary');
   const intro = node('div');
   intro.append(node('p','RECORDED RUNTIME REPAIR · CODEORBIT','work-context'),
-    node('h2','A real dialog let keyboard focus escape'),
-    node('p','TABLIFT composed two genuine Qwen source edits for this independently reported issue. The same browser contract failed on the pinned original and passed on the approved isolated candidate.'));
+    node('h2','Focus escaped the “Add a skill” dialog'),
+    node('p','Shift+Tab reached a control behind the open dialog. Escape left focus on the page body. TABLIFT combined Qwen edits from two missions to repair the reviewed keyboard journey.'));
   const flagshipActions = node('div',undefined,'work-actions');
-  flagshipActions.append(link('Inspect the CodeOrbit repair','#cases'), orbitProofDownload());
+  flagshipActions.append(orbitProofDownload(),link('Inspect the CodeOrbit repair','#cases'));
   intro.append(flagshipActions);
   const externalResults = node('div',undefined,'walkthrough-result');
   for (const run of recordedOrbitRuns) {
@@ -30,41 +37,34 @@ export function walkthrough() {
     row.append(node('strong',run.label),outcome(run.receipt.status));
     externalResults.append(row);
   }
+  externalResults.append(node('p','Same frozen contract · Independent Chromium','work-meta'));
   flagship.append(intro,externalResults);
-  root.append(flagship);
-  const top = node('section',undefined,'walkthrough-summary');
-  const copy = node('div');
-  copy.append(node('p','RECORDED MODEL REPAIR · WORKSHOP','work-context'),
-    node('h2','Tab skipped Continue'),
-    node('p','In the pinned Workshop source, Tab reached the workshop field and Schedule help. Continue remained out of reach. A local Qwen mission proposed the exact source change below, and Chromium independently measured the result.'));
-  const comparison = node('div',undefined,'walkthrough-result');
-  for (const [label, result] of [['Original source',proof.receipt.baseline.status],['Model-proposed repair',proof.receipt.latest.status]]) {
-    const row = node('div',undefined,'proof-line');
-    row.append(node('strong',label), outcome(result));
-    comparison.append(row);
-  }
-  top.append(copy,comparison);
-  root.append(top);
+  const orbitPath = accordion('Compare the recorded keyboard journeys',
+    node('p','Choose an observed focus stop, or expand the full keyboard trace. Use the browser check menu to compare Escape and sample-data reachability.'),
+    focusJourneyMap(recordedOrbitRuns,'Add your first skill','modalContainsFocus'));
+  orbitPath.open = true;
+  const orbitRequirement = accordion('Read the frozen CodeOrbit Journey Contract', orbitContract());
+  const composition = accordion('See how TABLIFT composed two Qwen edits',repairComposition());
+  const orbitVerification = accordion('Inspect the independent browser outcomes',
+    node('p','A fresh upstream checkout, the opener-only edit and the approved composition all ran against the same frozen contract.'),
+    orbitVerificationReplay(),
+    link('Reproduce the exact published patch',repo + '/tree/main/docs/cases/codeorbit#reproduce-the-runtime-repair'));
+  const rejections = accordion('See what the validator and browser rejected',adversaryEvidence());
+  const orbitGuardian = accordion('Export proof and retain the requirement',
+    node('p','The dossier carries the exact patch, approval, frozen requirement and before-and-after browser receipts. Guardian can rerun the requirement in a reviewed local environment.'),
+    node('p','The hashes bind the recorded artifacts. Reproducing the browser run tests the behavior on a specific checkout.','work-meta'),
+    button('Download CodeOrbit Guardian contract',()=>download('codeorbit-journey.json',JSON.stringify(orbitRepairContract,null,2)),'primary'),
+    link('See Guardian’s four-state Workshop experiment','#guardian'));
+  root.append(flagship,orbitPath,orbitRequirement,composition,orbitVerification,rejections,orbitGuardian);
+
+  const workshop = node('section',undefined,'work-card workshop-walkthrough');
+  workshop.append(node('p','CONTROLLED WORKSHOP EXERCISE','work-context'),node('h2','Try the keyboard barrier yourself'),
+    node('p','Use Tab to experience the original Workshop barrier and its fixed version in your browser. The Workshop model mission and verification below are recorded.'),
+    link('Try the interactive keyboard exercise','#capture',true));
   const runs = [
     { label: 'Original source', receipt: proof.receipt.baseline },
     { label: 'Approved model patch', receipt: proof.receipt.latest },
   ];
-  const accordion = (heading: string, ...content: HTMLElement[]) => {
-    const section = node('details',undefined,'work-card guided-stage');
-    const summary = node('summary');
-    summary.append(node('span',heading));
-    section.append(summary,...content);
-    return section;
-  };
-  const path = accordion('See the captured focus journey',
-    node('p','Compare actual native Tab steps from the two recorded Chromium sessions.'),
-    focusJourneyMap(runs,'Continue','reachableByTab'),
-    link('Try the interactive keyboard exercise','#capture'));
-  path.open = true;
-  const contract = accordion('Read the reviewed behavior',
-    node('p',proof.contract.expected),
-    node('p','Guardian also checks that Schedule help still works independently.'),
-    node('code',proof.receipt.contractHash,'digest'));
   const patch = archived.patch.changes[0];
   const preview = node('pre', [
     ...patch.removed.map(line => '- ' + line),
@@ -83,11 +83,12 @@ export function walkthrough() {
   actions.append(proofDownload(),button('Download Guardian contract',()=>download('contract.json',JSON.stringify(proof.contract,null,2))),
     button('Download CI step',()=>download('guardian-step.yml',bundle.ci.step,'text/yaml')),link('See the regression catch','#guardian'));
   const protection = node('section',undefined,'work-card proof-download');
-  protection.append(node('h2','Proof-Carrying Repair'),
+  protection.append(node('h3','Workshop repair proof'),
     node('p','Take the exact patch, source revision, model calls, operator approvals and before‑and‑after Chromium receipts. Verify the artifact identities locally and use Guardian to rerun the behavior.'),
     actions,node('code',proof.guardian.verification,'digest'),
     node('p','The hashes bind the recorded artifacts. Independent browser reruns establish the behavior on a specific checkout.','work-meta'));
-  root.append(path,contract,repair,lab,protection,
-    link('Explore the independent CodeOrbit case','#cases'));
+  workshop.append(accordion('Compare the recorded Workshop focus journey',focusJourneyMap(runs,'Continue','reachableByTab')),
+    repair,lab,protection);
+  root.append(workshop);
   return root;
 }

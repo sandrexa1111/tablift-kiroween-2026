@@ -97,10 +97,10 @@ function publicMission() {
   const root = node('div',undefined,'mission-overview');
   const top = node('section',undefined,'featured-case');
   const intro = node('div',undefined,'feature-copy');
-  intro.append(node('p','KEYBOARD ACCESSIBILITY REPAIR','work-context'),node('h2','Turn a blocked keyboard journey into a verified repair'),
-    node('p','See the browser evidence, inspect the AI-proposed source change, and download the regression contract that keeps the repair working.'));
+  intro.append(node('p','AGENTIC ACCESSIBILITY ENGINEERING','work-context'),node('h2','A keyboard barrier, repaired and verified'),
+    node('p','CodeOrbit’s dialog let keyboard focus escape. TABLIFT combined two Qwen edits, then independent Chromium tests verified the repair against the same approved contract.'));
   const actions = node('div',undefined,'work-actions');
-  actions.append(routeLink('Experience a verified repair','walkthrough','primary'),routeLink('Try browser capture','capture'));
+  actions.append(routeLink('Experience a verified repair','walkthrough','primary'));
   intro.append(actions);
   const status = node('div',undefined,'feature-proof');
   status.append(node('p','VERIFIED CODEORBIT REPAIR','work-context'));

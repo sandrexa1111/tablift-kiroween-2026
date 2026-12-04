@@ -25,3 +25,7 @@ The Free plan imposed credit-rate pauses during parallel work. Codex completed i
 ## TABLIFT 5.0 evidence sprint
 
 Kiro CLI 3.8.1 implemented the pure exact-preimage editing kernel in `packages/agent/src/source-anchors.ts` and 26 runnable correctness cases in `tests/source-anchors.test.ts`. Its tests show that anchors cannot match text created by another edit, and cover matching at overlapping offsets, exact adjacency, nonunique, duplicate or absent anchors and no-operation edits. That kernel binds proposed changes to the original source before a candidate becomes reviewable. Codex integrated scoped planning, model transport, AST and identifier validation, and the proof walkthrough. The second, read-only Kiro review hit the existing account’s monthly usage limit. The earlier completed review and independently verified results remain tracked.
+
+## TABLIFT 6.0 release check
+
+The existing Kiro account returned its monthly usage-limit error when asked for a focused composition and dossier review on December 4. The V6 checks exercised Kiro’s existing edit kernel to reproduce the earlier partial and final approved source byte for byte, and used its overlap and ambiguity rejection in deliberate controls. Codex assembled those checks and the public walkthrough. The recorded Qwen repair edits ran in Ollama. [V6 replay and controls](evaluation/v6) · [Source-anchor tests](../tests/source-anchors.test.ts)

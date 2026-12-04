@@ -8,49 +8,57 @@ From a broken keyboard journey to a verified repair that survives every release.
 
 Frankenstein
 
-## Project story
+## Project description
 
-A keyboard user can see **Continue** on a registration form. Tab skips it. A screenshot shows the button but misses the behavior that made it unreachable.
+On the original CodeOrbit study tracker, a keyboard user can open **Add a skill**, press Shift+Tab, and land on a control behind the dialog. After Escape, focus lands on the page body. We reproduced the reported defect on the pinned upstream revision and produced a locally verified source correction from two separate Qwen missions.
 
-TABLIFT turns that behavior into an engineering artifact. Capture records real Tab, Shift+Tab and focus transitions with the user’s permission. The Focus Journey Map shows what the browser observed. A developer reviews a Journey Contract that describes what the user should be able to do. TABLIFT’s private runtime investigates the approved source and proposes an exact patch. An independent Chromium runner tests the same frozen contract against the original and the isolated candidate. Guardian reruns the contract in CI.
+### From a human barrier to a regression test
 
-## What we verified
+TABLIFT Capture records the keyboard and focus sequence with the user’s permission. The report keeps raw typed text and field values out of the evidence. A developer reviews a Journey Contract that expresses what the person should be able to do. TABLIFT freezes the approved requirement before testing the original. Its local runtime inspects explicitly approved source and proposes changes. An operator approves the exact patch hash. Independent Chromium runs the same contract against an isolated candidate, and Guardian turns it into a regression check for future releases.
 
-- **An independently maintained app.** TABLIFT composed two local Qwen 3.5 9B edits for CodeOrbit’s reported Add a skill dialog defect. The earlier candidate restored the opener but let Tab escape. The controller combined its approved source with a subsequent model-generated keyboard edit. The original failed containment and restoration. The approved candidate reached ten distinct controls in each direction, restored the actual opener on Escape, and kept the sample-data control keyboard reachable. Both results were reproduced on the pinned revision in Chromium.
-- A real local Qwen 3.5 4B mission proposed the Workshop source correction. It took six model calls, two tool operations and one repair attempt. Independent Chromium checks went from **FAIL to PASS** under the same contract. The unrelated Schedule help action still worked. A fresh V5 mission produced a distinct native-button patch and passed the same three keyboard requirements.
-- Guardian reproduced **FAIL → PASS → FAIL → PASS** across the original, repaired, deliberately regressed and harmless-change fixtures.
-- Capture 0.2.0 recorded through Chrome’s real toolbar using its declared permissions. The exported report preserved forward and reverse keyboard navigation while omitting both test input values.
-- The public CodeOrbit dossier includes the exact runtime-generated source, actual approvals and independent receipts. It also credits the separately authored Kiro-guided patch, which passed as a separate control.
+### Two partial edits became one verified repair
 
-## Why Frankenstein
+The first Qwen 3.5 9B edit restored the actual opener but still let keyboard focus escape. A later mission generated a keyboard-boundary edit. TABLIFT validated both original source preimages and composed the nonoverlapping edits. A separate model critique and exact operator approval preceded the browser run. A fresh upstream reproduction gave the same result under one frozen contract.
 
-TABLIFT joins human interaction evidence, native browser automation, model reasoning, exact source editing, cryptographic artifact identity and deterministic regression testing. The agent proposes the repair. The browser earns the result. A team can inspect and rerun the evidence after the next release. A university maintaining a registration flow, a public agency maintaining a service portal, or a software company maintaining a shared component can keep the same reviewed requirement in its repository and see when a release breaks it.
+| Source | Dialog containment | Escape restoration | Sample data reachable |
+| --- | --- | --- | --- |
+| Pinned original | FAIL | FAIL | PASS |
+| Earlier Qwen edit | FAIL | PASS | PASS |
+| Approved composition | PASS | PASS | PASS |
 
-## How Kiro helped
+The approved copy reached at least ten distinct controls per direction across 12 native key presses. The downloadable proof carries the actual model, patch, contract, approvals, and browser receipts. An independent artifact replay reconstructed both approval hashes and the exact composed bytes. [CodeOrbit case and reproduction](https://github.com/sandrexa1111/tablift-kiroween-2026/tree/main/docs/cases/codeorbit)
 
-Kiro authored native feature and bugfix specifications, built parts of Capture and the private workspace, and created a fast-check suite that tested 420 generated requests against the running local API. A Kiro reviewer identified extension lifecycle and approval focus risks. In this sprint Kiro implemented exact-preimage source editing and authored 26 tests for ambiguity, overlap and request bounds. The tracked Kiro Power exposes Guardian receipts through read-only MCP. Codex integrated and tested the release. Runtime inference runs separately in Ollama.
+### See what the system rejects
 
-## How to try it
+The walkthrough includes recorded syntax and overlapping-anchor rejections and the opener-only candidate’s genuine browser failure. Intentional controls also rejected an ambiguous source match and an inconsistent proof even after its outer digest was recomputed. The digests bind artifacts to their recorded identities. The browser test establishes the reviewed behavior. Guardian independently reproduced **FAIL → PASS → FAIL → PASS** on two Workshop changes and a deliberately reintroduced regression. [Replays and negative controls](https://github.com/sandrexa1111/tablift-kiroween-2026/tree/main/docs/evaluation/v6)
 
-Open the public app and select **Experience a verified repair**. Inspect CodeOrbit’s focus journey, exact AI-produced change and browser outcomes. Download the proof dossier or the Guardian contract. Then try the interactive Workshop barrier. To run live, install the pinned Node dependencies with `npm ci`, install Chromium with `npx playwright install chromium`, start Ollama with `qwen3.5:4b`, then run `npm run workspace` and open its private URL.
+### How Kiro helped
 
-Live source repair covers explicitly scoped, clean local static Git projects. The published results cover specific keyboard interactions in Chromium. They do not establish full accessibility coverage or independent user adoption.
+Kiro authored native feature and bugfix specifications, built parts of Capture and the private workspace, and produced a fast-check suite that sent 420 generated requests to the running local API. A Kiro reviewer identified Capture lifecycle and focus-provenance risks. The tracked Guardian Evidence Power exposed actual receipts through read-only MCP. Kiro CLI 3.8.1 authored the source-preimage editor and 26 tests. Those tests cover ambiguity, overlap, bounds, and offsets. Codex integrated and verified the release. Separate local Ollama sessions ran Qwen for the repairs. [Kiro write-up](https://github.com/sandrexa1111/tablift-kiroween-2026/blob/main/docs/kiro-usage.md)
 
-## Links
+### Why Frankenstein
+
+TABLIFT connects human interaction evidence, browser automation, model reasoning, exact source composition, independent verification, and CI. An engineer can take an observed barrier through the whole workflow and leave a runnable safeguard in their repository. The same workflow can support a university registration portal, a public service, or a team’s shared UI components.
+
+### Try it
+
+Choose **Experience a verified repair** in the no-login workspace. Compare the recorded CodeOrbit keyboard journeys, inspect the two edits, and download the proof. Then try the live Workshop keyboard exercise. For private local inference, clone the repository, run `npm ci` and `npx playwright install chromium`, start Ollama with `qwen3.5:4b` available, and run `npm run workspace`. Open the private address from the terminal.
+
+### Scope
+
+The CodeOrbit correction was verified locally on one dialog in Chromium. Upstream acceptance, deployment, and user adoption remain unverified. The V5 external experiment recorded 120 model calls, 32 tool operations and 18 attempts across 15 missions. Many proposals needed rejection or further work. Live patching is scoped to explicitly approved local static Git projects. The CodeOrbit application is the independently maintained MIT-licensed test target. TABLIFT includes reviewed evidence and a proposed patch. See the repository’s third-party notices for dependencies and case attribution.
+
+## Links and media fields
 
 - [Public application](https://sandrexa1111.github.io/tablift-kiroween-2026/)
-- [Public MIT source](https://github.com/sandrexa1111/tablift-kiroween-2026)
+- [Verified walkthrough](https://sandrexa1111.github.io/tablift-kiroween-2026/#walkthrough)
+- [MIT source and tracked .kiro](https://github.com/sandrexa1111/tablift-kiroween-2026)
 - [Chrome Capture ZIP](https://sandrexa1111.github.io/tablift-kiroween-2026/tablift-capture.zip)
-- [Kiro write-up](https://github.com/sandrexa1111/tablift-kiroween-2026/blob/main/docs/kiro-usage.md)
-- [CodeOrbit dossier](https://github.com/sandrexa1111/tablift-kiroween-2026/tree/main/docs/cases/codeorbit)
-- [CodeOrbit runtime proof](https://github.com/sandrexa1111/tablift-kiroween-2026/blob/main/docs/cases/codeorbit/runtime-generated.proof.json)
-- [Fresh Workshop mission proof](https://github.com/sandrexa1111/tablift-kiroween-2026/blob/main/docs/evaluation/v5/workshop-rerun.proof.json)
-- [Actual Guardian CI results](https://github.com/sandrexa1111/tablift-kiroween-2026/actions/runs/46932723472)
-
-## Required video field
-
-Insert the **Public YouTube URL** of the 2:32 CodeOrbit demo. The verified 2:12 Workshop demo remains a fallback.
+- [CodeOrbit proof dossier](https://github.com/sandrexa1111/tablift-kiroween-2026/blob/main/docs/cases/codeorbit/runtime-generated.proof.json)
+- [Guardian Actions](https://github.com/sandrexa1111/tablift-kiroween-2026/actions/workflows/guardian.yml)
+- **Video URL** — paste the actual Public YouTube URL after checking signed-out playback.
+- **Cover image** — use `TABLIFT_DEVPOST_COVER.png`.
 
 ## Built with
 
-TypeScript, Manifest V3, Kiro, Ollama, Playwright, Zod, Vite, fast-check, Git, GitHub Actions and GitHub Pages.
+TypeScript, Manifest V3, Kiro, Ollama, Playwright, Zod, Vite, fast-check, Git, GitHub Actions, GitHub Pages.

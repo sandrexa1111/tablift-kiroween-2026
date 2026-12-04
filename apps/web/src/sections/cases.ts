@@ -7,6 +7,10 @@ import capture from '../../../../docs/evaluation/codeorbit-capture.json';
 import patch from '../../../../docs/cases/codeorbit/focus-repair.patch?raw';
 import runtimePatch from '../../../../docs/cases/codeorbit/runtime-generated.patch?raw';
 import orbitProof from '../../../../docs/cases/codeorbit/runtime-generated.proof.json';
+import openerPatch from '../../../../docs/cases/codeorbit/partial-opener.patch?raw';
+import replay from '../../../../docs/evaluation/v6/runtime-reproduction-with-partial.json';
+import compositionReplay from '../../../../docs/evaluation/v6/composition.json';
+import adversary from '../../../../docs/evaluation/v6/adversary.json';
 import workshop from '../../../../docs/cases/controlled/guardian.json';
 import { button, checkName, download, focusJourneyMap, node, outcome, type BrowserReceipt } from './journey-map.ts';
 
@@ -18,6 +22,7 @@ export const recordedOrbitRuns = [
   { label: 'Original source', receipt: orbitProof.receipt.baseline },
   { label: 'Repaired source', receipt: orbitProof.receipt.latest },
 ];
+export const orbitRepairContract = orbitProof.contract;
 export const workshopRuns = workshop.receipts.map((receipt, index) => ({
   label: ['Original source', 'Repaired source', 'Reintroduced regression', 'Harmless focus stop'][index], receipt,
 }));
@@ -31,6 +36,89 @@ function link(text: string, href: string) {
 export function orbitProofDownload() {
   return button('Download CodeOrbit proof', () =>
     download('tablift-codeorbit-repair-proof.json', JSON.stringify(orbitProof, null, 2)), 'primary');
+}
+
+const composition = orbitProof.receipt.events.find(event => event.kind === 'COMPOSED_RUNTIME_EDITS')?.detail;
+const keyboardStage = orbitProof.receipt.events.find(event => event.seq === composition?.keyboardStage)?.detail;
+const priorRun = runtimeV5.runs.find(run => run.missionId === composition?.previousMission);
+const priorCandidate = priorRun?.attemptResults.find(attempt => attempt.patchHash === composition?.previousPatchHash);
+const patchApproval = orbitProof.receipt.approvals.find(entry => entry.subject === 'patch');
+
+function diffView(source: string) {
+  const view = node('pre',source,'code-diff');
+  view.tabIndex = 0;
+  return view;
+}
+
+function disclosure(title: string, ...content: HTMLElement[]) {
+  const detail = node('details',undefined,'patch-expander');
+  detail.append(node('summary',title),...content);
+  return detail;
+}
+
+export function repairComposition() {
+  const section = node('div',undefined,'composition-report');
+  if (!composition || !keyboardStage || !priorCandidate || !patchApproval) {
+    section.append(node('p','The recorded composition evidence is unavailable.'));
+    return section;
+  }
+  const parts = node('ol',undefined,'composition-parts');
+  const opener = node('li');
+  const openerCheck = priorCandidate.receipt.assertions.find(check => check.kind === 'focusRestoredOnClose');
+  const containmentCheck = priorCandidate.receipt.assertions.find(check => check.kind === 'modalContainsFocus');
+  opener.append(node('h3','Opener restoration'),node('p','An earlier Qwen mission saved the element that had focus when the dialog opened and returned focus to it after closing.'),
+    node('p','Mission ' + composition.previousMission,'work-meta'));
+  for (const [label,check] of [['Escape restoration',openerCheck],['Containment',containmentCheck]] as const) {
+    if (!check) continue;
+    const row = node('div',undefined,'proof-line');
+    row.append(node('span',label),outcome(check.status));
+    opener.append(row);
+  }
+  opener.append(disclosure('Read the earlier exact patch',diffView(openerPatch)));
+  const keyboard = node('li');
+  keyboard.append(node('h3','Keyboard boundaries'),node('p','A later Qwen mission produced a scoped edit that wraps focus at the first and last controls while preserving native Tab between them.'),
+    node('p','Mission ' + composition.keyboardMission + ' · event ' + composition.keyboardStage,'work-meta'));
+  for (const edit of keyboardStage.stageEdits ?? []) keyboard.append(disclosure('Read ' + edit.symbol,diffView(edit.source)));
+  const composed = node('li');
+  composed.append(node('h3','Exact patch approval'),node('p','TABLIFT validated the original source anchors and combined the nonoverlapping edits. A separate model critique and operator review preceded the exact-hash approval and isolated browser test.'),
+    node('p','Approved ' + patchApproval.at + ' · recorded UTC','work-meta'),
+    node('code',patchApproval.approvedHash,'digest'),disclosure('Inspect the exact composed diff',diffView(runtimePatch)));
+  parts.append(opener,keyboard,composed);
+  section.append(parts,node('p',compositionReplay.composed.exactPublishedBytes
+    ? 'An independent replay rebuilt the approved patch byte for byte from the recorded model edits.' : 'The composition replay needs review.','work-meta'));
+  return section;
+}
+
+export function orbitVerificationReplay() {
+  const labels = ['Pinned original','Opener-only edit','Approved composition'];
+  return verificationSummary(replay.receipts.map((receipt,index)=>({label:labels[index],receipt})));
+}
+
+export function adversaryEvidence() {
+  const section = node('div',undefined,'adversary-results');
+  const diagnostics = [
+    {label:'Invalid JavaScript',match:(reason: string) => reason.startsWith('Unexpected token')},
+    {label:'Overlapping anchors',match:(reason: string) => reason.includes('overlap in the source')},
+  ];
+  for (const {label,match} of diagnostics) {
+    const run = runtimeV5.runs.find(item=>item.events.some(event=>event.kind==='SOURCE_VALIDATION_FAILED' &&
+      typeof event.detail.reason === 'string' && match(event.detail.reason)));
+    const event = run?.events.find(item=>item.kind==='SOURCE_VALIDATION_FAILED' && typeof item.detail.reason === 'string' && match(item.detail.reason));
+    if (event) section.append(disclosure(label + ' · rejected',node('p',event.detail.reason,'diagnostic'),
+      node('p','Recorded static-validator event ' + event.seq + ' · mission ' + run?.missionId,'work-meta')));
+  }
+  const partial = priorCandidate?.receipt.assertions.find(check => check.kind === 'modalContainsFocus');
+  if (partial) section.append(disclosure('Incomplete patch · browser ' + partial.status, node('p',partial.reason),
+    node('p','Recorded Chromium result from the earlier opener-restoration candidate.','work-meta')));
+  section.append(disclosure('Composed patch · browser ' + orbitProof.receipt.latest.status,
+    node('p',orbitProof.receipt.latest.detail),node('p','Fresh independent rerun · ' + replay.receipts[2].status,'work-meta')));
+  const control = adversary.deliberateControls;
+  section.append(disclosure('Intentional negative controls',
+    node('p','Ambiguous preimage · ' + control.ambiguousAnchor.status + ' · ' + control.ambiguousAnchor.diagnostic),
+    node('p','Changed proof with a recomputed outer digest · ' + control.regeneratedDigest.status + ' · ' + control.regeneratedDigest.diagnostic),
+    node('p','The archived proof bytes were preserved. This checks consistency with the approved patch identity.','work-meta'),
+    link('Read the control receipts and replay command',repo + '/tree/main/docs/evaluation/v6')));
+  return section;
 }
 
 export function caseLibrary() {
@@ -56,7 +144,7 @@ export function caseLibrary() {
     limits: ['One dialog and pinned revision in Chromium', 'Local correction only'],
   }, null, 2))), link('Upstream issue', upstream + '/issues/14'), link('Reproduce the runtime repair', casesPath + '#reproduce-the-runtime-repair'));
   const correction = node('details', undefined, 'patch-expander');
-  correction.append(node('summary','Inspect the exact Qwen source changes'), node('pre', runtimePatch, 'code-diff'));
+  correction.append(node('summary','Compare the recorded model edits'), repairComposition());
   const control = node('details', undefined, 'patch-expander');
   control.append(node('summary','Inspect the separately authored Kiro-guided correction'), node('pre', patch, 'code-diff'));
   const trials = node('details',undefined,'patch-expander');

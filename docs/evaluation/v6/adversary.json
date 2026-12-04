@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "timestamp": "2026-12-04T20:11:36.827Z",
+  "recordedRuntime": {
+    "syntaxRejection": {
+      "provenance": "recorded-runtime-rejection",
+      "missionId": "e0d4019d-a60b-49c7-a712-87c3f7661ad2",
+      "sequence": 30,
+      "timestamp": "2026-12-04T18:59:20.707Z",
+      "diagnostic": "Unexpected token '}' on line 134 near }"
+    },
+    "overlappingAnchorsRejection": {
+      "provenance": "recorded-runtime-rejection",
+      "missionId": "54f023b0-90b3-4d15-991f-c3339773cc9e",
+      "sequence": 30,
+      "timestamp": "2026-12-04T18:56:57.564Z",
+      "diagnostic": "Edits 0 and 1 overlap in the source (spans [404, 435) and [434, 483))."
+    },
+    "incompleteRepair": {
+      "missionId": "e82252ea-0d2c-423d-95c7-e355f5b7c495",
+      "patchHash": "c7940f57060c81e3e0299f10a1ed32b69849c6502129c1e6300a01ffeb47ef78",
+      "outcome": "FAIL",
+      "checks": [
+        {
+          "kind": "modalContainsFocus",
+          "status": "FAIL"
+        },
+        {
+          "kind": "focusRestoredOnClose",
+          "status": "PASS"
+        },
+        {
+          "kind": "reachableByTab",
+          "status": "PASS"
+        }
+      ]
+    },
+    "approvedComposition": {
+      "missionId": "fa71f896-0629-44a8-94b7-3c43ede1835f",
+      "patchHash": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06",
+      "contractHash": "3ed94b139b33a3e63c3739a2a62ee7a37621a34da977896a1bd1ffd2e3ca5847",
+      "outcome": "PASS",
+      "checks": [
+        {
+          "kind": "modalContainsFocus",
+          "status": "PASS"
+        },
+        {
+          "kind": "focusRestoredOnClose",
+          "status": "PASS"
+        },
+        {
+          "kind": "reachableByTab",
+          "status": "PASS"
+        }
+      ]
+    }
+  },
+  "deliberateControls": {
+    "provenance": "intentional-negative-controls",
+    "syntax": {
+      "input": "export function modal() {\n  return true;\n}\n}\n",
+      "status": "REJECTED",
+      "diagnostic": "Unexpected token '}' on line 4 near }"
+    },
+    "ambiguousAnchor": {
+      "status": "REJECTED",
+      "diagnostic": "Preimage is non-unique: \"dialog\" appears at offsets 0 and 7."
+    },
+    "overlappingAnchors": {
+      "status": "REJECTED",
+      "diagnostic": "Edits 0 and 1 overlap in the source (spans [0, 13) and [7, 21))."
+    },
+    "staleDigest": {
+      "status": "REJECTED",
+      "diagnostic": "Dossier bindings or recorded assertion outcomes do not match."
+    },
+    "regeneratedDigest": {
+      "status": "REJECTED",
+      "diagnostic": "Dossier bindings or recorded assertion outcomes do not match."
+    },
+    "archivedProofUnchanged": true,
+    "archivedProofSha256": "e2188f8bbe963b4b190dff0e3018d54ea85d747f44092ce80e71731647ae4b2b"
+  },
+  "limitation": "Artifact checks detect inconsistent records. They do not authenticate authorship or establish resistance to someone who can replace every artifact and corresponding hash."
+}

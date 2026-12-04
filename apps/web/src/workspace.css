@@ -62,7 +62,7 @@ html { scroll-behavior: auto; }
   display:grid; grid-template-columns:minmax(0,1.7fr) minmax(210px,.95fr); align-items:center; gap:clamp(1.15rem,4vw,3rem);
   border:1px solid #d5d9fa; border-radius:12px; background:#edf0fb; padding:clamp(1.2rem,3.3vw,2.4rem);
 }
-.feature-copy h2 { font-size:clamp(1.65rem,3vw,2.68rem); margin:.55rem 0 .6rem; max-width:15ch; }
+.feature-copy h2 { font-size:clamp(1.65rem,3vw,2.68rem); margin:.55rem 0 .6rem; max-width:23ch; }
 .feature-copy > p:not(.work-context) { color:#43495d; font-size:.94rem; }
 .feature-proof { padding:1rem; background:#f9f9ff; border:1px solid #d1d8f6; border-radius:8px; min-width:0; }
 .feature-proof .work-context { margin-bottom:.45rem; }
@@ -167,12 +167,24 @@ html { scroll-behavior: auto; }
 }
 .walkthrough-summary h2 { font-size:clamp(1.7rem,3vw,2.4rem); margin:.5rem 0; }
 .walkthrough-result { padding:.9rem; background:#fcfbff; border:1px solid #d5d9fa; border-radius:8px; }
+.walkthrough-result > .work-meta { margin:.3rem 0 0; }
 .guided-stage summary { color:#182bba; cursor:pointer; font-weight:750; font-size:1rem; }
 .guided-stage > :not(summary) { margin-top:.8rem; }
 .judge-walkthrough .journey-traces { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.composition-parts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; list-style:none; padding:0; margin:0; }
+.composition-parts > li { display:grid; align-content:start; gap:.55rem; min-width:0; padding:1rem; background:var(--paper); border:1px solid var(--rule); border-radius:8px; }
+.composition-parts h3 { margin:0; }
+.composition-parts .proof-line { padding:.35rem 0; }
+.composition-parts .digest { overflow-wrap:anywhere; }
+.composition-parts .patch-expander summary { font-size:.84rem; }
+.adversary-results { display:grid; gap:.5rem; }
+.diagnostic { font-family:var(--font-mono,monospace); overflow-wrap:anywhere; }
+.workshop-walkthrough { display:grid; gap:.72rem; justify-items:start; }
+.workshop-walkthrough > .guided-stage,.workshop-walkthrough > .proof-download { width:100%; min-width:0; }
+.workshop-walkthrough > :is(h2,p,details,section) + :is(h2,p,details,section) { margin-top:0; }
 .proof-download { border-left:4px solid var(--cobalt); }
 @media(max-width:850px) {
-  .walkthrough-summary,.judge-walkthrough .journey-traces { grid-template-columns:1fr; }
+  .walkthrough-summary,.judge-walkthrough .journey-traces,.composition-parts { grid-template-columns:minmax(0,1fr); }
 }
 .mobile-workspace-nav { display:none; }
 @media(max-width:690px) {

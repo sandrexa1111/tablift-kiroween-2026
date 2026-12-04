@@ -6,13 +6,21 @@ An independent MIT-licensed study tracker let Shift+Tab move from the open **Add
 
 TABLIFT composed two Qwen 3.5 9B source edits from separate missions. The earlier edit passed opener restoration and sample-data reachability but failed containment in Chromium. A later model generated a native Tab boundary edit. TABLIFT checked the earlier patch identity, verified the inputs shared the exact original preimage, and composed the nonoverlapping edits without hand-editing the source. A runtime critic reviewed the combined proposal. The operator approved its exact hash before the controller applied it to an isolated Git worktree. The original failed two of three assertions. The approved candidate passed all three, including ten distinct controls in each direction and Escape restoration. A fresh browser rerun also passed.
 
-[Runtime proof and mission journal](runtime-generated.proof.json) · [Exact runtime patch](runtime-generated.patch) · [Frozen contract](runtime-generated.contract.json) · [Repeated browser results](../../evaluation/v5/codeorbit-full-cycle-control.json)
+[Runtime proof and mission journal](runtime-generated.proof.json) · [Exact runtime patch](runtime-generated.patch) · [Frozen contract](runtime-generated.contract.json) · [Fresh upstream reproduction](../../evaluation/v6/runtime-reproduction.json) · [Rejected proposals and independent checks](../../evaluation/v6/README.md)
 
-This verifies the declared Add a skill dialog behavior in Chromium. The patch keeps the last focused element in module state and uses the dialog’s current form controls. Other dialogs, concurrent modal transitions, additional focusable element types, assistive technology and browsers may require a wider maintainer review. No upstream change was submitted or deployed.
+Chromium pressed Tab and Shift+Tab 12 times each and reached at least ten distinct controls per direction in the Add a skill dialog. The threshold covers movement and containment in the pinned interaction. The patch keeps the last focused element in module state and uses the dialog’s current form controls. Other dialogs, concurrent modal transitions, additional focusable element types, assistive technology and browsers may require a wider maintainer review. The validated candidate remains a local patch.
 
 ## Reproduce the runtime repair
 
 From the TABLIFT root with dependencies and Chromium installed:
+
+```sh
+npx --no-install tsx docs/cases/codeorbit/reproduce.ts
+```
+
+This command fetches only the pinned commit, applies the published diff to a temporary detached copy, verifies both source files against the dossier, and runs the same frozen Journey Contract. It prints both Chromium outcomes as JSON and removes the temporary checkout when finished. It requires Git and access to the public upstream repository. To keep both source copies for inspection, use the manual commands below.
+
+Pass `--include-partial` to verify the exact earlier Qwen opener edit in another detached copy. Under the final frozen contract, opener restoration and sample-data reachability passed while focus containment still failed. [Three-source browser reproduction](../../evaluation/v6/runtime-reproduction-with-partial.json)
 
 ```sh
 git clone https://github.com/LetsCook-Organization/CodeOrbit.git codeorbit-base

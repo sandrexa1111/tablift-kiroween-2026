@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "timestamp": "2026-12-04T20:12:47.607Z",
+  "baseRevision": "b1357bf77b60bbadde00f6c21ee68f98bdc55ea9",
+  "source": "assets/js/components.js",
+  "partial": {
+    "missionId": "e82252ea-0d2c-423d-95c7-e355f5b7c495",
+    "model": "qwen3.5:9b",
+    "restoredEarlierApproval": "c7940f57060c81e3e0299f10a1ed32b69849c6502129c1e6300a01ffeb47ef78",
+    "browserOutcome": "FAIL"
+  },
+  "keyboard": {
+    "missionId": "fa71f896-0629-44a8-94b7-3c43ede1835f",
+    "model": "qwen3.5:9b",
+    "sourceValidationEvent": 30,
+    "symbol": "setupModalDismissHandlers",
+    "replacementHash": "7e81c5ca446a868c655d5f9f18c51a0db4e5ad39bd251f5fc7b1427c12a6bc7b"
+  },
+  "composed": {
+    "exactPublishedBytes": true,
+    "exactApprovedPatch": "010733e40f77a22cbd7dcb0b61d6dbd8c831e3ed85c6b8704849a0f2bbb34f06",
+    "compositionEvent": 39,
+    "browserOutcome": "PASS"
+  },
+  "limitation": "This reconstructs the bytes and recorded relationships. Local model identity and human approvals come from the mission journal."
+}
