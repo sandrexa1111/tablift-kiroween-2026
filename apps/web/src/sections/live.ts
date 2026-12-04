@@ -253,6 +253,15 @@ export function localMission(token: string, panels: Map<string, HTMLElement>) {
         receipt, contract:mission.frozen ?? mission.draft, patch: mission.patch, proposal:mission.proposal, evidence:mission.evidence,
       },null,2))));
     }
+    if (receipt?.phase === 'VERIFIED') {
+      box.append(button('Download proof-carrying repair',()=>{
+        if (!active) return;
+        void request('proof?project=' + encodeURIComponent(active.id)).then(dossier=>{
+          download('tablift-repair-proof.json',JSON.stringify(dossier,null,2));
+        }).catch(error=>{ banner.textContent = error instanceof Error ? error.message : 'Proof export failed.'; });
+      }));
+      box.append(node('p','The proof export includes the exact before and after source for each changed file. Review it before sharing.','work-meta'));
+    }
     if (receipt?.latest) box.append(outcome(receipt.latest.status));
     work.replaceChildren(...items);
   }

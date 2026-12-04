@@ -21,6 +21,7 @@ jobs:
       - run: npm run test:extension
       - run: npm run guardian -- check-sample
       - run: npm run guardian -- proof
+      - run: npm run guardian -- check-dossier docs/cases/controlled/repair-proof.json
       - run: npm run build
       - name: Test the built workspace with Chromium
         run: |

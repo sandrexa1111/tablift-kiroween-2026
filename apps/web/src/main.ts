@@ -6,12 +6,14 @@ import { contractStudio, engineeringEvidence, evidenceLab, observatory } from '.
 import { caseLibrary, guardianPanel, orbitContract, recordedOrbitRuns, repairArchive, repo, verificationSummary } from './sections/cases.ts';
 import { focusJourneyMap, node, outcome } from './sections/journey-map.ts';
 import { localMission, readLiveSession } from './sections/live.ts';
+import { walkthrough, workshopProof } from './sections/walkthrough.ts';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const zip = import.meta.env.BASE_URL + 'tablift-capture.zip';
 const capability = readLiveSession();
 const routes = [
   ['mission','Mission Control','◈','Review an approved project and follow the evidence from discovery to verification.'],
+  ['walkthrough','Verified Walkthrough','↪','Follow a genuine model-generated repair from keyboard evidence to a portable browser test.'],
   ['capture','Browser Capture','⌖','Record keyboard movement and inspect where focus lands.'],
   ['journey','Focus Journey Map','↳','Compare browser focus before and after a source correction.'],
   ['contract','Journey Contract','▤','Review the expected keyboard behavior and the checks that enforce it.'],
@@ -35,6 +37,10 @@ app.innerHTML = `
       <a class="btn btn-ghost btn-sm install-top" href="${zip}" download>Get Capture <span aria-hidden="true">↓</span></a>
     </div>
   </header>
+  <div class="mobile-workspace-nav">
+    <label for="mobile-route">Workspace view</label>
+    <select class="field-input" id="mobile-route"></select>
+  </div>
   <div class="v4-shell">
     <aside class="v4-sidebar">
       <nav class="v4-nav" aria-label="Engineering workspace"></nav>
@@ -56,6 +62,8 @@ const nav = app.querySelector<HTMLElement>('nav')!;
 const pages = app.querySelector<HTMLElement>('.v4-panels')!;
 const heading = app.querySelector('h1')!;
 const description = app.querySelector<HTMLElement>('.route-description')!;
+const mobileRoute = app.querySelector<HTMLSelectElement>('#mobile-route')!;
+mobileRoute.addEventListener('change',()=> { location.hash = mobileRoute.value; });
 const panels = new Map<string,HTMLElement>();
 const links = new Map<string,HTMLAnchorElement>();
 for (const [id,label,icon] of routes) {
@@ -69,7 +77,12 @@ for (const [id,label,icon] of routes) {
   const mark = node('span',icon,'rail-icon');
   mark.setAttribute('aria-hidden','true');
   link.append(mark,node('span',label));
-  if (id !== 'install') nav.append(link);
+  if (id !== 'install' && (id !== 'walkthrough' || !capability)) nav.append(link);
+  if (id !== 'walkthrough' || !capability) {
+    const option = node('option',label);
+    option.value = id;
+    mobileRoute.append(option);
+  }
   links.set(id,link);
 }
 
@@ -83,19 +96,19 @@ function publicMission() {
   const root = node('div',undefined,'mission-overview');
   const top = node('section',undefined,'featured-case');
   const intro = node('div',undefined,'feature-copy');
-  intro.append(node('p','INDEPENDENT APPLICATION','work-context'),node('h2','CodeOrbit’s modal loses keyboard focus'),
-    node('p','Use the captured journey to see where focus escapes. Then inspect the source correction and the same browser checks after repair.'));
+  intro.append(node('p','KEYBOARD ACCESSIBILITY REPAIR','work-context'),node('h2','Turn a blocked keyboard journey into a verified repair'),
+    node('p','See the browser evidence, inspect the AI-proposed source change, and download the regression contract that keeps the repair working.'));
   const actions = node('div',undefined,'work-actions');
-  actions.append(routeLink('Explore the focus journey','journey','primary'),routeLink('Try browser capture','capture'));
+  actions.append(routeLink('Experience a verified repair','walkthrough','primary'),routeLink('Try browser capture','capture'));
   intro.append(actions);
   const status = node('div',undefined,'feature-proof');
-  status.append(node('p','BROWSER VERIFICATION','work-context'));
-  for (const run of recordedOrbitRuns) {
+  status.append(node('p','RECORDED WORKSHOP RUN','work-context'));
+  for (const [name,result] of [['Original source',workshopProof.receipt.baseline.status],['Approved Qwen patch',workshopProof.receipt.latest.status]]) {
     const row = node('div',undefined,'proof-line');
-    row.append(node('span',run.label),outcome(run.receipt.status));
+    row.append(node('span',name),outcome(result));
     status.append(row);
   }
-  status.append(node('p','Independent Chromium runs · reviewed contract','work-meta'));
+  status.append(node('p','Independent Chromium · same contract','work-meta'));
   top.append(intro,status);
   const lower = node('div',undefined,'mission-lower');
   const start = node('section',undefined,'work-card launch-card');
@@ -105,8 +118,8 @@ function publicMission() {
   guide.append(node('summary','Open local setup'),setup,node('p','Start Ollama with qwen3.5:4b for the included Workshop project. Open the private address printed by the command.','work-meta'));
   start.append(guide);
   const protectedCard = node('section',undefined,'work-card launch-card');
-  protectedCard.append(node('h2','Protect a verified journey'),node('p','See the original failure, repaired pass, reintroduced failure, and harmless change detected by Guardian.'),
-    routeLink('View Guardian proof','guardian'));
+  protectedCard.append(node('h2','Inspect a real-world case'),node('p','Follow the independently reported CodeOrbit dialog defect, exact source revision and confirmed local correction.'),
+    routeLink('Open CodeOrbit dossier','cases'));
   lower.append(start,protectedCard);
   const preview = node('section',undefined,'work-card mission-preview');
   const previewHead = node('div',undefined,'work-card-head');
@@ -140,6 +153,7 @@ if (capability) {
   put('observatory',saved);
 } else {
   put('mission',publicMission());
+  put('walkthrough',walkthrough());
   const journey = node('section',undefined,'work-card');
   journey.append(node('h2','CodeOrbit · Add a skill'),node('p','Observed Chromium focus events for the original source and the verified local correction.'),
     focusJourneyMap(recordedOrbitRuns,'Add your first skill','modalContainsFocus'));
@@ -162,6 +176,7 @@ function navigate(focus: boolean) {
   const [id,title,,summary] = routes.find(entry=>entry[0]===route) ?? routes[0];
   if (id === shown) return;
   shown = id;
+  mobileRoute.value = id;
   heading.textContent = title;
   description.textContent = summary;
   document.title = title + ' · TABLIFT';

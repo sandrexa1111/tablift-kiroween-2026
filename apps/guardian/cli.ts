@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { digestJSON, journeySchema } from '../../packages/core/journey-schema.js';
+import { verifyRepairProof } from '../../packages/core/repair-proof.js';
 import { executeJourney, type JourneyReceipt } from '../../packages/runner/journey.js';
 import { serveStaticTarget } from '../../packages/runner/static-target.js';
 
@@ -47,6 +48,10 @@ async function main() {
     origin: { type: 'string' }, 'base-url': { type: 'string' }, revision: { type: 'string' },
     out: { type: 'string' }, 'allow-local-activation': { type: 'boolean' },
   } });
+  if (command === 'check-dossier' && positionals.length === 1) {
+    print(verifyRepairProof(await readJson(positionals[0])));
+    return 0;
+  }
   if (command === 'validate' && positionals.length === 1) {
     const contract = journeySchema.parse(await readJson(positionals[0]));
     print({ contractId: contract.id, contractHash: digestJSON(contract), review: contract.review.state });
@@ -87,7 +92,7 @@ async function main() {
     if (receipts.some(receipt => !['PASS','FAIL'].includes(receipt.status))) return 2;
     return receipts.every((receipt, index) => receipt.status === expected[index]) ? 0 : 1;
   }
-  console.error('Usage: guardian validate FILE | verify FILE --origin LOOPBACK --revision ID [--allow-local-activation] [--out FILE] | compare BEFORE AFTER | proof [--out FILE] | check-sample');
+  console.error('Usage: guardian check-dossier FILE | validate FILE | verify FILE --origin LOOPBACK --revision ID [--allow-local-activation] [--out FILE] | compare BEFORE AFTER | proof [--out FILE] | check-sample');
   return 2;
 }
 

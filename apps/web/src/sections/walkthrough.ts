@@ -1,0 +1,76 @@
+import proof from '../../../../docs/cases/controlled/repair-proof.json';
+import { guardianPack, verificationSummary } from './cases.ts';
+import { button, download, focusJourneyMap, node, outcome } from './journey-map.ts';
+
+export const workshopProof = proof;
+
+function link(label: string, url: string, primary = false) {
+  const anchor = node('a',label,'btn btn-sm btn-' + (primary ? 'primary' : 'ghost'));
+  anchor.href = url;
+  return anchor;
+}
+
+export function proofDownload() {
+  return button('Download repair dossier', () =>
+    download('tablift-workshop-repair-proof.json', JSON.stringify(proof, null, 2)), 'primary');
+}
+
+export function walkthrough() {
+  const root = node('div', undefined, 'judge-walkthrough');
+  const top = node('section',undefined,'walkthrough-summary');
+  const copy = node('div');
+  copy.append(node('p','RECORDED MODEL REPAIR · WORKSHOP','work-context'),
+    node('h2','Tab skipped Continue'),
+    node('p','The user could reach the form fields, then Tab moved straight to Cancel. A local Qwen mission proposed the exact source change below. Independent Chromium runs measured the result.'));
+  const comparison = node('div',undefined,'walkthrough-result');
+  for (const [label, result] of [['Original source',proof.receipt.baseline.status],['Model-proposed repair',proof.receipt.latest.status]]) {
+    const row = node('div',undefined,'proof-line');
+    row.append(node('strong',label), outcome(result));
+    comparison.append(row);
+  }
+  top.append(copy,comparison);
+  root.append(top);
+  const runs = [
+    { label: 'Original source', receipt: proof.receipt.baseline },
+    { label: 'Approved model patch', receipt: proof.receipt.latest },
+  ];
+  const accordion = (heading: string, ...content: HTMLElement[]) => {
+    const section = node('details',undefined,'work-card guided-stage');
+    const summary = node('summary');
+    summary.append(node('span',heading));
+    section.append(summary,...content);
+    return section;
+  };
+  const path = accordion('See the captured focus journey',
+    node('p','Compare actual native Tab steps from the two recorded Chromium sessions.'),
+    focusJourneyMap(runs,'Continue','reachableByTab'),
+    link('Try it with your keyboard','#capture'));
+  path.open = true;
+  const contract = accordion('Read the reviewed behavior',
+    node('p',proof.contract.expected),
+    node('p','Guardian also checks that Schedule help still works independently.'),
+    node('code',proof.receipt.contractHash,'digest'));
+  const patch = proof.patch.changes[0];
+  const preview = node('pre', [
+    ...patch.before.split('\n').filter(line => !patch.after.split('\n').includes(line)).map(line => '- ' + line),
+    ...patch.after.split('\n').filter(line => !patch.before.split('\n').includes(line)).map(line => '+ ' + line),
+  ].join('\n'),'code-diff');
+  preview.tabIndex = 0;
+  const repair = accordion('Inspect the exact source change',
+    node('p','Qwen 3.5 4B replaced the mouse-only control with a native button. The operator approved the exact patch and the controller applied it to an isolated Git checkout.'),
+    preview,
+    node('p', 'Original Git revision · ' + proof.receipt.sourceRevision, 'work-meta'));
+  const lab = accordion('Inspect independent verification', verificationSummary(runs),
+    node('p','Both browser runs were bound to the same approved contract. The repaired checkout passed all three assertions.'));
+  const actions = node('div',undefined,'work-actions');
+  const bundle = guardianPack(proof.contract);
+  actions.append(proofDownload(),button('Download Guardian contract',()=>download('contract.json',JSON.stringify(proof.contract,null,2))),
+    button('Download CI step',()=>download('guardian-step.yml',bundle.ci.step,'text/yaml')),link('See the regression catch','#guardian'));
+  const protection = node('section',undefined,'work-card proof-download');
+  protection.append(node('h2','Carry the proof into the next release'),
+    node('p','Take the exact patch, source revision, model calls, operator approvals and before‑and‑after Chromium receipts. Verify the artifact identities locally and use Guardian to rerun the behavior.'),
+    actions,node('code',proof.guardian.verification,'digest'));
+  root.append(path,contract,repair,lab,protection,
+    link('Explore the independent CodeOrbit case','#cases'));
+  return root;
+}

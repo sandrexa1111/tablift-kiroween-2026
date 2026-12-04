@@ -18,6 +18,22 @@ try {
   assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Skip to workspace');
   assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'solid');
   await page.keyboard.press('Enter');
+  await page.waitForURL(/#workspace$/);
+  await page.locator('#workspace').evaluate(element=>new Promise(resolve=>{
+    if (document.activeElement === element) resolve(undefined);
+    else element.addEventListener('focus',()=>resolve(undefined),{once:true});
+  }));
+  const walkthrough = page.getByRole('link', {name:'Experience a verified repair',exact:true});
+  await walkthrough.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', {name:'Verified Walkthrough',exact:true}).waitFor();
+  const repair = page.locator('[data-route=walkthrough] summary').filter({hasText:'Inspect the exact source change'});
+  await repair.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('[data-route=walkthrough] details[open] pre').waitFor();
+  const dossierDownload = page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download repair dossier',exact:true}).click();
+  assert.equal((await dossierDownload).suggestedFilename(), 'tablift-workshop-repair-proof.json');
   await page.getByRole('link', {name:'Browser Capture',exact:true}).click();
   await page.getByRole('heading', {name:'Browser Capture',exact:true}).waitFor();
   await page.locator('#btn-start').click();
@@ -63,10 +79,13 @@ try {
   await mobile.setViewportSize({ width: 390, height: 844 });
   await mobile.goto(origin);
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await mobile.getByLabel('Workspace view').selectOption('walkthrough');
+  await mobile.getByRole('heading',{name:'Verified Walkthrough',exact:true}).waitFor();
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
   assert.deepEqual(scan,[]);
   console.log(JSON.stringify({ nativeKeyboard: 'Tab skipped original and activated repaired Continue after Enter', reportImport: 'Recorded report loaded',
     extensionDownload: 'tablift-capture.zip', mobileWidth: 390, focusRing: 'visible', reducedMotion: true,
+    proofDownload: 'tablift-workshop-repair-proof.json', keyboardWalkthrough: true,
     externalRequests: external.length, jsErrors: errors.length, axeWorkspaceViolations: scan }, null, 2));
 } finally { await browser.close(); }

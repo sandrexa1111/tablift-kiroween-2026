@@ -28,3 +28,15 @@ The entry is prepared for the Frankenstein category. The finished entry text liv
 Public YouTube upload and Devpost delivery are separate publication actions. The final project owner must confirm eligibility and control any account declarations.
 
 The prepared local demonstration is approximately 2 minutes 12 seconds. It contains actual browser footage, narrated with a local synthetic voice, and a caption track. [V4 release report](v4-release-report.md)
+
+## Submission checklist for December 4
+
+- The checked deadline is 22:00 UTC, midnight entering December 5 in Vilnius. Target 23:00 Vilnius for submission.
+- Register or confirm registration on the event in the entrant’s Devpost account. Verify age, residence, eligibility, project creation dates and any team representative declarations. Review the rules before the final submission.
+- Select Frankenstein. Overall consideration and Best Demo are judged automatically for eligible entries. Best Demo depends on the Presentation score and placement in the overall top 10%.
+- Claim Best Student only if every teammate is currently attending a recognized academic institution and can supply their current school, degree and year, student email and LinkedIn details. Use the actual Devpost fields. Other bonus eligibility depends on the stated rules and entrant evidence.
+- Enter the public project, MIT GitHub, extension, case and Kiro links from [the submission copy](devpost.md).
+- Upload the 2:12 fallback as **Public** on YouTube. Confirm it plays without signing in and enter the actual URL. The video and English captions are in the release bundle. A local MP4 or GitHub asset alone does not satisfy this requirement.
+- Review Devpost’s final declarations and submit the entry. Confirm that Devpost records a submitted entry. A saved draft does not meet the deadline. Keep the public assets accessible through January 29.
+
+[Official dates, submission requirements and prize rules](https://kiroween.devpost.com/rules)

@@ -1,54 +1,53 @@
-# Devpost entry
-
-## Project name
-
-TABLIFT — The Agentic Accessibility Engineer
+# TABLIFT — The Agentic Accessibility Engineer
 
 ## Tagline
 
-Turn a real keyboard barrier into a verified repair that survives every release.
+From a broken keyboard journey to a verified repair that survives every release.
 
 ## Category
 
 Frankenstein
 
-## Inspiration
+## Project story
 
-A keyboard user can see a control they cannot reach. A developer can receive a screenshot and still have no way to reproduce the problem. We built TABLIFT to connect that moment to an executable engineering requirement and a browser test.
+A keyboard user can see **Continue** on a registration form. Tab skips it. A screenshot shows the button but misses the behavior that made it unreachable.
 
-## What it does
+TABLIFT turns that behavior into an engineering artifact. Capture records real Tab, Shift+Tab and focus transitions with the user’s permission. The Focus Journey Map shows what the browser observed. A developer reviews a Journey Contract that describes what the user should be able to do. TABLIFT’s private runtime investigates the approved source and proposes an exact patch. An independent Chromium runner tests the same frozen contract against the original and the isolated candidate. Guardian reruns the contract in CI.
 
-TABLIFT Capture records native Tab and focus events on an explicitly selected Chrome page. The Focus Journey Map shows where focus moved and where it escaped. A maintainer turns the observed barrier into a reviewed Journey Contract. In the private local workspace, TABLIFT requests bounded browser and source tools, drafts the requirement, and proposes an exact patch for approval. Guardian independently runs the frozen contract against the original and candidate source, then carries it into CI.
+## What we verified
 
-## How we built it
+- A real local Qwen 3.5 4B mission proposed the Workshop source correction. It took six model calls, two tool operations and one repair attempt. Independent Chromium checks went from **FAIL to PASS** under the same contract. The unrelated Schedule help action still worked.
+- Guardian reproduced **FAIL → PASS → FAIL → PASS** across the original, repaired, deliberately regressed and harmless-change fixtures.
+- Capture 0.2.0 recorded through Chrome’s real toolbar using its declared permissions. The exported report preserved forward and reverse keyboard navigation while omitting both test input values.
+- CodeOrbit’s independently reported dialog defect reproduced at a pinned upstream revision. The separately authored Kiro-guided correction passed containment in both directions, Escape focus restoration, and unrelated sample-data reachability. The public dossier records the exact source provenance and earlier runtime outcomes.
 
-We used Manifest V3, TypeScript, Vite, Playwright, Git worktrees and a local Ollama model. Scope, contract, and patch approval are separate. The model cannot issue a pass. The verifier runs clean browsers, checks exact approved targets, and records the actual outcomes.
+## Why Frankenstein
 
-Kiro’s native requirements-first workflow specified Journey Contracts. Its native bugfix workflow produced the CodeOrbit modal repair design and task breakdown. Parallel Kiro sessions authored the capture extension and workspace components. A separate Kiro reviewer identified the MV3 worker lifecycle as an evidence-loss risk. The released recorder persists active state and accepts events only from the original document. A native Kiro hook checked both TypeScript surfaces before the final scope review. A small Kiro Power exposes Guardian receipts through read-only MCP for release reviews. For V4, Kiro drafted the native local-workspace specification and initial loopback API, documented a real screen-label bug, and independently reviewed the approvals and evidence. Codex completed integration and verified the runtime workflow in Chromium.
+TABLIFT joins human interaction evidence, native browser automation, model reasoning, exact source editing, cryptographic artifact identity and deterministic regression testing. The agent proposes the repair. The browser earns the result. A team can inspect and rerun the evidence after the next release.
 
-## Results
+## How Kiro helped
 
-In a controlled Workshop project, an operator used the actual local UI to run Qwen 3.5 4B, review its Journey Contract and exact runtime proposal, and approve a native-button repair. The recorded run used six model calls, two requested tools and one repair attempt. Guardian observed a failure before repair, passed the identical approved contract after repair, and detected a deliberately reintroduced defect in the controlled suite. A benign added focus stop still passed and the independent Schedule help check held.
+Kiro authored native feature and bugfix specifications, built parts of Capture and the private workspace, and created a real fast-check suite that tested 420 generated requests against the running local API. A Kiro reviewer identified extension lifecycle and approval focus risks. A native review hook ran TypeScript checks. The tracked Kiro Power exposes Guardian receipts through read-only MCP. Codex integrated and tested the release. Runtime inference runs separately in Ollama.
 
-In separate MIT-licensed CodeOrbit source, we reproduced focus leaving the open Add a skill dialog and failing to return after Escape. We ran five V4 local missions with Qwen 3.5 4B and 9B against the pinned source. No runtime proposal cleared validation and review. A separately authored Kiro-guided local correction passed the unchanged browser test. The upstream issue remains separate from our local result.
+## How to try it
 
-## Try it
+Open the public app. Try the keyboard fixture, compare the focus journey, inspect recorded browser outcomes, and download Guardian’s contract. To run live, install the pinned Node dependencies with `npm ci`, install Chromium with `npx playwright install chromium`, start Ollama with `qwen3.5:4b`, then run `npm run workspace` and open its private URL.
 
-1. Open the no-login workspace. Choose **Browser Capture**, start the workshop recorder, and press Tab.
-2. Open **Focus Journey Map** for CodeOrbit’s observed dialog path. Use **Verification Lab** and **Guardian** to follow the exact checks.
-3. Download Chrome Capture or run `npm run workspace` to launch a private mission with your approved provider.
+Live source repair covers explicitly scoped, clean local static Git projects. The published results cover specific keyboard interactions in Chromium. They do not establish full accessibility coverage or independent user adoption.
 
 ## Links
 
 - [Public application](https://sandrexa1111.github.io/tablift-kiroween-2026/)
-- [Public GitHub repository](https://github.com/sandrexa1111/tablift-kiroween-2026)
-- [Chrome extension ZIP](https://sandrexa1111.github.io/tablift-kiroween-2026/tablift-capture.zip)
-- Demo video file prepared for YouTube. Insert the public YouTube URL after upload.
+- [Public MIT source](https://github.com/sandrexa1111/tablift-kiroween-2026)
+- [Chrome Capture ZIP](https://sandrexa1111.github.io/tablift-kiroween-2026/tablift-capture.zip)
+- [Kiro write-up](https://github.com/sandrexa1111/tablift-kiroween-2026/blob/main/docs/kiro-usage.md)
+- [CodeOrbit dossier](https://github.com/sandrexa1111/tablift-kiroween-2026/tree/main/docs/cases/codeorbit)
+- [Actual Guardian CI results](https://github.com/sandrexa1111/tablift-kiroween-2026/actions/runs/46932723472)
+
+## Required video field
+
+Insert the **Public YouTube URL** of the verified 2:12 fallback demo or its eventual replacement.
 
 ## Built with
 
-Kiro, TypeScript, Manifest V3, Vite, Playwright, Zod, fast-check, Ollama, Git, GitHub Actions and GitHub Pages.
-
-## Release notes
-
-The public site offers capture, the keyboard map, contract export and actual recorded evidence without sign-in. Live inference runs through a same-origin loopback workspace or the local CLI. This release reports the specific Chromium interactions tested. Screen-reader and participant evaluations remain unmeasured.
+TypeScript, Manifest V3, Kiro, Ollama, Playwright, Zod, Vite, fast-check, Git, GitHub Actions and GitHub Pages.
